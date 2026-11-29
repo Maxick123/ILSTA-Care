@@ -1,0 +1,27 @@
+[package]
+name = "ild-proto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ILSTA Care research prototype: read-only Windows hardware discovery and monitoring probes"
+
+[workspace]
+
+[dependencies]
+windows = { version = "0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_System_SystemInformation",
+  "Win32_System_Registry",
+  "Win32_System_Performance",
+  "Win32_System_Threading",
+  "Win32_System_IO",
+  "Win32_System_Ioctl",
+  "Win32_Storage_FileSystem",
+  "Win32_Storage_IscsiDisc",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Security",
+] }
+raw-cpuid = "11.6.0"
+serde_json = "1.0.154"

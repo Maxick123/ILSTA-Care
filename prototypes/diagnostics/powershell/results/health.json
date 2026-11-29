@@ -1,0 +1,617 @@
+{
+    "schema":  "ild.diagnostic-run/1",
+    "run_id":  "66cfd928-e5fa-4fc7-a1ba-0926be52244d",
+    "mode":  "health",
+    "started_at":  "2026-11-29T19:59:51.513Z",
+    "finished_at":  "2026-11-29T20:00:28.535Z",
+    "host":  {
+                 "product_name":  "Windows 10 Home Single Language",
+                 "display_version":  "26H2",
+                 "build":  "26300",
+                 "revision":  9974,
+                 "edition":  "CoreSingleLanguage"
+             },
+    "admin":  false,
+    "powershell":  "5.1.26100.9818",
+    "culture":  "ru-RU",
+    "items":  [
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "uptime",
+                      "subject":  "host",
+                      "value":  {
+                                    "last_boot_utc":  "2026-11-29T16:18:42.500Z",
+                                    "uptime_hours":  3.69,
+                                    "uptime_days":  0.15
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T19:59:52.820Z",
+                      "limitation":  "Fast Startup can make uptime look long while the kernel was reinitialised",
+                      "error":  "",
+                      "elapsed_ms":  1233
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "memory_pressure",
+                      "subject":  "host",
+                      "value":  {
+                                    "total_visible_mb":  16183,
+                                    "free_physical_mb":  2583,
+                                    "used_percent":  84,
+                                    "commit_limit_mb":  27447,
+                                    "pagefile_count":  1,
+                                    "pagefile_current_mb":  412,
+                                    "pagefile_peak_mb":  1136
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T19:59:54.318Z",
+                      "limitation":  "A single sample says nothing about pressure over time; the rule engine needs a series with p95 and pagefile growth",
+                      "error":  "",
+                      "elapsed_ms":  626
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "storage_reliability",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "friendly_name":  "511BS0512HB",
+                                        "media_type":  "SSD",
+                                        "bus_type":  "NVMe",
+                                        "health_status":  "Healthy",
+                                        "operational_status":  [
+                                                                   "OK"
+                                                               ],
+                                        "wear_percent":  null,
+                                        "temperature_celsius":  null,
+                                        "power_on_hours":  null,
+                                        "read_errors_total":  null,
+                                        "read_errors_uncorrected":  null,
+                                        "write_errors_total":  null,
+                                        "write_errors_uncorrected":  null,
+                                        "start_stop_cycles":  null
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "unavailable",
+                      "confidence":  "none",
+                      "source":  "Get-StorageReliabilityCounter",
+                      "observed_at":  "2026-11-29T20:00:01.231Z",
+                      "limitation":  "The provider returned no counters for these devices; NVMe SMART log access needs elevation and some controllers do not map the counters",
+                      "error":  "",
+                      "elapsed_ms":  6252
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "smart_predict_failure",
+                      "subject":  "host",
+                      "value":  null,
+                      "unit":  "",
+                      "status":  "unavailable",
+                      "confidence":  "none",
+                      "source":  "root\\wmi MSStorageDriver_FailurePredictStatus",
+                      "observed_at":  "2026-11-29T20:00:01.799Z",
+                      "limitation":  "",
+                      "error":  "Не поддерживается ",
+                      "elapsed_ms":  68
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "volume_health",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "volume":  "C:",
+                                        "output":  "Ошибка 5: Отказано в доступе.",
+                                        "exit_code":  1
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "derived",
+                      "source":  "fsutil dirty query",
+                      "observed_at":  "2026-11-29T20:00:03.018Z",
+                      "limitation":  "A dirty bit means a repair is pending, not that data is corrupt; a non-elevated call can be refused",
+                      "error":  "",
+                      "elapsed_ms":  198
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "thermal_zones_acpi",
+                      "subject":  "host",
+                      "value":  null,
+                      "unit":  "",
+                      "status":  "denied",
+                      "confidence":  "none",
+                      "source":  "root\\wmi MSAcpi_ThermalZoneTemperature",
+                      "observed_at":  "2026-11-29T20:00:03.134Z",
+                      "limitation":  "",
+                      "error":  "Отказано в доступе ",
+                      "elapsed_ms":  81
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "thermal_zone_performance_counter",
+                      "subject":  "host",
+                      "value":  null,
+                      "unit":  "",
+                      "status":  "unavailable",
+                      "confidence":  "none",
+                      "source":  "PDH via Get-Counter",
+                      "observed_at":  "2026-11-29T20:00:05.558Z",
+                      "limitation":  "Get-Counter resolves localised counter names; an English path fails on a non-English install. Use PdhAddEnglishCounter (Rust prototype), where the same path returned a value",
+                      "error":  "Указанные объекты не найдены на этом компьютере.",
+                      "elapsed_ms":  2399
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_hardware_errors_whea",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Microsoft-Windows-WHEA-Logger",
+                      "observed_at":  "2026-11-29T20:00:06.126Z",
+                      "limitation":  "CPU, memory, PCIe or firmware hardware errors, corrected and uncorrected",
+                      "error":  "",
+                      "elapsed_ms":  418
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_bugcheck_bsod",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Microsoft-Windows-WER-SystemErrorReporting",
+                      "observed_at":  "2026-11-29T20:00:06.586Z",
+                      "limitation":  "A blue screen was recorded; the message carries the bugcheck code",
+                      "error":  "",
+                      "elapsed_ms":  381
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_unexpected_power_loss",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  7,
+                                    "truncated":  false,
+                                    "oldest":  "2026-11-15T19:12:41.502Z",
+                                    "newest":  "2026-11-19T14:41:45.217Z",
+                                    "by_id":  [
+                                                  {
+                                                      "id":  "41",
+                                                      "count":  7,
+                                                      "last_seen":  "2026-11-19T14:41:45.217Z"
+                                                  }
+                                              ],
+                                    "samples":  [
+                                                    {
+                                                        "time":  "2026-11-19T14:41:45.217Z",
+                                                        "id":  41,
+                                                        "level":  "Критический",
+                                                        "message":  "Система перезагрузилась, завершив работу с ошибками. Возможные причины ошибки: система перестала отвечать на запросы, произошел критический сбой или неожиданно отключилось питание."
+                                                    },
+                                                    {
+                                                        "time":  "2026-11-17T16:58:55.973Z",
+                                                        "id":  41,
+                                                        "level":  "Критический",
+                                                        "message":  "Система перезагрузилась, завершив работу с ошибками. Возможные причины ошибки: система перестала отвечать на запросы, произошел критический сбой или неожиданно отключилось питание."
+                                                    },
+                                                    {
+                                                        "time":  "2026-11-16T18:58:24.530Z",
+                                                        "id":  41,
+                                                        "level":  "Критический",
+                                                        "message":  "Система перезагрузилась, завершив работу с ошибками. Возможные причины ошибки: система перестала отвечать на запросы, произошел критический сбой или неожиданно отключилось питание."
+                                                    }
+                                                ]
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Microsoft-Windows-Kernel-Power",
+                      "observed_at":  "2026-11-29T20:00:07.693Z",
+                      "limitation":  "Event 41: the system restarted without a clean shutdown",
+                      "error":  "",
+                      "elapsed_ms":  619
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_disk_driver_errors",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/disk",
+                      "observed_at":  "2026-11-29T20:00:08.018Z",
+                      "limitation":  "Controller or medium errors reported by the disk driver",
+                      "error":  "",
+                      "elapsed_ms":  280
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_ntfs_corruption",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Ntfs",
+                      "observed_at":  "2026-11-29T20:00:08.307Z",
+                      "limitation":  "File system structural or metadata errors",
+                      "error":  "",
+                      "elapsed_ms":  234
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_volume_manager",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/volmgr",
+                      "observed_at":  "2026-11-29T20:00:08.881Z",
+                      "limitation":  "Crash dump and volume initialisation problems",
+                      "error":  "",
+                      "elapsed_ms":  271
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_service_failures",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  300,
+                                    "truncated":  true,
+                                    "oldest":  "2026-11-17T16:59:24.243Z",
+                                    "newest":  "2026-11-29T19:14:22.834Z",
+                                    "by_id":  [
+                                                  {
+                                                      "id":  "7040",
+                                                      "count":  158,
+                                                      "last_seen":  "2026-11-29T19:14:22.834Z"
+                                                  },
+                                                  {
+                                                      "id":  "7000",
+                                                      "count":  51,
+                                                      "last_seen":  "2026-11-29T16:22:17.102Z"
+                                                  },
+                                                  {
+                                                      "id":  "7045",
+                                                      "count":  40,
+                                                      "last_seen":  "2026-11-29T16:20:05.602Z"
+                                                  },
+                                                  {
+                                                      "id":  "7034",
+                                                      "count":  10,
+                                                      "last_seen":  "2026-11-29T16:18:22.468Z"
+                                                  },
+                                                  {
+                                                      "id":  "7024",
+                                                      "count":  10,
+                                                      "last_seen":  "2026-11-29T16:19:26.388Z"
+                                                  },
+                                                  {
+                                                      "id":  "7026",
+                                                      "count":  10,
+                                                      "last_seen":  "2026-11-29T16:19:59.057Z"
+                                                  },
+                                                  {
+                                                      "id":  "7023",
+                                                      "count":  8,
+                                                      "last_seen":  "2026-11-29T16:22:26.079Z"
+                                                  },
+                                                  {
+                                                      "id":  "7009",
+                                                      "count":  8,
+                                                      "last_seen":  "2026-11-29T16:22:17.102Z"
+                                                  },
+                                                  {
+                                                      "id":  "7043",
+                                                      "count":  3,
+                                                      "last_seen":  "2026-11-29T12:43:42.040Z"
+                                                  },
+                                                  {
+                                                      "id":  "7031",
+                                                      "count":  1,
+                                                      "last_seen":  "2026-11-17T16:59:24.243Z"
+                                                  },
+                                                  {
+                                                      "id":  "7006",
+                                                      "count":  1,
+                                                      "last_seen":  "2026-11-28T16:25:29.872Z"
+                                                  }
+                                              ],
+                                    "samples":  [
+                                                    {
+                                                        "time":  "2026-11-29T19:14:22.834Z",
+                                                        "id":  7040,
+                                                        "level":  "Сведения",
+                                                        "message":  "Тип запуска службы \"Фоновая интеллектуальная служба передачи (BITS)\" был изменен с \"Автоматически\" на \"Вручную\"."
+                                                    },
+                                                    {
+                                                        "time":  "2026-11-29T19:05:30.786Z",
+                                                        "id":  7040,
+                                                        "level":  "Сведения",
+                                                        "message":  "Тип запуска службы \"IsolationSession\" был изменен с \"Автоматически\" на \"Вручную\"."
+                                                    },
+                                                    {
+                                                        "time":  "2026-11-29T19:05:04.904Z",
+                                                        "id":  7040,
+                                                        "level":  "Сведения",
+                                                        "message":  "Тип запуска службы \"Установщик модулей Windows\" был изменен с \"Автоматически\" на \"Вручную\"."
+                                                    }
+                                                ]
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Service Control Manager",
+                      "observed_at":  "2026-11-29T20:00:09.351Z",
+                      "limitation":  "Services that failed to start or crashed repeatedly",
+                      "error":  "",
+                      "elapsed_ms":  432
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_application_crashes",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  1,
+                                    "truncated":  false,
+                                    "oldest":  "2026-11-25T14:19:13.952Z",
+                                    "newest":  "2026-11-25T14:19:13.952Z",
+                                    "by_id":  [
+                                                  {
+                                                      "id":  "1000",
+                                                      "count":  1,
+                                                      "last_seen":  "2026-11-25T14:19:13.952Z"
+                                                  }
+                                              ],
+                                    "samples":  [
+                                                    {
+                                                        "time":  "2026-11-25T14:19:13.952Z",
+                                                        "id":  1000,
+                                                        "level":  "Ошибка",
+                                                        "message":  "Имя сбойного приложения: taskhostw.exe, версия: 10.0.26100.8328, метка времени: 0xa52f9086 Имя сбойного модуля: KERNELBASE.dll, версия: 10.0.26100.9974, метка времени: 0xa3ff6954 Код исключения: 0xe06d7363 Смещение ошибк"
+                                                    }
+                                                ]
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog Application/Application Error",
+                      "observed_at":  "2026-11-29T20:00:10.190Z",
+                      "limitation":  "User-mode application faults",
+                      "error":  "",
+                      "elapsed_ms":  253
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_processor_power_throttle",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Microsoft-Windows-Kernel-Processor-Power",
+                      "observed_at":  "2026-11-29T20:00:10.700Z",
+                      "limitation":  "Event 37: firmware, thermal or power limits reduced the usable frequency range",
+                      "error":  "",
+                      "elapsed_ms":  335
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "events_memory_exhaustion",
+                      "subject":  "host",
+                      "value":  {
+                                    "count":  0
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "EventLog System/Microsoft-Windows-Resource-Exhaustion-Detector",
+                      "observed_at":  "2026-11-29T20:00:11.638Z",
+                      "limitation":  "Windows had to close applications because memory ran out",
+                      "error":  "",
+                      "elapsed_ms":  265
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "crash_dumps_present",
+                      "subject":  "host",
+                      "value":  {
+                                    "minidump_folder_exists":  true,
+                                    "recent_dumps":  [
+
+                                                     ],
+                                    "crash_dump_enabled":  7,
+                                    "auto_reboot":  0,
+                                    "minidump_enabled":  "C:\\WINDOWS\\Minidump"
+                                },
+                      "unit":  "",
+                      "status":  "denied",
+                      "confidence":  "measured",
+                      "source":  "Minidump directory + CrashControl",
+                      "observed_at":  "2026-11-29T20:00:12.051Z",
+                      "limitation":  "CrashDumpEnabled: 0 none, 1 complete, 2 kernel, 3 small, 7 automatic. Reading dump files may require elevation",
+                      "error":  "Отказано в доступе по пути \"C:\\WINDOWS\\Minidump\".",
+                      "elapsed_ms":  95
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "problem_devices",
+                      "subject":  "host",
+                      "value":  [
+
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "Win32_PnPEntity",
+                      "observed_at":  "2026-11-29T20:00:13.895Z",
+                      "limitation":  "Codes 24 and 45 are normal for unplugged devices; only codes 10/12/18/28/31/43 indicate a real fault",
+                      "error":  "",
+                      "elapsed_ms":  1499
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "device_counts",
+                      "subject":  "host",
+                      "value":  {
+                                    "total":  412,
+                                    "ok":  258,
+                                    "error":  0,
+                                    "degraded":  0,
+                                    "unknown":  154
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "Get-PnpDevice",
+                      "observed_at":  "2026-11-29T20:00:17.455Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  3277
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "defender_status",
+                      "subject":  "host",
+                      "value":  {
+                                    "antivirus_enabled":  true,
+                                    "realtime_enabled":  true,
+                                    "signature_version":  "1.463.527.0",
+                                    "signature_age_days":  0,
+                                    "full_scan_age_days":  4294967295,
+                                    "quick_scan_age_days":  4,
+                                    "tamper_protection":  true,
+                                    "am_running_scan":  "Normal"
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "Get-MpComputerStatus",
+                      "observed_at":  "2026-11-29T20:00:20.430Z",
+                      "limitation":  "Signature age greater than 3 days and disabled real-time protection are the only stable signals here",
+                      "error":  "",
+                      "elapsed_ms":  2930
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "firewall_profiles",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "profile":  "Domain",
+                                        "enabled":  1,
+                                        "default_inbound":  "NotConfigured"
+                                    },
+                                    {
+                                        "profile":  "Private",
+                                        "enabled":  1,
+                                        "default_inbound":  "NotConfigured"
+                                    },
+                                    {
+                                        "profile":  "Public",
+                                        "enabled":  1,
+                                        "default_inbound":  "NotConfigured"
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "Get-NetFirewallProfile",
+                      "observed_at":  "2026-11-29T20:00:23.538Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  3087
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "last_updates",
+                      "subject":  "host",
+                      "value":  {
+                                    "recent_hotfixes":  [
+                                                            {
+                                                                "id":  "KB5121794",
+                                                                "installed_on":  "2026-11-24T21:00:00.000Z",
+                                                                "description":  "Update"
+                                                            },
+                                                            {
+                                                                "id":  "KB5127694",
+                                                                "installed_on":  "2026-11-24T21:00:00.000Z",
+                                                                "description":  "Update"
+                                                            },
+                                                            {
+                                                                "id":  "KB5132061",
+                                                                "installed_on":  "2026-11-17T21:00:00.000Z",
+                                                                "description":  "Security Update"
+                                                            },
+                                                            {
+                                                                "id":  "KB5132688",
+                                                                "installed_on":  "2026-11-12T21:00:00.000Z",
+                                                                "description":  "Security Update"
+                                                            },
+                                                            {
+                                                                "id":  "KB5054156",
+                                                                "installed_on":  "2025-11-30T21:00:00.000Z",
+                                                                "description":  "Update"
+                                                            }
+                                                        ],
+                                    "os_version":  "10.0.26300",
+                                    "build":  "26300",
+                                    "revision":  9974,
+                                    "display_version":  "26H2"
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:00:28.123Z",
+                      "limitation":  "Windows 10 reached end of support on 2025-10-14; the OS version is itself a security finding, and an absent hotfix list does not prove the system is unpatched",
+                      "error":  "",
+                      "elapsed_ms":  4229
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "reliability_records",
+                      "subject":  "host",
+                      "value":  null,
+                      "unit":  "",
+                      "status":  "denied",
+                      "confidence":  "none",
+                      "source":  "root\\cimv2\\reliability Win32_ReliabilityRecords",
+                      "observed_at":  "2026-11-29T20:00:28.220Z",
+                      "limitation":  "",
+                      "error":  "Неправильное пространство имен ",
+                      "elapsed_ms":  49
+                  }
+              ],
+    "redacted":  true,
+    "extra":  {
+                  "window_days":  30,
+                  "scope":  "passive read-only health evidence, standard user, no load tests"
+              }
+}

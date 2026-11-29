@@ -1,0 +1,2550 @@
+{
+  "captured_at_utc": "2026-11-29T20:04:28.751Z",
+  "host": {
+    "build_revision": null,
+    "current_build": "26300",
+    "display_version": "26H2",
+    "edition": "CoreSingleLanguage",
+    "note": "GetVersionEx without an app manifest reports a shimmed 6.2/9200 on modern Windows, so the build is read from the registry instead",
+    "process_bits": 64,
+    "product_name": "Windows 10 Home Single Language"
+  },
+  "redacted": true,
+  "results": {
+    "cpu": {
+      "brand_string": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+      "caches": [
+        {
+          "fully_associative": false,
+          "level": 1,
+          "line_bytes": 64,
+          "sets": 64,
+          "size_bytes": 49152,
+          "type": "data",
+          "ways": 12
+        },
+        {
+          "fully_associative": false,
+          "level": 1,
+          "line_bytes": 64,
+          "sets": 64,
+          "size_bytes": 32768,
+          "type": "instruction",
+          "ways": 8
+        },
+        {
+          "fully_associative": false,
+          "level": 2,
+          "line_bytes": 64,
+          "sets": 1024,
+          "size_bytes": 1310720,
+          "type": "unified",
+          "ways": 20
+        },
+        {
+          "fully_associative": false,
+          "level": 3,
+          "line_bytes": 64,
+          "sets": 16384,
+          "size_bytes": 8388608,
+          "type": "unified",
+          "ways": 8
+        }
+      ],
+      "elapsed_ms": 0,
+      "features": [
+        "sse2",
+        "avx",
+        "hypervisor_present",
+        "avx2",
+        "avx512f",
+        "bmi2"
+      ],
+      "frequency": {
+        "base_mhz": 0,
+        "bus_mhz": 0,
+        "max_mhz": 0,
+        "source": "CPUID leaf 0x16 (absent on many CPUs)"
+      },
+      "hypervisor": "Some(HyperV)",
+      "hypervisor_present": true,
+      "identity": {
+        "brand_index": 0,
+        "clflush_line_size": 8,
+        "extended_family": 0,
+        "extended_model": 8,
+        "family": 6,
+        "max_logical_processors": 16,
+        "model": 140,
+        "stepping": 1
+      },
+      "interpretation": {
+        "note": "the hypervisor bit is also set inside Windows Sandbox and some OEM hypervisors, so it is a hint, not proof of a virtual machine",
+        "vm_confirmation": "combine with SMBIOS system/chassis vendor strings and board identifiers before claiming a VM"
+      },
+      "probe": "cpu",
+      "source": {
+        "api": "CPUID via raw-cpuid",
+        "requires_admin": false,
+        "requires_driver": false
+      },
+      "status": "ok",
+      "vendor": "GenuineIntel"
+    },
+    "gpu": {
+      "adapter_count": 3,
+      "adapters": [
+        {
+          "dedicated_system_memory_bytes": 0,
+          "dedicated_video_memory_bytes": 134217728,
+          "description": "Intel(R) Iris(R) Xe Graphics",
+          "device_id": "0x9A49",
+          "index": 0,
+          "luid": "0x00000000:0x00012965",
+          "revision": 1,
+          "shared_system_memory_bytes": 8484712448,
+          "software_adapter": false,
+          "subsystem_id": "0x127D152D",
+          "vendor": "Intel",
+          "vendor_id": "0x8086",
+          "video_memory_budget": {
+            "available": true,
+            "caveat": "budget is per-process and becomes authoritative once a D3D12 device exists for this adapter",
+            "local": {
+              "available_for_reservation_bytes": 4030238413,
+              "budget_bytes": 7792041370,
+              "current_reservation_bytes": 0,
+              "current_usage_bytes": 0
+            },
+            "non_local": {
+              "available_for_reservation_bytes": 0,
+              "budget_bytes": 0,
+              "current_reservation_bytes": 0,
+              "current_usage_bytes": 0
+            }
+          }
+        },
+        {
+          "dedicated_system_memory_bytes": 0,
+          "dedicated_video_memory_bytes": 134217728,
+          "description": "Intel(R) Iris(R) Xe Graphics",
+          "device_id": "0x9A49",
+          "index": 1,
+          "luid": "0x00000000:0x000251A2",
+          "revision": 1,
+          "shared_system_memory_bytes": 8484712448,
+          "software_adapter": false,
+          "subsystem_id": "0x127D152D",
+          "vendor": "Intel",
+          "vendor_id": "0x8086",
+          "video_memory_budget": {
+            "available": true,
+            "caveat": "budget is per-process and becomes authoritative once a D3D12 device exists for this adapter",
+            "local": {
+              "available_for_reservation_bytes": 4030238413,
+              "budget_bytes": 7792041370,
+              "current_reservation_bytes": 0,
+              "current_usage_bytes": 0
+            },
+            "non_local": {
+              "available_for_reservation_bytes": 0,
+              "budget_bytes": 0,
+              "current_reservation_bytes": 0,
+              "current_usage_bytes": 0
+            }
+          }
+        },
+        {
+          "dedicated_system_memory_bytes": 0,
+          "dedicated_video_memory_bytes": 0,
+          "description": "Microsoft Basic Render Driver",
+          "device_id": "0x008C",
+          "index": 2,
+          "luid": "0x00000000:0x00014646",
+          "revision": 0,
+          "shared_system_memory_bytes": 8484712448,
+          "software_adapter": true,
+          "subsystem_id": "0x00000000",
+          "vendor": "Microsoft (Basic Render / WARP)",
+          "vendor_id": "0x1414",
+          "video_memory_budget": {
+            "available": true,
+            "caveat": "budget is per-process and becomes authoritative once a D3D12 device exists for this adapter",
+            "local": {
+              "available_for_reservation_bytes": 4030238413,
+              "budget_bytes": 7792041370,
+              "current_reservation_bytes": 0,
+              "current_usage_bytes": 0
+            },
+            "non_local": {
+              "available_for_reservation_bytes": 0,
+              "budget_bytes": 0,
+              "current_reservation_bytes": 0,
+              "current_usage_bytes": 0
+            }
+          }
+        }
+      ],
+      "elapsed_ms": 34,
+      "hardware_adapter_count": 2,
+      "notes": [
+        "DXGI exposes adapters, not sensors: temperature, fan and power come from vendor SDKs (NVML, ADLX) or board Super I/O",
+        "adapter order is not guaranteed to match the display the user sees"
+      ],
+      "probe": "gpu",
+      "source": {
+        "api": "DXGI CreateDXGIFactory1 / IDXGIAdapter3",
+        "requires_admin": false
+      },
+      "status": "ok"
+    },
+    "pdh": {
+      "counters": [
+        {
+          "available": true,
+          "error": null,
+          "label": "processor_performance_percent",
+          "path": "\\Processor Information(_Total)\\% Processor Performance",
+          "value": 99.99777044064705
+        },
+        {
+          "available": true,
+          "error": null,
+          "label": "processor_utility_percent",
+          "path": "\\Processor Information(_Total)\\% Processor Utility",
+          "value": 99.93855299007109
+        },
+        {
+          "available": true,
+          "error": null,
+          "label": "memory_available_mbytes",
+          "path": "\\Memory\\Available MBytes",
+          "value": 3193.0
+        },
+        {
+          "available": true,
+          "error": null,
+          "label": "memory_pages_per_sec",
+          "path": "\\Memory\\Pages/sec",
+          "value": 26.558873053898576
+        },
+        {
+          "available": true,
+          "error": null,
+          "label": "physical_disk_total_percent_time",
+          "path": "\\PhysicalDisk(_Total)\\% Disk Time",
+          "value": 0.782355267399316
+        },
+        {
+          "available": true,
+          "error": null,
+          "label": "thermal_zone_temperature_kelvin",
+          "path": "\\Thermal Zone Information(*)\\Temperature",
+          "value": [
+            {
+              "instance": "\\_TZ.TZ01",
+              "value": 363.0
+            }
+          ]
+        },
+        {
+          "available": true,
+          "error": null,
+          "label": "gpu_engine_utilization_percent",
+          "path": "\\GPU Engine(*)\\Utilization Percentage",
+          "value": [
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10152_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_10492_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_13596_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_1448_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14704_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_14724_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15116_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15208_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_15216_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.014707078694578142
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21272_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_21932_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_23628_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 1.8172720969866318
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24452_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_24568_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 8.05151694769648
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25228_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_25688_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2688_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 1.0001212618926287
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27228_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_2740_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_27876_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_30140_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_31388_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_34456_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_3568_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_36300_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_4_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_1_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_2_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_3_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_4_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_5_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_6_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_7_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5136_luid_0x00000000_0x00014646_phys_0_eng_8_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_58976_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_5972_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7468_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_7780_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9248_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9356_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_0_engtype_3D",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_10_engtype_LegacyOverlay",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_11_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_12_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_1_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_2_engtype_Copy",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_3_engtype_VideoProcessing",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_4_engtype_VideoDecode",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_5_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_6_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_7_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_8_engtype_",
+              "value": 0.0
+            },
+            {
+              "instance": "pid_9860_luid_0x00000000_0x00012965_phys_0_eng_9_engtype_",
+              "value": 0.0
+            }
+          ]
+        }
+      ],
+      "elapsed_ms": 5405,
+      "interpretation": {
+        "gpu_engine_utilization_percent": "per-process per-engine; instance names carry the adapter LUID, which is the join key with DXGI",
+        "processor_performance_percent": "100 = nominal frequency; above 100 means turbo, well below 100 under load is a throttling signal",
+        "thermal_zone_temperature_kelvin": "ACPI thermal zone, seldom the CPU package sensor; absence is normal and must read as Unknown, not Healthy"
+      },
+      "localised_path_control": {
+        "api": "PdhAddCounterW (localised resolution)",
+        "ok": false,
+        "path": "\\Processor Information(_Total)\\% Processor Performance",
+        "status": "entry_not_found (counter name missing on this OS/locale)"
+      },
+      "missing_counters": [],
+      "probe": "pdh",
+      "source": {
+        "api": "PDH with PdhAddEnglishCounter",
+        "requires_admin": false
+      },
+      "status": "ok"
+    },
+    "smbios": {
+      "bios": {
+        "release_date": "11/02/2022",
+        "vendor": "HUAWEI",
+        "version": "2.31"
+      },
+      "board": {
+        "manufacturer": "HUAWEI",
+        "product": "BOD-WXX9-PCB-B3",
+        "serial": "REDACTED",
+        "version": "M1010"
+      },
+      "boot_status": null,
+      "chassis": {
+        "is_portable": true,
+        "manufacturer": "HUAWEI",
+        "serial": "REDACTED",
+        "type_code": 10,
+        "type_label": "Notebook",
+        "version": "M1010"
+      },
+      "cpu": {
+        "core_count": 4,
+        "core_enabled": 4,
+        "current_speed_mhz": 2400,
+        "external_clock_mhz": 100,
+        "logical_count": 8,
+        "manufacturer": "Intel(R) Corporation",
+        "max_speed_mhz": 4200,
+        "socket": "CPU0",
+        "status_cpu_enabled": true,
+        "status_socket_populated": true,
+        "thread_count": 8,
+        "version": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"
+      },
+      "elapsed_ms": 0,
+      "memory_array": {
+        "error_correction": 3,
+        "location": 3,
+        "max_capacity_bytes_extended": 0,
+        "max_capacity_kb_legacy": 16777216,
+        "slot_count": 2,
+        "use": 3
+      },
+      "memory_devices": [
+        {
+          "bank_locator": "BANK 0",
+          "capacity_bytes": 8589934592,
+          "configured_speed_mts": 3200,
+          "configured_voltage_mv": 1200,
+          "data_width_bits": 64,
+          "form_factor": 11,
+          "form_factor_label": "Row of chips",
+          "locator": "Controller0-ChannelA",
+          "manufacturer": "Micron Technology",
+          "memory_type": 26,
+          "memory_type_label": "DDR4",
+          "part_number": "8ATF2G64HZ-3G2E1",
+          "populated": true,
+          "serial": "00000000",
+          "speed_mts": 3200,
+          "total_width_bits": 64
+        },
+        {
+          "bank_locator": "BANK 0",
+          "capacity_bytes": 8589934592,
+          "configured_speed_mts": 3200,
+          "configured_voltage_mv": 1200,
+          "data_width_bits": 64,
+          "form_factor": 11,
+          "form_factor_label": "Row of chips",
+          "locator": "Controller1-ChannelA",
+          "manufacturer": "Micron Technology",
+          "memory_type": 26,
+          "memory_type_label": "DDR4",
+          "part_number": "8ATF2G64HZ-3G2E1",
+          "populated": true,
+          "serial": "00000000",
+          "speed_mts": 3200,
+          "total_width_bits": 64
+        }
+      ],
+      "notes": [],
+      "probe": "smbios",
+      "source": {
+        "api": "GetSystemFirmwareTable",
+        "provider": "RSMB",
+        "requires_admin": false
+      },
+      "status": "ok",
+      "system": {
+        "family": "MateBook D",
+        "manufacturer": "HUAWEI",
+        "product": "BOD-WXX9",
+        "product_is_generic": false,
+        "serial": "REDACTED",
+        "serial_is_placeholder": false,
+        "sku": "C170",
+        "version": "M1010"
+      },
+      "table": {
+        "bytes": 2560,
+        "dmi_revision": 0,
+        "smbios_major": 3,
+        "smbios_minor": 3,
+        "structure_count": 31,
+        "structure_types": {
+          "0": 1,
+          "1": 1,
+          "11": 1,
+          "13": 1,
+          "14": 2,
+          "16": 1,
+          "17": 2,
+          "19": 1,
+          "2": 1,
+          "20": 2,
+          "21": 1,
+          "219": 1,
+          "22": 1,
+          "221": 6,
+          "3": 1,
+          "4": 1,
+          "43": 1,
+          "7": 4,
+          "9": 2
+        }
+      }
+    },
+    "storage": {
+      "caveats": [
+        "NVMe SMART log page offsets follow NVM Express Base specification 2.x, log page 02h",
+        "ATA SMART attribute layout is vendor-interpreted; attribute 202/231 wear meaning differs per vendor",
+        "Windows StorNVMe may mask some log pages; a vendor-specific NVMe driver is never required for the parse"
+      ],
+      "drive_count": 1,
+      "drives": [
+        {
+          "device": {
+            "bus_type": 17,
+            "bus_type_label": "NVMe",
+            "command_queueing": true,
+            "device_type": 0,
+            "product": "511BS0512HB",
+            "raw_properties_bytes": 0,
+            "removable_media": false,
+            "revision": "ECFO",
+            "serial": "REDACTED",
+            "status": "ok",
+            "vendor": null
+          },
+          "index": 0,
+          "smart": {
+            "error": "Неверная функция. (os error 1)",
+            "note": "storage protocol queries are commonly refused for a standard user; this is a rights boundary, not a device fault",
+            "protocol": "nvme",
+            "status": "unavailable"
+          }
+        }
+      ],
+      "drives_with_smart": 0,
+      "elapsed_ms": 2,
+      "handle_rights_probe": {
+        "attempts": [
+          {
+            "access": "none",
+            "opened": true
+          },
+          {
+            "access": "FILE_READ_ATTRIBUTES",
+            "opened": true
+          },
+          {
+            "access": "GENERIC_READ",
+            "error": "Error { code: HRESULT(0x80070005), message: \"Отказано в доступе.\" }",
+            "opened": false
+          },
+          {
+            "access": "GENERIC_READ|GENERIC_WRITE",
+            "error": "Error { code: HRESULT(0x80070005), message: \"Отказано в доступе.\" }",
+            "opened": false
+          }
+        ],
+        "meaning": "identity IOCTLs work on a zero-access handle; protocol-specific SMART queries need GENERIC_READ, which a standard user is refused",
+        "target": "\\.\\PhysicalDrive0"
+      },
+      "probe": "storage",
+      "source": {
+        "api": "IOCTL_STORAGE_QUERY_PROPERTY (StorageDeviceProperty, StorageDeviceProtocolSpecificProperty), IOCTL_ATA_PASS_THROUGH",
+        "requires_admin": "device-dependent; the probe records the real error instead of assuming"
+      },
+      "status": "ok"
+    }
+  },
+  "schema": "ild-proto/1"
+}
