@@ -1,0 +1,22 @@
+[package]
+name = "ilsta-desktop"
+version.workspace = true
+edition.workspace = true
+publish = false
+build = "build.rs"
+
+[lib]
+name = "ilsta_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "ilsta-care"
+path = "src/main.rs"
+
+[dependencies]
+tauri = { version = "=2.13.0", features = [] }
+ilsta-core = { path = "../../../crates/ilsta-core" }
+ilsta-contracts = { path = "../../../crates/ilsta-contracts" }
+
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }

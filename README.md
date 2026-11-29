@@ -1,0 +1,57 @@
+# ILSTA Care
+
+ILSTA Care — помощник по диагностике и безопасному обслуживанию ПК. Цель продукта — экономить время пользователя при сохранении безопасности данных и стабильности компьютера.
+
+**Текущая версия:** `0.0.3 — Workspace`, фаза `01 Foundation`. Эта версия содержит запускаемое desktop-приложение, минимальный Rust Core и типизированный контракт статуса. Диагностика, ремонт, ИИ, резервирование и облачные сервисы остаются запланированными в [дорожной карте](ROADMAP.md).
+
+**Разработка 0.0.4:** в репозитории находится промежуточная реализация Core Runtime. Её фактический статус, результаты проверок и оставшиеся критерии приёмки приведены в [HANDOFF_0.0.4_WIP](reports/HANDOFF_0.0.4_WIP.md). Это ещё не выпуск 0.0.4.
+
+## Требования к среде
+
+- Windows 10/11 x64, установленный [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Для машин без интернета после установки нужен официальный автономный установщик WebView2.
+- [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) с компонентами **Desktop development with C++**, MSVC и Windows SDK.
+- [Rustup](https://rustup.rs/) с MSVC toolchain; версия Rust `1.100.0` закреплена в `rust-toolchain.toml`.
+- [Node.js](https://nodejs.org/) `26.13.0` и [pnpm](https://pnpm.io/installation) `11.25.0`. В CI эти версии фиксированы; локально требуется совместимая Node `>=24`.
+- Git. Приложение не требует локального сервера для production-запуска.
+
+Инструменты и исходные пакеты должны быть установлены до автономной сборки. `pnpm-lock.yaml` и `Cargo.lock` фиксируют разрешённые версии; загрузка отсутствующих пакетов из npm/crates.io при первой сборке требует доступа к этим источникам. Наличие доступа из каждого региона, включая Россию, следует проверять в фактической сети разработчика. Произвольные зеркала не используются.
+
+## Начало работы
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+`pnpm dev` запускает Vite и Tauri. В окне должно появиться «Ядро работает · версия 0.0.3». Статус поступает из Rust через команду Tauri `core_status`; при ошибке или тайм-ауте показывается сообщение и кнопка повтора. Команда только читает версию/состояние ядра и не выполняет системных действий.
+
+```powershell
+pnpm check
+pnpm build
+```
+
+`pnpm check` проверяет синхронизацию версии, Cargo Fmt/Check/Test/Clippy, TypeScript, ESLint, Vitest и frontend production build. `pnpm build` создаёт production EXE и NSIS-пакет. Исполняемый файл: `target/release/ilsta-care.exe`; установщик: `target/release/bundle/nsis/` (точное имя зависит от сборки). Возможна потребность в сети при первом скачивании инструментов упаковки; это отдельно указано в [отчёте 0.0.3](reports/REPORT_0.0.3.md).
+
+Если `pnpm` отсутствует, установите его из официального источника. На Windows рабочую среду MSVC можно проверить через `where.exe cl` в **Developer PowerShell** либо по установленным компонентам Visual Studio; обычный PowerShell может не содержать `cl.exe` в `PATH`.
+
+## Структура
+
+| Путь | Назначение |
+|---|---|
+| `apps/desktop/` | React/TypeScript/Vite UI и Tauri host |
+| `apps/server/` | Документированная граница будущего backend без исполняемого кода |
+| `crates/ilsta-core/` | Минимальное непривилегированное ядро и статус запуска |
+| `crates/ilsta-contracts/` | Сериализуемый Rust-контракт статуса |
+| `packages/contracts/` | Типизированный frontend-контракт и проверка ответа |
+| `scripts/` | Единые локальные проверки и контроль версии |
+| `.github/workflows/` | Windows CI для workspace |
+| `docs/` | Спецификация, архитектура, 12 ADR, семь диаграмм и реестр 79 требований |
+| `reports/` | Итоговые отчёты версий |
+
+Будущие desktop, Rust и серверные компоненты добавляются по архитектуре по мере реализации; пустые пакеты для них не создаются.
+
+## Документы
+
+Основной источник — [ILSTA Care Master Development Plan](docs/source/ILSTA_Care_Master_Development_Plan.docx), редакция 28.11.2026, SHA-256 `1F2B044EA657306B4F820D2A8D73BE42EC1943E4D08F9CD6FB04F8D9EB97DB1A`. [PRODUCT_SPEC](docs/PRODUCT_SPEC.md) и [REQUIREMENTS](docs/REQUIREMENTS.md) сохраняют продуктовые требования; [ARCHITECTURE](docs/ARCHITECTURE.md), [TECH_STACK](docs/TECH_STACK.md), [ADR](docs/ADR.md), [ARCHITECTURE_DIAGRAMS](docs/ARCHITECTURE_DIAGRAMS.md) и [ARCHITECTURE_TRACEABILITY](docs/ARCHITECTURE_TRACEABILITY.md) задают архитектурный baseline. [RISKS_AND_DECISIONS](docs/RISKS_AND_DECISIONS.md) содержит открытые риски; [AGENTS](AGENTS.md) — правила работы.
+
+Формулировки требований имеют источники `M` (Master Plan), `U` (запрос владельца) или `P` (проектное уточнение). Изменения требований требуют уникального ID и отражения в `CHANGELOG.md`.

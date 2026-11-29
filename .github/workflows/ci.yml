@@ -1,0 +1,23 @@
+name: Workspace checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.13.0'
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@11.25.0
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run workspace checks
+        shell: powershell
+        run: .\scripts\check.ps1
+      - name: Build desktop bundle
+        run: pnpm build

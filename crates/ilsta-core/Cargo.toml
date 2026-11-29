@@ -1,0 +1,9 @@
+[package]
+name = "ilsta-core"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+ilsta-contracts = { path = "../ilsta-contracts" }
+tokio.workspace = true

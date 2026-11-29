@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+  "apps/desktop/src-tauri",
+  "crates/ilsta-contracts",
+  "crates/ilsta-core",
+]
+
+[workspace.package]
+version = "0.0.3"
+edition = "2021"
+
+[workspace.dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "sync", "time"] }

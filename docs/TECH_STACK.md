@@ -1,0 +1,37 @@
+# Технологический стек 0.0.2–0.0.3
+
+**Решение 0.0.2:** закрепить стек для архитектурного направления. **Уточнение 0.0.3:** версии первого workspace зафиксированы ниже и в lock-файлах. Внешние сведения проверены 28.11.2026 по документации производителей/исходным репозиториям. `Принято` означает выбор архитектуры; `условно` — реализация ждёт лицензионной, совместимостной или ресурсной проверки. [ADR-0001–0012](ADR.md) описывают альтернативы. Лицензии транзитивных зависимостей и условия поставщиков проверяются по lockfile/SBOM при интеграции.
+
+| Область | Выбор / статус | Основание и ограничение |
+|---|---|---|
+| Клиентское ядро | **Rust**, Tokio, Serde, windows-rs; принято | Память и контроль прав на системной границе, единый типизированный код Windows. Конкретные версии — после сборочного spike. |
+| Desktop UI | **Tauri 2 + React/TypeScript/Vite**, принято условно | Отделяет unprivileged UI от Rust-команд; Tauri использует WebView2 на Windows, а capability system ограничивает фронтенд, но не защищает от ошибок Rust. Проверить на 2–4 ГБ/HDD и без WebView2; включить [офлайн-установщик WebView2](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution). [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), [capabilities](https://v2.tauri.app/security/capabilities/), [лицензия MIT/Apache-2.0](https://github.com/tauri-apps/tauri/blob/dev/ARCHITECTURE.md). |
+| UI библиотеки | Tailwind CSS, Zustand, Radix UI, Motion, i18next — кандидаты, по необходимости | Не делать все обязательными: проверка размера, доступности, лицензии и фактической пользы в `0.0.7`. |
+| Digital PC | SVG 2D обязательно; Three.js + React Three Fiber и GLTF/GLB для lazy 3D, принято условно | 2D сохраняет функциональность слабого ПК; 3D только при достаточном GPU. [Three.js MIT](https://github.com/mrdoob/three.js/blob/dev/LICENSE), [React Three Fiber MIT](https://github.com/pmndrs/react-three-fiber). Лицензии 3D-моделей отдельно. |
+| Windows API | WMI/CIM, ETW, PDH, SetupAPI, Configuration Manager, Event Log, VSS, DISM/WinRE, DXGI, SMBIOS, Secure Boot API, Windows Graphics Capture/UI Automation — порты по задаче | Поддержка зависит от версии ОС/прав/железа; не делать вывод Healthy по отсутствию API. Windows 10 поддерживается как заявлено в плане, но [обычная поддержка завершилась 14.10.2025](https://learn.microsoft.com/en-us/windows/release-health/release-information); показывать риск и проверять сборку/ESU, не вводя искусственную блокировку. |
+| IPC | Локальные Windows Named Pipes с явными DACL/peer check и versioned JSON framing, принято | Системная ACL/identity без сетевого RPC; [default ACL может давать чтение Everyone/anonymous](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights), поэтому нужна собственная DACL, deny remote и security tests. |
+| Локальное хранение | SQLite + SQLx и SQLite FTS5, принято | Один writer, транзакции/outbox и локальный поиск без сервера. [SQLite public domain](https://www.sqlite.org/copyright.html); лицензия SQLx проверяется по выбранной версии. Большие дампы и блоки — файлы. |
+| Сенсоры | Windows/native APIs first; LibreHardwareMonitor отдельным .NET helper условно | [LibreHardwareMonitor MPL-2.0](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/LICENSE), части могут иметь другие лицензии и отдельные права; некоторые сенсоры требуют admin. `smartmontools` **не в базовой поставке** до юридического решения: [GPLv2](https://github.com/smartmontools/smartmontools), риск для выбранной модели распространения. NVML/ADLX/CPUID — только после проверки SDK/EULA и железа. |
+| Gaming | ETW/PresentMon-compatible, DXGI, системные counters, принято условно | Без process injection/античита; [PresentMon MIT](https://github.com/GameTechDev/PresentMon/blob/main/LICENSE.txt), но [запуск trace может требовать специальных прав](https://github.com/gametechdev/presentmon). Стресс-тесты и Windows Memory Diagnostic отдельно с согласием. |
+| Локальный ИИ | Правила + SQLite FTS5 всегда; llama.cpp как optional runtime, ONNX Runtime только при нужной задаче | [llama.cpp MIT](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE); лицензия весов каждой модели отдельна. Измерить память/KV cache, GPU и скорость на матрице ПК. |
+| Cloud API | **NestJS/TypeScript modular monolith**, принято условно | Один deployable для account, backup metadata, AI gateway, payments adapter, knowledge, feedback/admin; общие схемы OpenAPI. [NestJS MIT](https://github.com/nestjs/nest). FastAPI — только если отдельный Python inference/аналитика обоснованы; не базовый сервис. |
+| Cloud metadata | **PostgreSQL**, принято | Транзакции, idempotency, audit/outbox; [PostgreSQL License](https://www.postgresql.org/about/licence/). Redis/BullMQ и pgvector — только при измеренной нужде; стартовая очередь в PostgreSQL. |
+| Cloud objects | **S3-compatible provider interface**, принято; конкретный оператор открыт | Два домена отказа и региональная/юридическая проверка. MinIO из плана не выбран как default: [AGPLv3](https://github.com/minio/minio/blob/master/LICENSE) и [архивированный upstream с 25.04.2026](https://github.com/minio/minio). Возможное применение — только после лицензии и операционного обзора. |
+| Криптография | Клиентский AES-256-GCM для облачных блоков, Argon2id для ключа восстановления, TLS, SHA-256, Ed25519/Authenticode для пакетов; принято условно | Nonce/ключи, протокол recovery и криптобиблиотеки проходят отдельный threat model и тестовые векторы. Windows Credential Manager/DPAPI для локальных токенов; сервер не хранит ключ открытого контента. |
+| Доставка и наблюдаемость | Подписанный installer/updater; structured Tracing/OpenTelemetry, PostgreSQL audit; Prometheus/Grafana по необходимости | Не создавать инфраструктуру без нагрузки. WiX/NSIS, Caddy/Nginx, Podman/Docker, Ansible из плана оцениваются в `0.0.3/0.9.0`. Сбор логов с минимизацией. |
+| Тесты | Cargo Test, Vitest, Playwright, Hyper-V/Windows Sandbox, fault injection, security tests, restore tests | Классы из [TESTING](TESTING.md); выбор конкретных инструментов/версий после сборки workspace. |
+
+**Не переносить маркетинговые свойства в требования.** Ни одна библиотека не гарантирует целевые 60/100/200 МБ, безопасность IPC или работу в России сама по себе. Списки моделей Master Plan — кандидаты для оценки; актуальные API ID, цена, tool calling, условия и регионы требуют проверки перед интеграцией. Для S3-провайдера, платежей и видео записать реальные договорные условия перед deployment. Лицензия самого приложения пока не определена; это отдельное решение Q-15.
+
+## Зафиксированный workspace 0.0.3
+
+| Область | Версия / статус |
+|---|---|
+| Rust/MSVC target | `1.100.0`, `x86_64-pc-windows-msvc`; `rust-toolchain.toml` |
+| Node.js / pnpm | `26.13.0` / `11.25.0`; `.node-version`, `packageManager` и Windows CI |
+| Tauri runtime / build / JS CLI и API | `2.13.0` / `2.8.0` / `2.13.0`; версии runtime/build согласованы по Cargo, npm зафиксирован lockfile |
+| React / React DOM | `19.3.1` / `19.3.1` |
+| TypeScript / Vite / Vitest | `5.9.3` / `8.4.0` / `5.1.2` |
+| ESLint / typescript-eslint | `10.16.0` / `8.74.0` |
+
+В 0.0.3 установлены только компоненты, необходимые для окна, безопасной команды статуса и проверок. Tokio, SQLite, SQLx, 3D, ИИ, системные helper и cloud stack не добавлены преждевременно. Наличие lock-файлов делает версии разрешения повторяемыми; полная воспроизводимость на Windows 10/11 и в России требует независимых сборок, доступности официальных источников и матрицы машин.
