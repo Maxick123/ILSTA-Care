@@ -17,6 +17,10 @@
 
 Попытка `corepack pnpm --version` завершилась `ENOTFOUND registry.npmjs.org`; попытка `cargo fetch --locked` не разрешила `index.crates.io` и была прекращена после повторных DNS-ошибок. Дополнительно `Test-NetConnection 1.1.1.1 -Port 443` вернул False. В текущей среде недостающие зависимости получить не удалось.
 
+## Перенос Core Runtime WIP в Git checkout
+
+После документального коммита обнаружено, что архивная копия содержит более новые, ещё не закоммиченные исправления 0.0.4, которых нет в исходном коммите `9ada69e`. В checkout перенесены `health.rs`, `lib.rs`, `module_manager.rs`, `scheduler.rs`, а также соответствующие WIP handoff и риск R-24. Десять файлов `ilsta-core/src` побайтно совпали с независимым проверочным Rust workspace. После переноса повторно выполнены: 19/19 тестов ядра — успешно; `cargo fmt --all -- --check` — успешно; `cargo clippy --workspace --all-targets --locked --offline -- -D warnings` — успешно в независимом двухпакетном workspace. Полный Tauri workspace по-прежнему не компилируется из-за отсутствующей закреплённой версии зависимости; это не выпускной gate.
+
 ## Открытые условия выпуска 0.0.4
 
 1. Получить закреплённые Node/pnpm/Rust и зависимости Cargo/pnpm; выполнить полный `pnpm check` в исходном workspace.

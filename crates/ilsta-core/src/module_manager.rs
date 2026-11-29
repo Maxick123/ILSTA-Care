@@ -12,6 +12,7 @@ use crate::event_bus::{CoreEvent, EventBus};
 use crate::scheduler::TaskScheduler;
 
 pub type ModuleFuture<'a> = Pin<Box<dyn Future<Output = Result<(), CoreError>> + Send + 'a>>;
+pub type HealthFuture<'a> = Pin<Box<dyn Future<Output = ModuleHealth> + Send + 'a>>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StartupMode {
@@ -93,7 +94,8 @@ pub trait CoreModule: Send + Sync {
     fn manifest(&self) -> ModuleManifest;
     fn start(&self, context: ModuleContext) -> ModuleFuture<'_>;
     fn stop(&self) -> ModuleFuture<'_>;
-    fn health(&self) -> ModuleHealth;
+    /// Health probes are async so a slow module cannot block a Tokio worker.
+    fn health(&self) -> HealthFuture<'_>;
 }
 
 struct ModuleEntry {
@@ -392,6 +394,7 @@ mod tests {
         fail_start: bool,
         panic_start: bool,
         panic_health: bool,
+        slow_health: bool,
     }
 
     impl CoreModule for TestModule {
@@ -426,9 +429,14 @@ mod tests {
             })
         }
 
-        fn health(&self) -> ModuleHealth {
-            assert!(!self.panic_health, "health panic under test");
-            ModuleHealth::Healthy
+        fn health(&self) -> HealthFuture<'_> {
+            Box::pin(async move {
+                if self.slow_health {
+                    std::future::pending::<()>().await;
+                }
+                assert!(!self.panic_health, "health panic under test");
+                ModuleHealth::Healthy
+            })
         }
     }
 
@@ -439,6 +447,7 @@ mod tests {
             fail_start: false,
             panic_start: false,
             panic_health: false,
+            slow_health: false,
         }
     }
 
@@ -547,5 +556,22 @@ mod tests {
             *actions.lock().unwrap(),
             vec!["start:faulty", "stop:faulty"]
         );
+    }
+
+    #[tokio::test]
+    async fn slow_health_check_times_out_without_stalling_startup_forever() {
+        let actions = Arc::new(Mutex::new(Vec::new()));
+        let mut slow = module("slow", &actions);
+        slow.slow_health = true;
+        let config = RuntimeConfig {
+            health_check_timeout: Duration::from_millis(10),
+            ..RuntimeConfig::default()
+        };
+        let runtime = CoreRuntime::start(config, vec![Arc::new(slow)])
+            .await
+            .unwrap();
+        assert_eq!(runtime.status().state, CoreState::Degraded);
+        assert_eq!(runtime.errors().total(), 1);
+        runtime.shutdown().await.unwrap();
     }
 }

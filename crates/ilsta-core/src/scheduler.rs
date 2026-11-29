@@ -106,7 +106,7 @@ struct TaskCompletionGuard {
     state: Arc<StateManager>,
     errors: Arc<ErrorHandler>,
     events: Arc<EventBus>,
-    _reservation: TaskReservation,
+    _reservation: Option<TaskReservation>,
 }
 
 impl TaskCompletionGuard {
@@ -129,6 +129,8 @@ impl TaskCompletionGuard {
                     result_code: code,
                 },
             );
+            // A completed handle must observe its budget returned immediately.
+            drop(self._reservation.take());
             let _ = completion.send(result);
         }
     }
@@ -153,7 +155,7 @@ impl<T> Drop for AbortOnDrop<T> {
 pub struct TaskScheduler {
     senders: [mpsc::Sender<TaskRequest>; 3],
     shutdown: watch::Sender<bool>,
-    actor: Mutex<Option<JoinHandle<()>>>,
+    actor: Mutex<Option<JoinHandle<Result<(), CoreError>>>>,
     accepting: AtomicBool,
     next_id: AtomicU64,
     resources: Arc<ResourceManager>,
@@ -247,7 +249,7 @@ impl TaskScheduler {
         let _ = self.shutdown.send(true);
         if let Some(mut actor) = self.actor.lock().await.take() {
             match timeout(self.shutdown_timeout + Duration::from_secs(1), &mut actor).await {
-                Ok(Ok(())) => Ok(()),
+                Ok(Ok(result)) => result,
                 _ => {
                     actor.abort();
                     Err(CoreError::Interrupted)
@@ -267,7 +269,7 @@ async fn run_dispatcher(
     state: Arc<StateManager>,
     errors: Arc<ErrorHandler>,
     events: Arc<EventBus>,
-) {
+) -> Result<(), CoreError> {
     let mut running = JoinSet::new();
     let mut active = 0usize;
     let mut high_burst = 0;
@@ -322,7 +324,10 @@ async fn run_dispatcher(
     {
         running.abort_all();
         while running.join_next().await.is_some() {}
+        errors.record(&CoreError::Interrupted);
+        return Err(CoreError::Interrupted);
     }
+    Ok(())
 }
 
 fn next_ready(
@@ -388,7 +393,7 @@ fn dispatch(
         state: Arc::clone(state),
         errors: Arc::clone(errors),
         events: Arc::clone(events),
-        _reservation: request.reservation,
+        _reservation: Some(request.reservation),
     };
     let shutdown = shutdown.clone();
     running.spawn(async move {
@@ -401,7 +406,7 @@ fn dispatch(
 async fn execute_job(
     job: TaskJob,
     mut cancel: watch::Receiver<bool>,
-    mut shutdown: watch::Receiver<bool>,
+    shutdown: watch::Receiver<bool>,
     deadline: Instant,
 ) -> Result<(), CoreError> {
     let context = TaskContext {
@@ -419,10 +424,8 @@ async fn execute_job(
             let _ = timeout(Duration::from_millis(250), &mut inner.0).await;
             Err(CoreError::TaskCancelled)
         },
-        _ = shutdown.changed() => {
-            let _ = timeout(Duration::from_millis(250), &mut inner.0).await;
-            Err(CoreError::Interrupted)
-        },
+        // Shutdown is cooperative: the job sees the signal through TaskContext.
+        // The dispatcher enforces the global drain deadline and aborts stragglers.
         _ = sleep_until(deadline) => Err(CoreError::TaskTimeout),
     }
 }
@@ -533,6 +536,7 @@ mod tests {
         release.notify_one();
         first.wait().await.unwrap();
         second.wait().await.unwrap();
+        assert_eq!(resources.snapshot().reserved_task_bytes, 0);
         scheduler.shutdown().await.unwrap();
         assert_eq!(resources.snapshot().reserved_task_bytes, 0);
     }
@@ -579,7 +583,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn shutdown_cancels_running_work_and_rejects_new_work() {
+    async fn shutdown_drains_cooperative_work_and_rejects_new_work() {
         let (scheduler, state, _) = fixture(2, 1);
         let running = scheduler
             .submit(TaskSpec::default(), |mut context| async move {
@@ -587,12 +591,55 @@ mod tests {
                 Ok(())
             })
             .unwrap();
+        timeout(Duration::from_secs(1), async {
+            while state.snapshot().tasks_running == 0 {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
         scheduler.shutdown().await.unwrap();
-        assert_eq!(running.wait().await, Err(CoreError::Interrupted));
+        assert_eq!(running.wait().await, Ok(()));
         assert!(matches!(
             scheduler.submit(TaskSpec::default(), |_| async { Ok(()) }),
             Err(CoreError::ShuttingDown)
         ));
+        assert_eq!(state.snapshot().tasks_running, 0);
+    }
+
+    #[tokio::test]
+    async fn shutdown_aborts_uncooperative_work_at_deadline() {
+        let state = Arc::new(StateManager::default());
+        let resources = ResourceManager::new(1024).unwrap();
+        let scheduler = TaskScheduler::new(
+            1,
+            1,
+            Duration::from_millis(30),
+            Arc::clone(&resources),
+            Arc::clone(&state),
+            Arc::new(ErrorHandler::new(16).unwrap()),
+            Arc::new(EventBus::new(16, 2).unwrap()),
+        )
+        .unwrap();
+        let started = Arc::new(Notify::new());
+        let signal = Arc::clone(&started);
+        let handle = scheduler
+            .submit(
+                TaskSpec {
+                    estimated_memory_bytes: 16,
+                    ..TaskSpec::default()
+                },
+                move |_| async move {
+                    signal.notify_one();
+                    std::future::pending::<()>().await;
+                    Ok(())
+                },
+            )
+            .unwrap();
+        started.notified().await;
+        assert_eq!(scheduler.shutdown().await, Err(CoreError::Interrupted));
+        assert_eq!(handle.wait().await, Err(CoreError::Interrupted));
+        assert_eq!(resources.snapshot().reserved_task_bytes, 0);
         assert_eq!(state.snapshot().tasks_running, 0);
     }
 

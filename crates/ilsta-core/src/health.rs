@@ -36,7 +36,7 @@ impl HealthMonitor {
 
     pub async fn check_once(&self) {
         for (id, module) in self.modules.running_for_health() {
-            let mut task = tokio::spawn(async move { module.health() });
+            let mut task = tokio::spawn(async move { module.health().await });
             let health = match timeout(self.timeout, &mut task).await {
                 Ok(Ok(value)) => value,
                 Ok(Err(_)) => {
@@ -45,6 +45,7 @@ impl HealthMonitor {
                 }
                 Err(_) => {
                     task.abort();
+                    let _ = task.await;
                     self.errors.record(&CoreError::ModuleFailed {
                         module: id.clone(),
                         reason: "health check timeout".to_owned(),

@@ -14,8 +14,8 @@ pub use config::{ConfigurationManager, RuntimeConfig};
 pub use error::{CoreError, ErrorHandler};
 pub use event_bus::{CoreEvent, EventBus, EventEnvelope};
 pub use module_manager::{
-    CoreModule, ModuleContext, ModuleFuture, ModuleHealth, ModuleManager, ModuleManifest,
-    ModuleState, ResourceClass, StartupMode,
+    CoreModule, HealthFuture, ModuleContext, ModuleFuture, ModuleHealth, ModuleManager,
+    ModuleManifest, ModuleState, ResourceClass, StartupMode,
 };
 pub use resource::{ResourceManager, ResourceSnapshot};
 pub use runtime::CoreRuntime;
