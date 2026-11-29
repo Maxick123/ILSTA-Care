@@ -5,6 +5,9 @@
 **/src-tauri/gen/
 **/src-tauri/target/
 *.log
+/tools/nsis-3.13.zip
+/tools/nsis_tauri_utils.dll
+/tools/nsis_tauri_utils.zip
 
 # Local environment and secrets
 .env
