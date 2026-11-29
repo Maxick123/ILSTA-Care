@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
-use tokio::time::{interval, timeout, MissedTickBehavior};
+use tokio::time::{sleep, timeout};
 
 use crate::error::{CoreError, ErrorHandler};
 use crate::event_bus::{CoreEvent, EventBus};
@@ -88,18 +88,17 @@ impl HealthMonitor {
 
     pub fn spawn_periodic(
         self: &Arc<Self>,
-        period: Duration,
+        mut period: watch::Receiver<Duration>,
         mut shutdown: watch::Receiver<bool>,
     ) -> JoinHandle<()> {
         let monitor = Arc::clone(self);
         tokio::spawn(async move {
-            let mut ticker = interval(period);
-            ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
-            ticker.tick().await;
             loop {
+                let delay = *period.borrow();
                 tokio::select! {
                     _ = shutdown.changed() => break,
-                    _ = ticker.tick() => monitor.check_once().await,
+                    _ = period.changed() => {},
+                    _ = sleep(delay) => monitor.check_once().await,
                 }
             }
         })

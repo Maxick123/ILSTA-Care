@@ -1,16 +1,19 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use ilsta_contracts::{CoreState, CoreStatus};
+use ilsta_contracts::{CoreState, CoreStatus, RuntimeCapabilities, IPC_CONTRACT_VERSION};
 use tokio::sync::{watch, Mutex};
 use tokio::task::JoinHandle;
 
+use crate::adaptive::{Capabilities, Profile};
 use crate::config::{ConfigurationManager, RuntimeConfig};
 use crate::error::{CoreError, ErrorHandler};
 use crate::event_bus::{CoreEvent, EventBus};
 use crate::health::HealthMonitor;
 use crate::module_manager::{CoreModule, ModuleContext, ModuleManager, ModuleState};
-use crate::resource::ResourceManager;
+use crate::resource::{ComputeBudget, ResourceManager};
 use crate::scheduler::TaskScheduler;
+use crate::security::{Action, Confirmation, PolicyEngine, PolicyError};
 use crate::state::{RuntimePhase, StateManager};
 
 pub struct CoreRuntime {
@@ -23,8 +26,14 @@ pub struct CoreRuntime {
     health: Arc<HealthMonitor>,
     errors: Arc<ErrorHandler>,
     health_shutdown: watch::Sender<bool>,
+    health_period: watch::Sender<std::time::Duration>,
     health_task: Mutex<Option<JoinHandle<()>>>,
     shutdown_lock: Mutex<()>,
+    capabilities: Capabilities,
+    profile: Profile,
+    gaming_priority: AtomicBool,
+    power_saving: AtomicBool,
+    policy: Arc<PolicyEngine>,
 }
 
 impl CoreRuntime {
@@ -33,6 +42,8 @@ impl CoreRuntime {
         modules: Vec<Arc<dyn CoreModule>>,
     ) -> Result<Arc<Self>, CoreError> {
         let config = ConfigurationManager::new(config)?;
+        let capabilities = Capabilities::detect();
+        let profile = capabilities.recommended();
         let state = Arc::new(StateManager::default());
         state.set_phase(RuntimePhase::Starting);
         let errors = Arc::new(ErrorHandler::new(config.error_history_capacity)?);
@@ -41,6 +52,10 @@ impl CoreRuntime {
             config.event_subscriber_limit,
         )?);
         let resources = ResourceManager::new(config.max_reserved_task_bytes)?;
+        let compute = ComputeBudget::new(
+            config.max_declared_cpu_milli_percent,
+            config.max_gpu_task_bytes,
+        );
         let mut manager = ModuleManager::default();
         for module in modules {
             manager.register(module)?;
@@ -51,7 +66,7 @@ impl CoreRuntime {
             config.task_queue_capacity_per_priority,
             config.max_concurrent_tasks,
             config.task_shutdown_timeout,
-            Arc::clone(&resources),
+            (Arc::clone(&resources), compute),
             Arc::clone(&state),
             Arc::clone(&errors),
             Arc::clone(&events),
@@ -81,10 +96,11 @@ impl CoreRuntime {
         );
         health.check_once().await;
         let (health_shutdown, health_rx) = watch::channel(false);
+        let (health_period, period_rx) = watch::channel(config.health_interval);
         let health_task = if modules.is_empty() {
             None
         } else {
-            Some(health.spawn_periodic(config.health_interval, health_rx))
+            Some(health.spawn_periodic(period_rx, health_rx))
         };
         let degraded = modules
             .states()
@@ -107,8 +123,14 @@ impl CoreRuntime {
             health,
             errors,
             health_shutdown,
+            health_period,
             health_task: Mutex::new(health_task),
             shutdown_lock: Mutex::new(()),
+            capabilities,
+            profile,
+            gaming_priority: AtomicBool::new(false),
+            power_saving: AtomicBool::new(false),
+            policy: Arc::new(PolicyEngine::default()),
         }))
     }
 
@@ -132,6 +154,7 @@ impl CoreRuntime {
             RuntimePhase::Stopped => CoreState::Stopped,
         };
         CoreStatus {
+            contract_version: IPC_CONTRACT_VERSION,
             state: core_state,
             version: env!("CARGO_PKG_VERSION"),
             modules_running: modules
@@ -145,6 +168,66 @@ impl CoreRuntime {
             events_dropped: self.events.dropped(),
             errors_total: self.errors.total(),
         }
+    }
+
+    pub fn capabilities(&self) -> RuntimeCapabilities {
+        let gaming_priority = self.gaming_priority.load(Ordering::Acquire);
+        let power_saving = self.power_saving.load(Ordering::Acquire);
+        let targets = self.profile.targets(gaming_priority);
+        RuntimeCapabilities {
+            contract_version: IPC_CONTRACT_VERSION,
+            logical_cpus: self.capabilities.logical_cpus,
+            physical_memory_bytes: self.capabilities.physical_memory_bytes,
+            gpu_memory_bytes: self.capabilities.gpu_memory_bytes,
+            profile: match self.profile {
+                Profile::Lite => "lite",
+                Profile::Balanced => "balanced",
+                Profile::Performance => "performance",
+            },
+            gaming_priority,
+            power_saving,
+            background_poll_seconds: self.health_period.borrow().as_secs(),
+            background_cpu_percent_target: if power_saving {
+                0.0
+            } else {
+                targets.background_cpu_percent
+            },
+            task_memory_budget_bytes: self.config.max_reserved_task_bytes,
+        }
+    }
+
+    pub fn policy(&self) -> Arc<PolicyEngine> {
+        Arc::clone(&self.policy)
+    }
+
+    /// No OS game process or priority is modified. Only own background queue is paused.
+    pub fn set_gaming_priority(
+        &self,
+        confirmation: Confirmation,
+        enabled: bool,
+    ) -> Result<(), PolicyError> {
+        self.policy
+            .consume(confirmation, Action::SetGamingPriority)?;
+        self.gaming_priority.store(enabled, Ordering::Release);
+        self.update_background_mode();
+        Ok(())
+    }
+
+    /// Invoked by the host when Windows reports a transition to or from AC power.
+    pub fn set_power_saving(&self, enabled: bool) {
+        self.power_saving.store(enabled, Ordering::Release);
+        self.update_background_mode();
+    }
+
+    fn update_background_mode(&self) {
+        let paused = self.gaming_priority.load(Ordering::Acquire)
+            || self.power_saving.load(Ordering::Acquire);
+        self.scheduler.set_background_paused(paused);
+        self.health_period.send_replace(if paused {
+            self.profile.targets(true).sensor_interval
+        } else {
+            self.config.health_interval
+        });
     }
 
     pub fn scheduler(&self) -> Arc<TaskScheduler> {
@@ -245,6 +328,7 @@ mod tests {
                                 priority: TaskPriority::Background,
                                 timeout: Duration::from_secs(1),
                                 estimated_memory_bytes: 1024,
+                                ..TaskSpec::default()
                             },
                             |_| async { Ok(()) },
                         )
@@ -271,5 +355,41 @@ mod tests {
         runtime.shutdown().await.unwrap();
         runtime.shutdown().await.unwrap();
         assert_eq!(runtime.status().state, CoreState::Stopped);
+    }
+
+    #[tokio::test]
+    async fn gaming_mode_requires_confirmation_and_pauses_own_background_queue() {
+        let runtime = CoreRuntime::start(RuntimeConfig::default(), vec![])
+            .await
+            .unwrap();
+        let policy = runtime.policy();
+        assert_eq!(
+            policy
+                .prepare("main", Action::SetGamingPriority, false)
+                .err(),
+            Some(PolicyError::ConfirmationRequired)
+        );
+        assert!(!runtime.capabilities().gaming_priority);
+        let approval = policy
+            .prepare("main", Action::SetGamingPriority, true)
+            .unwrap();
+        runtime.set_gaming_priority(approval, true).unwrap();
+        assert!(runtime.capabilities().gaming_priority);
+        assert!(runtime.scheduler().background_paused());
+        assert_eq!(runtime.capabilities().background_poll_seconds, 60);
+        runtime.set_power_saving(true);
+        let approval = policy
+            .prepare("main", Action::SetGamingPriority, true)
+            .unwrap();
+        runtime.set_gaming_priority(approval, false).unwrap();
+        assert!(runtime.scheduler().background_paused());
+        assert!(runtime.capabilities().power_saving);
+        runtime.set_power_saving(false);
+        assert!(!runtime.scheduler().background_paused());
+        assert_eq!(
+            runtime.capabilities().background_poll_seconds,
+            runtime.config().health_interval.as_secs()
+        );
+        runtime.shutdown().await.unwrap();
     }
 }

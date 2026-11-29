@@ -1,5 +1,5 @@
-import type { CoreStatus } from '@ilsta/contracts';
-import { isCoreStatus } from '@ilsta/contracts';
+import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
+import { isCoreStatus, isRuntimeCapabilities } from '@ilsta/contracts';
 import { invoke } from '@tauri-apps/api/core';
 
 const DEFAULT_TIMEOUT_MS = 5_000;
@@ -21,6 +21,22 @@ export async function readCoreStatus(): Promise<CoreStatus> {
       }),
     ]);
     if (!isCoreStatus(result)) throw new Error('Ядро вернуло несовместимый ответ.');
+    return result;
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
+export async function readRuntimeCapabilities(): Promise<RuntimeCapabilities> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      invoke<unknown>('runtime_capabilities'),
+      new Promise<never>((_resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('Превышено время ожидания сведений о ПК.')), configuredTimeout());
+      }),
+    ]);
+    if (!isRuntimeCapabilities(result)) throw new Error('Ядро вернуло несовместимые сведения о ПК.');
     return result;
   } finally {
     if (timeout) clearTimeout(timeout);

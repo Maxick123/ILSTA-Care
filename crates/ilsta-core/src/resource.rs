@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use crate::error::CoreError;
 
@@ -75,9 +75,73 @@ impl Drop for TaskReservation {
     }
 }
 
+/// Admission control for declared CPU and GPU demand. These are estimates, not OS quotas.
+pub struct ComputeBudget {
+    cpu_milli_percent: usize,
+    gpu_bytes: usize,
+    in_flight: Mutex<(usize, usize)>,
+}
+
+impl ComputeBudget {
+    pub fn new(cpu_milli_percent: usize, gpu_bytes: usize) -> Arc<Self> {
+        Arc::new(Self {
+            cpu_milli_percent,
+            gpu_bytes,
+            in_flight: Mutex::new((0, 0)),
+        })
+    }
+
+    pub fn reserve(
+        self: &Arc<Self>,
+        cpu: usize,
+        gpu: usize,
+    ) -> Result<ComputeReservation, CoreError> {
+        let mut used = self
+            .in_flight
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        let next_cpu = used.0.checked_add(cpu).ok_or(CoreError::ResourceLimit)?;
+        let next_gpu = used.1.checked_add(gpu).ok_or(CoreError::ResourceLimit)?;
+        if next_cpu > self.cpu_milli_percent || next_gpu > self.gpu_bytes {
+            return Err(CoreError::ResourceLimit);
+        }
+        *used = (next_cpu, next_gpu);
+        Ok(ComputeReservation {
+            budget: Arc::clone(self),
+            cpu,
+            gpu,
+        })
+    }
+
+    pub fn snapshot(&self) -> (usize, usize) {
+        *self
+            .in_flight
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+    }
+}
+
+pub struct ComputeReservation {
+    budget: Arc<ComputeBudget>,
+    cpu: usize,
+    gpu: usize,
+}
+
+impl Drop for ComputeReservation {
+    fn drop(&mut self) {
+        let mut used = self
+            .budget
+            .in_flight
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        used.0 -= self.cpu;
+        used.1 -= self.gpu;
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::ResourceManager;
+    use super::{ComputeBudget, ResourceManager};
 
     #[test]
     fn reservation_releases_budget_on_drop() {
@@ -87,5 +151,16 @@ mod tests {
         drop(first);
         assert!(manager.reserve(4).is_ok());
         assert_eq!(manager.snapshot().peak_reserved_task_bytes, 7);
+    }
+
+    #[test]
+    fn compute_reservations_deny_unknown_gpu_and_restore_cpu_after_drop() {
+        let budget = ComputeBudget::new(500, 0);
+        let first = budget.reserve(400, 0).unwrap();
+        assert!(budget.reserve(200, 0).is_err());
+        assert!(budget.reserve(0, 1).is_err());
+        drop(first);
+        assert_eq!(budget.snapshot(), (0, 0));
+        assert!(budget.reserve(500, 0).is_ok());
     }
 }

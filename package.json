@@ -1,7 +1,7 @@
 {
   "name": "ilsta-care-workspace",
   "private": true,
-  "version": "0.0.4",
+  "version": "0.0.5",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=24.0.0"

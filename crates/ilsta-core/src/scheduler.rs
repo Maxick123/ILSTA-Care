@@ -10,7 +10,7 @@ use tokio::time::{sleep_until, timeout, Instant};
 
 use crate::error::{CoreError, ErrorHandler};
 use crate::event_bus::{CoreEvent, EventBus};
-use crate::resource::{ResourceManager, TaskReservation};
+use crate::resource::{ComputeBudget, ComputeReservation, ResourceManager, TaskReservation};
 use crate::state::StateManager;
 
 type TaskFuture = Pin<Box<dyn Future<Output = Result<(), CoreError>> + Send>>;
@@ -39,6 +39,9 @@ pub struct TaskSpec {
     pub timeout: Duration,
     /// Declared reservation, not a measurement or hard OS memory limit.
     pub estimated_memory_bytes: usize,
+    /// Declared CPU demand in milli-percent of a logical core; not OS-enforced.
+    pub estimated_cpu_milli_percent: usize,
+    pub estimated_gpu_bytes: usize,
 }
 
 impl Default for TaskSpec {
@@ -47,6 +50,8 @@ impl Default for TaskSpec {
             priority: TaskPriority::Normal,
             timeout: Duration::from_secs(30),
             estimated_memory_bytes: 0,
+            estimated_cpu_milli_percent: 0,
+            estimated_gpu_bytes: 0,
         }
     }
 }
@@ -97,6 +102,7 @@ struct TaskRequest {
     completion: oneshot::Sender<Result<(), CoreError>>,
     job: TaskJob,
     reservation: TaskReservation,
+    compute_reservation: ComputeReservation,
 }
 
 struct TaskCompletionGuard {
@@ -107,6 +113,7 @@ struct TaskCompletionGuard {
     errors: Arc<ErrorHandler>,
     events: Arc<EventBus>,
     _reservation: Option<TaskReservation>,
+    _compute_reservation: Option<ComputeReservation>,
 }
 
 impl TaskCompletionGuard {
@@ -131,6 +138,7 @@ impl TaskCompletionGuard {
             );
             // A completed handle must observe its budget returned immediately.
             drop(self._reservation.take());
+            drop(self._compute_reservation.take());
             let _ = completion.send(result);
         }
     }
@@ -155,13 +163,21 @@ impl<T> Drop for AbortOnDrop<T> {
 pub struct TaskScheduler {
     senders: [mpsc::Sender<TaskRequest>; 3],
     shutdown: watch::Sender<bool>,
+    background_pause: watch::Sender<bool>,
     actor: Mutex<Option<JoinHandle<Result<(), CoreError>>>>,
     accepting: AtomicBool,
     next_id: AtomicU64,
     resources: Arc<ResourceManager>,
+    compute: Arc<ComputeBudget>,
     state: Arc<StateManager>,
     errors: Arc<ErrorHandler>,
     shutdown_timeout: Duration,
+}
+
+struct DispatchServices {
+    state: Arc<StateManager>,
+    errors: Arc<ErrorHandler>,
+    events: Arc<EventBus>,
 }
 
 impl TaskScheduler {
@@ -169,7 +185,7 @@ impl TaskScheduler {
         queue_capacity: usize,
         max_concurrent: usize,
         shutdown_timeout: Duration,
-        resources: Arc<ResourceManager>,
+        budgets: (Arc<ResourceManager>, Arc<ComputeBudget>),
         state: Arc<StateManager>,
         errors: Arc<ErrorHandler>,
         events: Arc<EventBus>,
@@ -177,26 +193,33 @@ impl TaskScheduler {
         if queue_capacity == 0 || max_concurrent == 0 || shutdown_timeout.is_zero() {
             return Err(CoreError::InvalidConfig("invalid scheduler bounds"));
         }
+        let (resources, compute) = budgets;
         let (high_tx, high_rx) = mpsc::channel(queue_capacity);
         let (normal_tx, normal_rx) = mpsc::channel(queue_capacity);
         let (low_tx, low_rx) = mpsc::channel(queue_capacity);
         let (shutdown, shutdown_rx) = watch::channel(false);
+        let (background_pause, pause_rx) = watch::channel(false);
         let actor = tokio::spawn(run_dispatcher(
             [high_rx, normal_rx, low_rx],
             shutdown_rx,
+            pause_rx,
             max_concurrent,
             shutdown_timeout,
-            Arc::clone(&state),
-            Arc::clone(&errors),
-            events,
+            DispatchServices {
+                state: Arc::clone(&state),
+                errors: Arc::clone(&errors),
+                events,
+            },
         ));
         Ok(Self {
             senders: [high_tx, normal_tx, low_tx],
             shutdown,
+            background_pause,
             actor: Mutex::new(Some(actor)),
             accepting: AtomicBool::new(true),
             next_id: AtomicU64::new(1),
             resources,
+            compute,
             state,
             errors,
             shutdown_timeout,
@@ -211,12 +234,18 @@ impl TaskScheduler {
         if !self.accepting.load(Ordering::Acquire) {
             return Err(CoreError::ShuttingDown);
         }
+        if spec.priority == TaskPriority::Background && *self.background_pause.borrow() {
+            return Err(CoreError::TaskCancelled);
+        }
         if spec.timeout.is_zero() || spec.timeout > Duration::from_secs(3600) {
             return Err(CoreError::InvalidConfig(
                 "task timeout must be >0 and <=1 hour",
             ));
         }
         let reservation = self.resources.reserve(spec.estimated_memory_bytes)?;
+        let compute_reservation = self
+            .compute
+            .reserve(spec.estimated_cpu_milli_percent, spec.estimated_gpu_bytes)?;
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (cancel, cancel_rx) = watch::channel(false);
         let (completion, result) = oneshot::channel();
@@ -228,6 +257,7 @@ impl TaskScheduler {
             completion,
             job: Box::new(move |context| Box::pin(job(context))),
             reservation,
+            compute_reservation,
         };
         self.state.task_queued();
         match self.senders[spec.priority.index()].try_send(request) {
@@ -242,6 +272,16 @@ impl TaskScheduler {
                 Err(reason)
             }
         }
+    }
+
+    /// Stops dispatching queued background jobs without disturbing interactive work.
+    /// Already running jobs finish cooperatively; their cancellation remains available.
+    pub fn set_background_paused(&self, paused: bool) {
+        self.background_pause.send_replace(paused);
+    }
+
+    pub fn background_paused(&self) -> bool {
+        *self.background_pause.borrow()
     }
 
     pub async fn shutdown(&self) -> Result<(), CoreError> {
@@ -264,12 +304,16 @@ impl TaskScheduler {
 async fn run_dispatcher(
     mut queues: [mpsc::Receiver<TaskRequest>; 3],
     mut shutdown: watch::Receiver<bool>,
+    mut background_pause: watch::Receiver<bool>,
     max_concurrent: usize,
     shutdown_timeout: Duration,
-    state: Arc<StateManager>,
-    errors: Arc<ErrorHandler>,
-    events: Arc<EventBus>,
+    services: DispatchServices,
 ) -> Result<(), CoreError> {
+    let DispatchServices {
+        state,
+        errors,
+        events,
+    } = services;
     let mut running = JoinSet::new();
     let mut active = 0usize;
     let mut high_burst = 0;
@@ -278,8 +322,19 @@ async fn run_dispatcher(
         if *shutdown.borrow() {
             break;
         }
+        // Cancel work that cannot run, releasing its reservations promptly.
+        if *background_pause.borrow() {
+            while let Ok(request) = queues[2].try_recv() {
+                finish_queued(request, CoreError::TaskCancelled, &state, &events);
+            }
+        }
         if active < max_concurrent {
-            if let Some(request) = next_ready(&mut queues, &mut high_burst, &mut lower_cursor) {
+            if let Some(request) = next_ready(
+                &mut queues,
+                &mut high_burst,
+                &mut lower_cursor,
+                *background_pause.borrow(),
+            ) {
                 if dispatch(request, &mut running, &shutdown, &state, &errors, &events) {
                     active += 1;
                 }
@@ -291,6 +346,7 @@ async fn run_dispatcher(
         tokio::select! {
             biased;
             _ = shutdown.changed() => {},
+            _ = background_pause.changed() => {},
             result = running.join_next(), if active > 0 => {
                 if let Some(result) = result {
                     active -= 1;
@@ -305,7 +361,7 @@ async fn run_dispatcher(
             Some(request) = normal[0].recv(), if active < max_concurrent => {
                 if dispatch(request, &mut running, &shutdown, &state, &errors, &events) { active += 1; }
             },
-            Some(request) = low[0].recv(), if active < max_concurrent => {
+            Some(request) = low[0].recv(), if active < max_concurrent && !*background_pause.borrow() => {
                 if dispatch(request, &mut running, &shutdown, &state, &errors, &events) { active += 1; }
             },
         }
@@ -334,6 +390,7 @@ fn next_ready(
     queues: &mut [mpsc::Receiver<TaskRequest>; 3],
     high_burst: &mut usize,
     lower_cursor: &mut usize,
+    background_paused: bool,
 ) -> Option<TaskRequest> {
     if *high_burst < 4 {
         if let Ok(request) = queues[0].try_recv() {
@@ -344,6 +401,9 @@ fn next_ready(
     const LOWER_ORDER: [usize; 3] = [1, 1, 2];
     for offset in 0..LOWER_ORDER.len() {
         let position = (*lower_cursor + offset) % LOWER_ORDER.len();
+        if background_paused && LOWER_ORDER[position] == 2 {
+            continue;
+        }
         if let Ok(request) = queues[LOWER_ORDER[position]].try_recv() {
             *lower_cursor = (position + 1) % LOWER_ORDER.len();
             *high_burst = 0;
@@ -394,6 +454,7 @@ fn dispatch(
         errors: Arc::clone(errors),
         events: Arc::clone(events),
         _reservation: Some(request.reservation),
+        _compute_reservation: Some(request.compute_reservation),
     };
     let shutdown = shutdown.clone();
     running.spawn(async move {
@@ -447,7 +508,7 @@ mod tests {
             capacity,
             concurrency,
             Duration::from_secs(2),
-            Arc::clone(&resources),
+            (Arc::clone(&resources), ComputeBudget::new(1000, 0)),
             Arc::clone(&state),
             Arc::new(ErrorHandler::new(16).unwrap()),
             Arc::new(EventBus::new(16, 2).unwrap()),
@@ -615,7 +676,7 @@ mod tests {
             1,
             1,
             Duration::from_millis(30),
-            Arc::clone(&resources),
+            (Arc::clone(&resources), ComputeBudget::new(1000, 0)),
             Arc::clone(&state),
             Arc::new(ErrorHandler::new(16).unwrap()),
             Arc::new(EventBus::new(16, 2).unwrap()),
@@ -690,6 +751,103 @@ mod tests {
         interactive.wait().await.unwrap();
         background.wait().await.unwrap();
         assert_eq!(*order.lock().unwrap(), vec!["interactive", "background"]);
+        scheduler.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn gaming_pause_cancels_queued_background_and_runs_interactive() {
+        let (scheduler, state, resources) = fixture(3, 1);
+        let started = Arc::new(Notify::new());
+        let release = Arc::new(Semaphore::new(0));
+        let started_job = Arc::clone(&started);
+        let release_job = Arc::clone(&release);
+        let running = scheduler
+            .submit(TaskSpec::default(), move |_| async move {
+                started_job.notify_one();
+                release_job.acquire().await.unwrap().forget();
+                Ok(())
+            })
+            .unwrap();
+        started.notified().await;
+        let background = scheduler
+            .submit(
+                TaskSpec {
+                    priority: TaskPriority::Background,
+                    estimated_memory_bytes: 64,
+                    ..TaskSpec::default()
+                },
+                |_| async { Ok(()) },
+            )
+            .unwrap();
+        scheduler.set_background_paused(true);
+        assert_eq!(background.wait().await, Err(CoreError::TaskCancelled));
+        assert_eq!(resources.snapshot().reserved_task_bytes, 0);
+        assert!(matches!(
+            scheduler.submit(
+                TaskSpec {
+                    priority: TaskPriority::Background,
+                    ..TaskSpec::default()
+                },
+                |_| async { Ok(()) }
+            ),
+            Err(CoreError::TaskCancelled)
+        ));
+        let interactive = scheduler
+            .submit(
+                TaskSpec {
+                    priority: TaskPriority::Interactive,
+                    ..TaskSpec::default()
+                },
+                |_| async { Ok(()) },
+            )
+            .unwrap();
+        release.add_permits(1);
+        running.wait().await.unwrap();
+        interactive.wait().await.unwrap();
+        assert_eq!(state.snapshot().tasks_queued, 0);
+        scheduler.set_background_paused(false);
+        scheduler
+            .submit(
+                TaskSpec {
+                    priority: TaskPriority::Background,
+                    ..TaskSpec::default()
+                },
+                |_| async { Ok(()) },
+            )
+            .unwrap()
+            .wait()
+            .await
+            .unwrap();
+        scheduler.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn declared_cpu_and_unknown_gpu_are_enforced_at_admission() {
+        let (scheduler, state, resources) = fixture(2, 1);
+        assert!(matches!(
+            scheduler.submit(
+                TaskSpec {
+                    estimated_memory_bytes: 512,
+                    estimated_cpu_milli_percent: 1001,
+                    ..TaskSpec::default()
+                },
+                |_| async { Ok(()) }
+            ),
+            Err(CoreError::ResourceLimit)
+        ));
+        assert!(matches!(
+            scheduler.submit(
+                TaskSpec {
+                    estimated_memory_bytes: 512,
+                    estimated_gpu_bytes: 1,
+                    ..TaskSpec::default()
+                },
+                |_| async { Ok(()) }
+            ),
+            Err(CoreError::ResourceLimit)
+        ));
+        assert_eq!(state.snapshot().tasks_queued, 0);
+        assert_eq!(resources.snapshot().reserved_task_bytes, 0);
         scheduler.shutdown().await.unwrap();
     }
 

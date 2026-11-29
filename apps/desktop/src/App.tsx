@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CoreStatus } from '@ilsta/contracts';
-import { readCoreStatus } from './coreBridge';
+import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
+import { readCoreStatus, readRuntimeCapabilities } from './coreBridge';
 import './styles.css';
 
 type ViewState =
@@ -8,24 +8,36 @@ type ViewState =
   | { phase: 'ready'; status: CoreStatus }
   | { phase: 'error'; message: string };
 
-type AppProps = { readStatus?: () => Promise<CoreStatus> };
+type AppProps = {
+  readStatus?: () => Promise<CoreStatus>;
+  readCapabilities?: () => Promise<RuntimeCapabilities>;
+};
 
-export default function App({ readStatus = readCoreStatus }: AppProps) {
+export default function App({ readStatus = readCoreStatus, readCapabilities = readRuntimeCapabilities }: AppProps) {
   const [view, setView] = useState<ViewState>({ phase: 'loading' });
+  const [capabilities, setCapabilities] = useState<RuntimeCapabilities | null>(null);
+  const [capabilityError, setCapabilityError] = useState(false);
 
   const refresh = useCallback(async () => {
     setView({ phase: 'loading' });
+    setCapabilityError(false);
     try {
       const status = await readStatus();
       if (status.state === 'stopping' || status.state === 'stopped') {
         throw new Error('Ядро завершает работу.');
       }
       setView({ phase: 'ready', status });
+      try {
+        setCapabilities(await readCapabilities());
+      } catch {
+        setCapabilities(null);
+        setCapabilityError(true);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setView({ phase: 'error', message });
     }
-  }, [readStatus]);
+  }, [readStatus, readCapabilities]);
 
   useEffect(() => {
     void refresh();
@@ -60,6 +72,18 @@ export default function App({ readStatus = readCoreStatus }: AppProps) {
             {view.status.events_dropped > 0 && (
               <p className="warning">Пропущено оперативных событий: {view.status.events_dropped}</p>
             )}
+            {capabilities && (
+              <p className="note" aria-label="Профиль компьютера">
+                Профиль: {{ lite: 'Lite', balanced: 'Balanced', performance: 'Performance' }[capabilities.profile]}
+                {' · '}Потоки CPU: {capabilities.logical_cpus}
+                {' · '}RAM: {capabilities.physical_memory_bytes === null
+                  ? 'не определена' : `${(capabilities.physical_memory_bytes / 1_073_741_824).toFixed(1)} ГиБ`}
+                {' · '}GPU: {capabilities.gpu_memory_bytes === null ? 'данные пока недоступны' : `${(capabilities.gpu_memory_bytes / 1_073_741_824).toFixed(1)} ГиБ`}
+                {' · '}Фон: {capabilities.gaming_priority ? 'приостановлен (игра)' : capabilities.power_saving ? 'приостановлен (аккумулятор)' : 'активен'}
+                {' · '}Интервал: {capabilities.background_poll_seconds} с
+              </p>
+            )}
+            {capabilityError && <p className="warning" role="status">Данные о профиле компьютера недоступны.</p>}
           </>
         )}
         {view.phase === 'error' && (

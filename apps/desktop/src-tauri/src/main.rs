@@ -27,7 +27,10 @@ fn report_startup_error(message: &str) {
 
 fn main() {
     if let Err(error) = ilsta_desktop_lib::run() {
-        report_startup_error(&format!("Не удалось запустить ILSTA Care: {error}"));
+        let code = error
+            .downcast_ref::<ilsta_core::CoreError>()
+            .map_or("desktop_startup_failed", ilsta_core::CoreError::code);
+        report_startup_error(&format!("Не удалось запустить ILSTA Care. Код: {code}"));
         std::process::exit(1);
     }
 }

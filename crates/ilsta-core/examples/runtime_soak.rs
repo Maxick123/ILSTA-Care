@@ -17,6 +17,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 priority: TaskPriority::Background,
                 timeout: Duration::from_secs(1),
                 estimated_memory_bytes: 1024,
+                ..TaskSpec::default()
             },
             |_| async {
                 tokio::time::sleep(Duration::from_millis(1)).await;

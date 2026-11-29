@@ -11,6 +11,9 @@ pub struct RuntimeConfig {
     pub task_queue_capacity_per_priority: usize,
     pub max_concurrent_tasks: usize,
     pub max_reserved_task_bytes: usize,
+    /// Declared workload admission targets, not enforced OS CPU/GPU quotas.
+    pub max_declared_cpu_milli_percent: usize,
+    pub max_gpu_task_bytes: usize,
     pub error_history_capacity: usize,
     pub module_start_timeout: Duration,
     pub module_stop_timeout: Duration,
@@ -27,6 +30,8 @@ impl Default for RuntimeConfig {
             task_queue_capacity_per_priority: 16,
             max_concurrent_tasks: 2,
             max_reserved_task_bytes: 64 * 1024 * 1024,
+            max_declared_cpu_milli_percent: 1000,
+            max_gpu_task_bytes: 0,
             error_history_capacity: 64,
             module_start_timeout: Duration::from_secs(5),
             module_stop_timeout: Duration::from_secs(5),
@@ -60,6 +65,11 @@ impl RuntimeConfig {
         if self.max_reserved_task_bytes == 0 {
             return Err(CoreError::InvalidConfig(
                 "task memory budget must be positive",
+            ));
+        }
+        if !(1..=100_000).contains(&self.max_declared_cpu_milli_percent) {
+            return Err(CoreError::InvalidConfig(
+                "declared CPU budget must be 1..=100000 milli-percent",
             ));
         }
         if !(1..=4096).contains(&self.error_history_capacity) {

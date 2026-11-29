@@ -106,7 +106,9 @@ impl ErrorHandler {
             sequence,
             occurred_at_ms,
             code: error.code(),
-            message: error.to_string(),
+            // Arbitrary module messages can contain paths, tokens or user data.
+            // Retain only a stable code until consent-aware diagnostics exist.
+            message: error.code().to_owned(),
         };
         let mut recent = self.recent.lock().unwrap_or_else(|e| e.into_inner());
         if recent.len() == self.capacity {
@@ -145,5 +147,17 @@ mod tests {
         assert_eq!(recent.len(), 2);
         assert_eq!(recent[0].code, "task_timeout");
         assert_eq!(recent[1].code, "resource_limit");
+    }
+
+    #[test]
+    fn private_module_errors_are_redacted_from_history() {
+        let handler = ErrorHandler::new(2).unwrap();
+        let record = handler.record(&CoreError::ModuleFailed {
+            module: "sensor".to_owned(),
+            reason: "secret-token=C:/Users/person/private".to_owned(),
+        });
+        assert_eq!(record.code, "module_failed");
+        assert_eq!(record.message, "module_failed");
+        assert!(!format!("{:?}", handler.recent()).contains("secret-token"));
     }
 }
