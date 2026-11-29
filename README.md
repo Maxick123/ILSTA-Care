@@ -32,6 +32,8 @@ pnpm build
 
 `pnpm check` проверяет синхронизацию версии, Cargo Fmt/Check/Test/Clippy, TypeScript, ESLint, Vitest и frontend production build. `pnpm build` создаёт production EXE и NSIS-пакет. Исполняемый файл: `target/release/ilsta-care.exe`; установщик: `target/release/bundle/nsis/` (точное имя зависит от сборки). Возможна потребность в сети при первом скачивании инструментов упаковки; это отдельно указано в [отчёте 0.0.3](reports/REPORT_0.0.3.md).
 
+Для сборки NSIS без доступа командной среды к GitHub скачайте официальные [NSIS 3.13](https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip) и [Tauri NSIS plugin 0.6.1](https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip) в локальную папку `tools/`, затем запустите `./scripts/prepare-nsis-offline.ps1`. Скрипт проверяет SHA-256 архивов и DLL, распаковывает их в игнорируемый Git кэш `target/.tauri/`. В конфигурации Tauri включён `bundle.useLocalToolsDir`. Не добавляйте бинарные инструменты в коммит. В PowerShell с запретом неподписанных `.ps1` вызывайте `pnpm.cmd build` вместо `pnpm build`; политику выполнения менять не требуется.
+
 Если `pnpm` отсутствует, установите его из официального источника. На Windows рабочую среду MSVC можно проверить через `where.exe cl` в **Developer PowerShell** либо по установленным компонентам Visual Studio; обычный PowerShell может не содержать `cl.exe` в `PATH`.
 
 ## Структура
