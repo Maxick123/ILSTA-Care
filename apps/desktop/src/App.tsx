@@ -1,101 +1,107 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
+import { Bell, ChevronLeft, ChevronRight, Menu, Settings2, UserRound, X } from 'lucide-react';
 import { readCoreStatus, readRuntimeCapabilities } from './coreBridge';
+import { PageContent } from './Pages';
+import { findSection, isKnownRoute, sections, type SectionDefinition } from './navigation';
+import './design/tokens.css';
 import './styles.css';
-
-type ViewState =
-  | { phase: 'loading' }
-  | { phase: 'ready'; status: CoreStatus }
-  | { phase: 'error'; message: string };
 
 type AppProps = {
   readStatus?: () => Promise<CoreStatus>;
   readCapabilities?: () => Promise<RuntimeCapabilities>;
 };
 
+function initialRoute(): string {
+  let route: string;
+  try {
+    route = decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
+  } catch {
+    route = '';
+  }
+  return isKnownRoute(route) ? route : 'dashboard';
+}
+
+function initialTheme(): 'dark' | 'light' {
+  try { return window.localStorage.getItem('ilsta.theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+}
+
+function initialMotion(): boolean {
+  try { return window.localStorage.getItem('ilsta.reduce-motion') === 'true'; } catch { return false; }
+}
+
+function Sidebar({ active, expanded, onExpand, navigate }: { active: SectionDefinition; expanded: boolean; onExpand: () => void; navigate: (route: string) => void }) {
+  return <aside className={`sidebar ${expanded ? 'sidebar--expanded' : ''}`} aria-label="Основная навигация">
+    <div className="sidebar__top"><button type="button" className="sidebar__brand" aria-label="ILSTA Care — главная" onClick={() => navigate('dashboard')}><span className="ilsta-mark" aria-hidden="true"><i /><i /></span>{expanded && <strong>ILSTA Care</strong>}</button><button type="button" className="sidebar__expand" onClick={onExpand} aria-label={expanded ? 'Свернуть навигацию' : 'Развернуть навигацию'} aria-expanded={expanded}>{expanded ? <ChevronLeft size={17} /> : <Menu size={17} />}</button></div>
+    <nav className="sidebar__nav" aria-label="Разделы">
+      {sections.filter((section) => section.id !== 'settings').map((section) => <button
+        key={section.id} type="button" title={section.title} className={`nav-item ${active.id === section.id ? 'nav-item--active' : ''}`}
+        aria-label={section.title} aria-current={active.id === section.id ? 'page' : undefined}
+        onClick={() => navigate(section.id)}><section.icon size={22} strokeWidth={1.7} aria-hidden="true" />{expanded && <span>{section.title}</span>}</button>)}
+    </nav>
+    <div className="sidebar__bottom"><button type="button" title="Настройки" className={`nav-item ${active.id === 'settings' ? 'nav-item--active' : ''}`} aria-label="Настройки" aria-current={active.id === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}><Settings2 size={22} strokeWidth={1.7} aria-hidden="true" />{expanded && <span>Настройки</span>}</button></div>
+  </aside>;
+}
+
 export default function App({ readStatus = readCoreStatus, readCapabilities = readRuntimeCapabilities }: AppProps) {
-  const [view, setView] = useState<ViewState>({ phase: 'loading' });
+  const [route, setRoute] = useState(initialRoute);
+  const [status, setStatus] = useState<CoreStatus | null>(null);
   const [capabilities, setCapabilities] = useState<RuntimeCapabilities | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [capabilityError, setCapabilityError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [theme, setTheme] = useState(initialTheme);
+  const [reducedMotion, setReducedMotion] = useState(initialMotion);
+  const [popover, setPopover] = useState<'notifications' | 'profile' | null>(null);
 
   const refresh = useCallback(async () => {
-    setView({ phase: 'loading' });
+    setLoading(true);
+    setError(null);
     setCapabilityError(false);
     try {
-      const status = await readStatus();
-      if (status.state === 'stopping' || status.state === 'stopped') {
-        throw new Error('Ядро завершает работу.');
-      }
-      setView({ phase: 'ready', status });
-      try {
-        setCapabilities(await readCapabilities());
-      } catch {
-        setCapabilities(null);
-        setCapabilityError(true);
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      setView({ phase: 'error', message });
-    }
+      const response = await readStatus();
+      if (response.state === 'stopping' || response.state === 'stopped') throw new Error('Ядро завершает работу.');
+      setStatus(response);
+      try { setCapabilities(await readCapabilities()); } catch { setCapabilities(null); setCapabilityError(true); }
+    } catch (cause) {
+      setStatus(null);
+      setCapabilities(null);
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally { setLoading(false); }
   }, [readStatus, readCapabilities]);
 
+  useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    const sync = () => setRoute(initialRoute());
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
 
-  return (
-    <main className="app-shell">
-      <header className="header">
-        <div className="brand-mark" aria-hidden="true">I</div>
-        <div>
-          <p className="eyebrow">01 Foundation</p>
-          <h1>ILSTA Care</h1>
-        </div>
-        <span className="version">Версия {__APP_VERSION__}</span>
-      </header>
+  const navigate = (next: string) => {
+    if (!isKnownRoute(next)) return;
+    setRoute(next);
+    setPopover(null);
+    window.location.hash = `/${next}`;
+    const scroller = document.querySelector<HTMLElement>('.content-scroll');
+    if (typeof scroller?.scrollTo === 'function') scroller.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  const changeTheme = (next: 'dark' | 'light') => { setTheme(next); try { window.localStorage.setItem('ilsta.theme', next); } catch { /* non-persistent fallback */ } };
+  const changeMotion = (next: boolean) => { setReducedMotion(next); try { window.localStorage.setItem('ilsta.reduce-motion', String(next)); } catch { /* non-persistent fallback */ } };
+  const active = findSection(route);
 
-      <section className="status-panel" aria-labelledby="status-heading">
-        <p className="eyebrow">Рабочее окружение</p>
-        <h2 id="status-heading">Состояние ядра</h2>
-        {view.phase === 'loading' && <p role="status">Подключение к локальному ядру…</p>}
-        {view.phase === 'ready' && (
-          <>
-            <p role="status" className={view.status.state === 'ready' ? 'healthy' : 'warning'}>
-              {view.status.state === 'ready' && `Ядро работает · версия ${view.status.version}`}
-              {view.status.state === 'degraded' && `Ядро работает с ограничениями · версия ${view.status.version}`}
-              {view.status.state === 'starting' && 'Ядро запускается…'}
-            </p>
-            <p className="note">
-              Модулей запущено: {view.status.modules_running} · Активных задач: {view.status.tasks_running} ·
-              Завершено задач: {view.status.tasks_completed}
-            </p>
-            {view.status.events_dropped > 0 && (
-              <p className="warning">Пропущено оперативных событий: {view.status.events_dropped}</p>
-            )}
-            {capabilities && (
-              <p className="note" aria-label="Профиль компьютера">
-                Профиль: {{ lite: 'Lite', balanced: 'Balanced', performance: 'Performance' }[capabilities.profile]}
-                {' · '}Потоки CPU: {capabilities.logical_cpus}
-                {' · '}RAM: {capabilities.physical_memory_bytes === null
-                  ? 'не определена' : `${(capabilities.physical_memory_bytes / 1_073_741_824).toFixed(1)} ГиБ`}
-                {' · '}GPU: {capabilities.gpu_memory_bytes === null ? 'данные пока недоступны' : `${(capabilities.gpu_memory_bytes / 1_073_741_824).toFixed(1)} ГиБ`}
-                {' · '}Фон: {capabilities.gaming_priority ? 'приостановлен (игра)' : capabilities.power_saving ? 'приостановлен (аккумулятор)' : 'активен'}
-                {' · '}Интервал: {capabilities.background_poll_seconds} с
-              </p>
-            )}
-            {capabilityError && <p className="warning" role="status">Данные о профиле компьютера недоступны.</p>}
-          </>
-        )}
-        {view.phase === 'error' && (
-          <div role="alert" className="error">
-            <p>Не удалось получить ответ от ядра: {view.message}</p>
-            <button type="button" onClick={() => void refresh()}>Повторить</button>
-          </div>
-        )}
-        <p className="note">
-          Ядро работает локально. Диагностика и системные действия появятся на следующих этапах.
-        </p>
-      </section>
-    </main>
-  );
+  return <div className="app-shell" data-theme={theme} data-motion={reducedMotion ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
+    <Sidebar active={active} expanded={expanded} onExpand={() => setExpanded(!expanded)} navigate={navigate} />
+    <div className="workspace"><header className="app-topbar"><div className="app-topbar__identity"><span className="app-topbar__brand">ILSTA Care</span><span className="app-topbar__divider" /><span className="app-topbar__section">{active.title}</span></div><div className="app-topbar__right"><span className="app-topbar__version">{status ? `Ядро ${status.version}` : `Версия ${__APP_VERSION__}`}</span><button className="topbar-icon" type="button" aria-label="Уведомления" aria-expanded={popover === 'notifications'} onClick={() => setPopover(popover === 'notifications' ? null : 'notifications')}><Bell size={19} strokeWidth={1.7} /></button><button className="topbar-icon" type="button" aria-label="Профиль" aria-expanded={popover === 'profile'} onClick={() => setPopover(popover === 'profile' ? null : 'profile')}><UserRound size={19} strokeWidth={1.7} /></button></div>
+      {popover && <div className="topbar-popover" role="dialog" aria-label={popover === 'notifications' ? 'Уведомления' : 'Профиль'}><div className="topbar-popover__head"><strong>{popover === 'notifications' ? 'Уведомления' : 'Профиль'}</strong><button className="icon-button" type="button" aria-label="Закрыть" onClick={() => setPopover(null)}><X size={15} /></button></div><p>{popover === 'notifications' ? 'Системных уведомлений пока нет.' : 'Учётная запись пока не подключена. Основные функции будут доступны локально.'}</p></div>}
+    </header>
+    <div className="content-scroll"><div className="content-inner">
+      {active.routes.length > 1 && <nav className="subnav" aria-label={`Раздел ${active.title}`}><span className="subnav__label">{active.title}</span><div>{active.routes.map((item) => <button type="button" key={item.id} onClick={() => navigate(item.id)} aria-current={route === item.id ? 'page' : undefined} className={route === item.id ? 'subnav__active' : ''}>{item.label}</button>)}</div><ChevronRight size={15} aria-hidden="true" /></nav>}
+      {error && <div role="alert" className="runtime-banner runtime-banner--error"><span>Не удалось получить ответ от ядра: {error}</span><button type="button" onClick={() => void refresh()}>Повторить</button></div>}
+      {capabilityError && !error && <div role="status" className="runtime-banner"><span>Данные о профиле компьютера недоступны.</span><button type="button" onClick={() => void refresh()}>Повторить</button></div>}
+      {loading && !status && !error && <p role="status" className="runtime-loading">Подключение к локальному ядру…</p>}
+      {status && <span className="sr-only" role="status">{status.state === 'ready' ? `Ядро работает · версия ${status.version}` : status.state === 'degraded' ? `Ядро работает с ограничениями · версия ${status.version}` : 'Ядро запускается…'}</span>}
+      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} />
+    </div></div></div>
+  </div>;
 }

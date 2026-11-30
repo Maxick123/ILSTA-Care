@@ -14,10 +14,10 @@
       {
         "label": "main",
         "title": "ILSTA Care",
-        "width": 960,
-        "height": 620,
-        "minWidth": 720,
-        "minHeight": 480
+        "width": 1440,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 620
       }
     ],
     "security": {
