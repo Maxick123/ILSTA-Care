@@ -82,5 +82,8 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Светлая' }));
     expect(window.localStorage.getItem('ilsta.theme')).toBe('light');
     expect(screen.getByRole('button', { name: 'Светлая' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('switch', { name: 'Уменьшить анимацию' }));
+    expect(screen.getByRole('switch', { name: 'Уменьшить анимацию' })).toHaveAttribute('aria-checked', 'true');
+    expect(window.localStorage.getItem('ilsta.reduce-motion')).toBe('true');
   });
 });
