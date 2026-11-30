@@ -1,0 +1,30 @@
+{
+  "fixture": "2 logical CPUs, 2 GiB reported; host remains Ryzen 5 5600X/16 GiB",
+  "browserCpuThrottle": 4,
+  "measurements": [
+    {
+      "section": "Диагностика",
+      "milliseconds": 540
+    },
+    {
+      "section": "Ремонт и оптимизация",
+      "milliseconds": 135
+    },
+    {
+      "section": "Приложения и драйверы",
+      "milliseconds": 125
+    },
+    {
+      "section": "Сеть и игры",
+      "milliseconds": 97
+    },
+    {
+      "section": "ИИ-помощник",
+      "milliseconds": 109
+    },
+    {
+      "section": "Восстановление и облако",
+      "milliseconds": 98
+    }
+  ]
+}
