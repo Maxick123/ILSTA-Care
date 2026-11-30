@@ -4,7 +4,7 @@ ILSTA Care — помощник по диагностике и безопасн�
 
 **Текущая версия:** `0.0.5 — Security & Adaptive Runtime`, фаза `01 Foundation`. Непривилегированное ядро использует разрешения для доступных IPC-команд, одноразовое подтверждение внутренних операций, обезличенный аудит и адаптивные профили Lite/Balanced/Performance. Данные о CPU и RAM читаются из системы; GPU до аппаратной диагностики помечен неизвестным. Диагностика, ремонт, ИИ, резервирование и облачные сервисы остаются запланированными в [дорожной карте](ROADMAP.md).
 
-Проверки и ограничения описаны в [отчёте Security & Adaptive Runtime](reports/REPORT_0.0.5.md); следующий запланированный этап Foundation — 0.0.6 Design System.
+Проверки 0.0.5 описаны в [отчёте Security & Adaptive Runtime](reports/REPORT_0.0.5.md). В отдельной ветке готовится кандидат 0.0.6: [дизайн-система](docs/DESIGN_SYSTEM.md), [архитектура интерфейса](docs/FRONTEND_ARCHITECTURE.md), [реальные снимки Edge](docs/design/screenshots/0.0.6/README.md) и [отчёт о статусе](reports/REPORT_0.0.6.md). `VERSION` остаётся 0.0.5 до технической и визуальной приёмки владельцем.
 
 ## Требования к среде
 
@@ -31,6 +31,8 @@ pnpm build
 ```
 
 `pnpm check` проверяет синхронизацию версии, Cargo Fmt/Check/Test/Clippy, TypeScript, ESLint, Vitest и frontend production build. `pnpm build` создаёт production EXE и NSIS-пакет. Исполняемый файл: `target/release/ilsta-care.exe`; установщик: `target/release/bundle/nsis/` (точное имя зависит от сборки). Возможна потребность в сети при первом скачивании инструментов упаковки; это отдельно указано в [отчёте 0.0.3](reports/REPORT_0.0.3.md).
+
+Для проверки экранов кандидата 0.0.6 запустите `pnpm --filter @ilsta/desktop test:visual`. Команда использует установленный Microsoft Edge и сохраняет снимки в `docs/design/screenshots/0.0.6/`; IPC подменён тестовыми ответами, поэтому снимки проверяют интерфейс, а не диагностику компьютера. Реальный Tauri запуск проверяется отдельно.
 
 Для сборки NSIS без доступа командной среды к GitHub скачайте официальные [NSIS 3.13](https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip) и [Tauri NSIS plugin 0.6.1](https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip) в локальную папку `tools/`, затем запустите `./scripts/prepare-nsis-offline.ps1`. Скрипт проверяет SHA-256 архивов и DLL, распаковывает их в игнорируемый Git кэш `target/.tauri/`. В конфигурации Tauri включён `bundle.useLocalToolsDir`. Не добавляйте бинарные инструменты в коммит. В PowerShell с запретом неподписанных `.ps1` вызывайте `pnpm.cmd build` вместо `pnpm build`; политику выполнения менять не требуется.
 
