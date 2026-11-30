@@ -1,0 +1,8 @@
+﻿"Label","CheckpointSeconds","ActualSeconds","Pid","ParentPid","Kind","Name","PrivateMiB","WorkingSetMiB","CpuSeconds"
+"v006-hour-1440","2","2,01","16400","24152","TauriHost+RustCore","ilsta-care","5,23","30,36","0,0781"
+"v006-hour-1440","2","2,01","31092","16400","WebView2Browser","msedgewebview2","28,12","99,05","0,4688"
+"v006-hour-1440","2","2,01","32616","31092","WebView2Crashpad","msedgewebview2","2,63","10,49","0,0156"
+"v006-hour-1440","2","2,01","21536","31092","WebView2GPU","msedgewebview2","175,37","86,33","0,2969"
+"v006-hour-1440","2","2,01","34952","31092","WebView2Utility","msedgewebview2","12,08","40,04","0,0938"
+"v006-hour-1440","2","2,01","3600","31092","WebView2Utility","msedgewebview2","7,87","21,04","0,0469"
+"v006-hour-1440","2","2,01","39768","31092","WebView2Renderer","msedgewebview2","32,52","76,47","0,1094"

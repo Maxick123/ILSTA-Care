@@ -1,0 +1,3487 @@
+{
+  "report": {
+    "dashboard": {
+      "heading": "Ваш компьютерготов к проверке",
+      "textLength": 441,
+      "textHash": 1826110391,
+      "nodes": 193,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 0,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Мой компьютер",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Посмотреть: Охлаждение",
+          "width": 31,
+          "height": 31
+        },
+        {
+          "label": "Посмотреть: Процессор",
+          "width": 31,
+          "height": 31
+        },
+        {
+          "label": "Посмотреть: Оперативная память",
+          "width": 31,
+          "height": 31
+        },
+        {
+          "label": "Посмотреть: Видеокарта",
+          "width": 31,
+          "height": 31
+        },
+        {
+          "label": "Посмотреть: Накопители",
+          "width": 31,
+          "height": 31
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "dashboard/computer": {
+      "heading": "Мой компьютер",
+      "textLength": 258,
+      "textHash": 1426275216,
+      "nodes": 126,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Мой компьютер",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Посмотреть: Охлаждение",
+          "width": 38,
+          "height": 38
+        },
+        {
+          "label": "Посмотреть: Процессор",
+          "width": 38,
+          "height": 38
+        },
+        {
+          "label": "Посмотреть: Оперативная память",
+          "width": 38,
+          "height": 38
+        },
+        {
+          "label": "Посмотреть: Видеокарта",
+          "width": 38,
+          "height": 38
+        },
+        {
+          "label": "Посмотреть: Накопители",
+          "width": 38,
+          "height": 38
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "diagnostics": {
+      "heading": "Диагностика компьютера",
+      "textLength": 685,
+      "textHash": 1074465310,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/quick": {
+      "heading": "Быстрая проверка",
+      "textLength": 679,
+      "textHash": 443738035,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/full": {
+      "heading": "Полная диагностика",
+      "textLength": 681,
+      "textHash": -1866719360,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/deep": {
+      "heading": "Глубокая диагностика",
+      "textLength": 683,
+      "textHash": 78457071,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/custom": {
+      "heading": "Выборочная проверка",
+      "textLength": 682,
+      "textHash": -1983065596,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/hardware": {
+      "heading": "Оборудование",
+      "textLength": 675,
+      "textHash": 1942550817,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/windows": {
+      "heading": "Windows",
+      "textLength": 670,
+      "textHash": -347058626,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "diagnostics/results": {
+      "heading": "Результаты проверок",
+      "textLength": 686,
+      "textHash": -930593655,
+      "nodes": 140,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Обзор",
+          "width": 53,
+          "height": 41
+        },
+        {
+          "label": "Быстрая проверка",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Полная диагностика",
+          "width": 130,
+          "height": 41
+        },
+        {
+          "label": "Глубокая диагностика",
+          "width": 139,
+          "height": 41
+        },
+        {
+          "label": "Выборочная проверка",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Оборудование",
+          "width": 100,
+          "height": 41
+        },
+        {
+          "label": "Windows",
+          "width": 67,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "repair": {
+      "heading": "Производительность",
+      "textLength": 534,
+      "textHash": 1597700769,
+      "nodes": 175,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "repair/system": {
+      "heading": "Ремонт системы",
+      "textLength": 417,
+      "textHash": 1706013078,
+      "nodes": 111,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "repair/startup": {
+      "heading": "Автозагрузка",
+      "textLength": 415,
+      "textHash": 2078515728,
+      "nodes": 111,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "repair/storage": {
+      "heading": "Очистка накопителей",
+      "textLength": 422,
+      "textHash": 1724303396,
+      "nodes": 111,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "repair/recommendations": {
+      "heading": "Рекомендации",
+      "textLength": 415,
+      "textHash": -481148897,
+      "nodes": 111,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "repair/history": {
+      "heading": "История изменений",
+      "textLength": 420,
+      "textHash": -710248314,
+      "nodes": 111,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "repair/rollback": {
+      "heading": "Откат операций",
+      "textLength": 417,
+      "textHash": 1095324323,
+      "nodes": 111,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Ремонт системы",
+          "width": 108,
+          "height": 41
+        },
+        {
+          "label": "Автозагрузка",
+          "width": 90,
+          "height": 41
+        },
+        {
+          "label": "Очистка накопителей",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Рекомендации",
+          "width": 99,
+          "height": 41
+        },
+        {
+          "label": "История изменений",
+          "width": 129,
+          "height": 41
+        },
+        {
+          "label": "Откат операций",
+          "width": 107,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "apps": {
+      "heading": "Управление приложениями",
+      "textLength": 468,
+      "textHash": 1864659221,
+      "nodes": 158,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "apps/doctor": {
+      "heading": "Диагностика приложений",
+      "textLength": 467,
+      "textHash": 1144426922,
+      "nodes": 158,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "apps/updates": {
+      "heading": "Обновления",
+      "textLength": 455,
+      "textHash": 1799537542,
+      "nodes": 158,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "apps/drivers": {
+      "heading": "Обновление драйверов",
+      "textLength": 474,
+      "textHash": -65713699,
+      "nodes": 168,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "apps/dependencies": {
+      "heading": "Системные зависимости",
+      "textLength": 466,
+      "textHash": 1250714879,
+      "nodes": 158,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "apps/install": {
+      "heading": "Установка",
+      "textLength": 454,
+      "textHash": 1531948787,
+      "nodes": 158,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "apps/remove": {
+      "heading": "Удаление",
+      "textLength": 453,
+      "textHash": -631154069,
+      "nodes": 158,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Установленные",
+          "width": 103,
+          "height": 41
+        },
+        {
+          "label": "Диагностика приложений",
+          "width": 161,
+          "height": 41
+        },
+        {
+          "label": "Обновления",
+          "width": 87,
+          "height": 41
+        },
+        {
+          "label": "Драйверы",
+          "width": 75,
+          "height": 41
+        },
+        {
+          "label": "Системные зависимости",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Установка",
+          "width": 74,
+          "height": 41
+        },
+        {
+          "label": "Удаление",
+          "width": 70,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "network": {
+      "heading": "Подключение к интернету",
+      "textLength": 450,
+      "textHash": 715767286,
+      "nodes": 131,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "network/diagnostics": {
+      "heading": "Диагностика сети",
+      "textLength": 443,
+      "textHash": 182452926,
+      "nodes": 131,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "network/interfaces": {
+      "heading": "Wi-Fi и Ethernet",
+      "textLength": 443,
+      "textHash": -813006598,
+      "nodes": 131,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "network/router": {
+      "heading": "Маршрутизатор",
+      "textLength": 440,
+      "textHash": -520961283,
+      "nodes": 131,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "network/devices": {
+      "heading": "Устройства",
+      "textLength": 437,
+      "textHash": 368584303,
+      "nodes": 131,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "network/gaming": {
+      "heading": "Игровой режим",
+      "textLength": 508,
+      "textHash": 313056951,
+      "nodes": 136,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "network/game-diagnostics": {
+      "heading": "Игровой режим",
+      "textLength": 508,
+      "textHash": 313056951,
+      "nodes": 136,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Интернет",
+          "width": 70,
+          "height": 41
+        },
+        {
+          "label": "Диагностика сети",
+          "width": 114,
+          "height": 41
+        },
+        {
+          "label": "Wi-Fi и Ethernet",
+          "width": 104,
+          "height": 41
+        },
+        {
+          "label": "Маршрутизатор",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Устройства",
+          "width": 79,
+          "height": 41
+        },
+        {
+          "label": "Игровой режим",
+          "width": 107,
+          "height": 41
+        },
+        {
+          "label": "Диагностика игр",
+          "width": 109,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 10
+    },
+    "assistant": {
+      "heading": "ILSTA Ассистент",
+      "textLength": 407,
+      "textHash": -141695453,
+      "nodes": 127,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Ассистент",
+          "width": 72,
+          "height": 41
+        },
+        {
+          "label": "Анализ ПК",
+          "width": 76,
+          "height": 41
+        },
+        {
+          "label": "Инструкции и видео",
+          "width": 131,
+          "height": 41
+        },
+        {
+          "label": "Помощь на экране",
+          "width": 122,
+          "height": 41
+        },
+        {
+          "label": "История диалогов",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Отправить сообщение",
+          "width": 33,
+          "height": 33
+        }
+      ],
+      "smallTargetCount": 9
+    },
+    "assistant/analysis": {
+      "heading": "ILSTA Ассистент",
+      "textLength": 411,
+      "textHash": 1235338693,
+      "nodes": 127,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Ассистент",
+          "width": 72,
+          "height": 41
+        },
+        {
+          "label": "Анализ ПК",
+          "width": 76,
+          "height": 41
+        },
+        {
+          "label": "Инструкции и видео",
+          "width": 131,
+          "height": 41
+        },
+        {
+          "label": "Помощь на экране",
+          "width": 122,
+          "height": 41
+        },
+        {
+          "label": "История диалогов",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Отправить сообщение",
+          "width": 33,
+          "height": 33
+        }
+      ],
+      "smallTargetCount": 9
+    },
+    "assistant/guides": {
+      "heading": "ILSTA Ассистент",
+      "textLength": 420,
+      "textHash": 1386715753,
+      "nodes": 127,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Ассистент",
+          "width": 72,
+          "height": 41
+        },
+        {
+          "label": "Анализ ПК",
+          "width": 76,
+          "height": 41
+        },
+        {
+          "label": "Инструкции и видео",
+          "width": 131,
+          "height": 41
+        },
+        {
+          "label": "Помощь на экране",
+          "width": 122,
+          "height": 41
+        },
+        {
+          "label": "История диалогов",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Отправить сообщение",
+          "width": 33,
+          "height": 33
+        }
+      ],
+      "smallTargetCount": 9
+    },
+    "assistant/screen": {
+      "heading": "ILSTA Ассистент",
+      "textLength": 418,
+      "textHash": 1348717063,
+      "nodes": 127,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Ассистент",
+          "width": 72,
+          "height": 41
+        },
+        {
+          "label": "Анализ ПК",
+          "width": 76,
+          "height": 41
+        },
+        {
+          "label": "Инструкции и видео",
+          "width": 131,
+          "height": 41
+        },
+        {
+          "label": "Помощь на экране",
+          "width": 122,
+          "height": 41
+        },
+        {
+          "label": "История диалогов",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Отправить сообщение",
+          "width": 33,
+          "height": 33
+        }
+      ],
+      "smallTargetCount": 9
+    },
+    "assistant/history": {
+      "heading": "ILSTA Ассистент",
+      "textLength": 418,
+      "textHash": -307006777,
+      "nodes": 127,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Ассистент",
+          "width": 72,
+          "height": 41
+        },
+        {
+          "label": "Анализ ПК",
+          "width": 76,
+          "height": 41
+        },
+        {
+          "label": "Инструкции и видео",
+          "width": 131,
+          "height": 41
+        },
+        {
+          "label": "Помощь на экране",
+          "width": 122,
+          "height": 41
+        },
+        {
+          "label": "История диалогов",
+          "width": 119,
+          "height": 41
+        },
+        {
+          "label": "Отправить сообщение",
+          "width": 33,
+          "height": 33
+        }
+      ],
+      "smallTargetCount": 9
+    },
+    "recovery": {
+      "heading": "Восстановление системы",
+      "textLength": 619,
+      "textHash": 1351274376,
+      "nodes": 123,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/points": {
+      "heading": "Точки восстановления",
+      "textLength": 617,
+      "textHash": -2062669971,
+      "nodes": 123,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/local-backup": {
+      "heading": "Локальные копии",
+      "textLength": 612,
+      "textHash": 1025974341,
+      "nodes": 123,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/reinstall": {
+      "heading": "Переустановка Windows",
+      "textLength": 618,
+      "textHash": -331717600,
+      "nodes": 123,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/media": {
+      "heading": "Загрузочные носители",
+      "textLength": 617,
+      "textHash": -250444265,
+      "nodes": 123,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/cloud": {
+      "heading": "Ваше облачное хранилище",
+      "textLength": 540,
+      "textHash": -172855110,
+      "nodes": 121,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/data": {
+      "heading": "Восстановление данных",
+      "textLength": 618,
+      "textHash": -1521224646,
+      "nodes": 123,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "recovery/storage": {
+      "heading": "Ваше облачное хранилище",
+      "textLength": 540,
+      "textHash": -172855110,
+      "nodes": 121,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 37,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Восстановление Windows",
+          "width": 159,
+          "height": 41
+        },
+        {
+          "label": "Точки восстановления",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "Локальные копии",
+          "width": 116,
+          "height": 41
+        },
+        {
+          "label": "Переустановка Windows",
+          "width": 153,
+          "height": 41
+        },
+        {
+          "label": "Загрузочные носители",
+          "width": 143,
+          "height": 41
+        },
+        {
+          "label": "ILSTA Cloud",
+          "width": 81,
+          "height": 41
+        },
+        {
+          "label": "Восстановление данных",
+          "width": 151,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 11
+    },
+    "settings": {
+      "heading": "Общие настройки",
+      "textLength": 734,
+      "textHash": -359798329,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/appearance": {
+      "heading": "Внешний вид",
+      "textLength": 730,
+      "textHash": -1539610223,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/performance": {
+      "heading": "Производительность",
+      "textLength": 737,
+      "textHash": 1919769999,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/notifications": {
+      "heading": "Уведомления",
+      "textLength": 730,
+      "textHash": -1690760559,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/privacy": {
+      "heading": "Конфиденциальность",
+      "textLength": 737,
+      "textHash": 122040479,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/security": {
+      "heading": "Безопасность",
+      "textLength": 731,
+      "textHash": 441360260,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/ai": {
+      "heading": "ИИ-помощник",
+      "textLength": 730,
+      "textHash": 214629851,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/connectivity": {
+      "heading": "Подключение",
+      "textLength": 730,
+      "textHash": -137172021,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    },
+    "settings/about": {
+      "heading": "О программе",
+      "textLength": 730,
+      "textHash": 389865586,
+      "nodes": 150,
+      "horizontalOverflow": 0,
+      "verticalOverflow": 155,
+      "lowContrast": [],
+      "truncated": [
+        "Ядро работает · версия 0.0.5"
+      ],
+      "outside": [],
+      "smallTargets": [
+        {
+          "label": "Развернуть навигацию",
+          "width": 26,
+          "height": 26
+        },
+        {
+          "label": "Уведомления",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Профиль",
+          "width": 37,
+          "height": 37
+        },
+        {
+          "label": "Общие",
+          "width": 57,
+          "height": 41
+        },
+        {
+          "label": "Внешний вид",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Производительность",
+          "width": 134,
+          "height": 41
+        },
+        {
+          "label": "Уведомления",
+          "width": 92,
+          "height": 41
+        },
+        {
+          "label": "Конфиденциальность",
+          "width": 137,
+          "height": 41
+        },
+        {
+          "label": "Безопасность",
+          "width": 93,
+          "height": 41
+        },
+        {
+          "label": "ИИ-помощник",
+          "width": 100,
+          "height": 41
+        }
+      ],
+      "smallTargetCount": 15
+    }
+  },
+  "identicalBodies": [
+    [
+      "network/gaming",
+      "network/game-diagnostics"
+    ],
+    [
+      "recovery/cloud",
+      "recovery/storage"
+    ]
+  ]
+}

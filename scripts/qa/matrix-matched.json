@@ -1,0 +1,7 @@
+{
+  "runs": [
+    { "label": "v003-matched-1440", "exe": "C:/Users/Maximus/Documents/ChatGPT/ILSTA CARE/target/bench-artifacts/v003-1440x900.exe", "checkpoints": [2, 60, 300, 600] },
+    { "label": "v005-matched-1440", "exe": "C:/Users/Maximus/Documents/ChatGPT/ILSTA CARE/target/bench-artifacts/v005-1440x900.exe", "checkpoints": [2, 60, 300, 600] },
+    { "label": "v006-matched-1440", "exe": "C:/Users/Maximus/ilsta-qa-006/target/release/ilsta-care.exe", "checkpoints": [2, 60, 300, 600] }
+  ]
+}

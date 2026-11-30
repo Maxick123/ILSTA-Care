@@ -1,0 +1,6 @@
+{
+  "runs": [
+    { "label": "v003-native-960", "exe": "C:/Users/Maximus/Documents/ChatGPT/ILSTA CARE/target/bench-artifacts/v003/ilsta-care.exe", "checkpoints": [2, 60, 300] },
+    { "label": "v006-native-960", "exe": "C:/Users/Maximus/Documents/ChatGPT/ILSTA CARE/target/bench-artifacts/v006-960x620.exe", "checkpoints": [2, 60, 300] }
+  ]
+}
