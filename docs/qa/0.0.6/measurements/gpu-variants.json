@@ -1,0 +1,104 @@
+[
+  {
+    "label": "baseline-full",
+    "privateMiB": 342.59,
+    "dedicatedMiB": 125.24,
+    "sharedMiB": 4.48,
+    "committedMiB": 131.37,
+    "processes": 9,
+    "nodes": 190,
+    "images": [
+      {
+        "w": 1312,
+        "h": 1199,
+        "css": 620
+      }
+    ],
+    "heapMiB": 3.81
+  },
+  {
+    "label": "image-hidden",
+    "privateMiB": 333.7,
+    "dedicatedMiB": 125.12,
+    "sharedMiB": 4.52,
+    "committedMiB": 131.29,
+    "processes": 8,
+    "nodes": 190,
+    "images": [
+      {
+        "w": 1312,
+        "h": 1199,
+        "css": 0
+      }
+    ],
+    "heapMiB": 3.84
+  },
+  {
+    "label": "image-visible-no-filter",
+    "privateMiB": 324.31,
+    "dedicatedMiB": 115.37,
+    "sharedMiB": 4.52,
+    "committedMiB": 121.54,
+    "processes": 8,
+    "nodes": 190,
+    "images": [
+      {
+        "w": 1312,
+        "h": 1199,
+        "css": 620
+      }
+    ],
+    "heapMiB": 3.86
+  },
+  {
+    "label": "image-filter-no-halo-blur",
+    "privateMiB": 321.6,
+    "dedicatedMiB": 112.12,
+    "sharedMiB": 4.52,
+    "committedMiB": 118.41,
+    "processes": 8,
+    "nodes": 190,
+    "images": [
+      {
+        "w": 1312,
+        "h": 1199,
+        "css": 620
+      }
+    ],
+    "heapMiB": 3.88
+  },
+  {
+    "label": "no-box-shadow",
+    "privateMiB": 299.91,
+    "dedicatedMiB": 99.02,
+    "sharedMiB": 2.14,
+    "committedMiB": 102.8,
+    "processes": 7,
+    "nodes": 191,
+    "images": [
+      {
+        "w": 1312,
+        "h": 1199,
+        "css": 620
+      }
+    ],
+    "heapMiB": 3.22
+  },
+  {
+    "label": "no-box-shadow-image-hidden",
+    "privateMiB": 302.86,
+    "dedicatedMiB": 101.09,
+    "sharedMiB": 2.32,
+    "committedMiB": 105.05,
+    "processes": 7,
+    "nodes": 191,
+    "images": [
+      {
+        "w": 1312,
+        "h": 1199,
+        "css": 0
+      }
+    ],
+    "heapMiB": 3.23
+  }
+]

@@ -1,6 +1,10 @@
 import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
 import { Activity, AppWindow, ArrowRight, BatteryCharging, ChevronRight, Cloud, Cpu, Download, Fan, FolderClock, Gamepad2, HardDrive, Info, Layers3, LockKeyhole, MemoryStick, Monitor, Search, Settings2, Shield, Sparkles, Wifi, Wrench } from 'lucide-react';
 import DigitalPC from './DigitalPC';
+import lucideLicense from './assets/licenses/lucide-react-ISC.txt?raw';
+import reactLicense from './assets/licenses/react-MIT.txt?raw';
+import tauriMitLicense from './assets/licenses/tauri-MIT.txt?raw';
+import tauriApacheLicense from './assets/licenses/tauri-APACHE-2.0.txt?raw';
 import { Button, EmptyState, FeatureRow, PageHeader, StatusIndicator, SummaryStrip, Surface } from './design/components';
 import { findRouteLabel, findSection } from './navigation';
 
@@ -17,7 +21,7 @@ function Dashboard({ status, capabilities, navigate }: Common) {
     <div className="dashboard-hero">
       <div className="dashboard-copy">
         <p className="eyebrow">Добро пожаловать в ILSTA Care</p>
-        <h1>Ваш компьютер<br /><span>готов к проверке</span></h1>
+        <h1>Ваш компьютер<br /><span> готов к проверке</span></h1>
         <div className="dashboard-state"><span className="dashboard-state__symbol"><Info size={25} strokeWidth={1.8} /></span><span>{status?.state === 'ready' ? 'Локальное ядро работает' : status?.state === 'degraded' ? 'Ядро работает с ограничениями' : 'Состояние ядра пока неизвестно'}</span></div>
         <p className="dashboard-copy__detail">Состояние оборудования ещё не проверено. Начните с диагностики, чтобы получить достоверные данные и рекомендации.</p>
         <div className="dashboard-actions"><Button onClick={() => navigate('diagnostics/quick')}><Activity size={20} /> Открыть диагностику <ArrowRight size={17} /></Button><Button variant="secondary" aria-label="Открыть мой компьютер" onClick={() => navigate('dashboard/computer')}><Settings2 size={20} /></Button></div>
@@ -45,10 +49,19 @@ function Computer({ capabilities }: Common) {
 
 function Diagnostics({ route, navigate }: Common) {
   const isResults = route === 'diagnostics/results';
+  const pendingDetail: Record<string, string> = {
+    'diagnostics/quick': 'Быстрая проверка будет читать только безопасные базовые показатели.',
+    'diagnostics/full': 'Полная проверка охватит оборудование, Windows и зависимости программ.',
+    'diagnostics/deep': 'Глубокая проверка потребует отдельного предупреждения о времени и нагрузке.',
+    'diagnostics/custom': 'Выборочная проверка позволит явно выбрать нужные компоненты.',
+    'diagnostics/hardware': 'Данные оборудования появятся после подключения проверенных источников.',
+    'diagnostics/windows': 'Состояние Windows появится после подключения системных проверок.',
+    'diagnostics/results': 'Результаты будут показаны только после фактического запуска проверки.',
+  };
   return <div className="page diagnostics-page">
     <PageHeader eyebrow="Диагностика" title={isResults ? 'Результаты проверок' : route === 'diagnostics' ? 'Диагностика компьютера' : findRouteLabel(route)} description={isResults ? 'Здесь появятся результаты после проведения настоящей проверки.' : 'Проверяйте состояние компьютера по подтверждённым данным.'} />
     <div className="diagnostics-layout"><div className="diagnostic-orb"><div className="diagnostic-orb__ring"><Activity size={42} strokeWidth={1.2} /><strong>Нет данных</strong><small>Проверка не проводилась</small></div></div>
-      <div className="diagnostics-copy"><StatusIndicator>Ожидает проверки</StatusIndicator><h2>{isResults ? 'Пока нет результатов' : 'Выберите вид проверки'}</h2><p>Аппаратные и системные проверки будут подключены в фазе Diagnostics. До этого приложение не делает выводов о здоровье ПК.</p><Surface className="diagnostics-note"><Info size={20} /><span>Сведения о профиле компьютера не являются результатом диагностики.</span></Surface></div></div>
+      <div className="diagnostics-copy"><StatusIndicator>Ожидает проверки</StatusIndicator><h2>{isResults ? 'Пока нет результатов' : route === 'diagnostics' ? 'Выберите вид проверки' : findRouteLabel(route)}</h2><p>{pendingDetail[route] ?? 'Аппаратные и системные проверки будут подключены в фазе Diagnostics. До этого приложение не делает выводов о здоровье ПК.'}</p><Surface className="diagnostics-note"><Info size={20} /><span>Сведения о профиле компьютера не являются результатом диагностики.</span></Surface></div></div>
     <div className="choice-grid"><button type="button" onClick={() => navigate('diagnostics/quick')}><Activity size={22} /><strong>Быстрая проверка</strong><small>Интерфейс подготовлен; запуск станет доступен после подключения движка.</small><ChevronRight size={18} /></button><button type="button" onClick={() => navigate('diagnostics/full')}><Layers3 size={22} /><strong>Полная диагностика</strong><small>Подробный анализ оборудования и Windows на следующем этапе.</small><ChevronRight size={18} /></button></div>
   </div>;
 }
@@ -85,7 +98,26 @@ function Recovery({ route }: Common) {
 }
 
 function SettingsPage({ route, status, capabilities, theme, onTheme, reducedMotion, onMotion }: SettingsProps) {
+  if (route !== 'settings' && route !== 'settings/appearance') {
+    const pending: Record<string, string> = {
+      'settings/performance': 'Автоматический профиль определяется локальным ядром. Ручная настройка появится после проверки бюджетов ресурсов.',
+      'settings/notifications': 'Системные уведомления ещё не подключены. Никакие фоновые уведомления не отправляются.',
+      'settings/privacy': 'Перед отправкой диагностических данных будет доступен просмотр, редактирование и отдельное согласие.',
+      'settings/security': 'Системные изменения требуют плана, отдельного согласия и проверки результата. Сейчас интерфейс только читает состояние ядра.',
+      'settings/ai': 'Выбор локальной или облачной модели появится после подключения безопасного AI Gateway.',
+      'settings/connectivity': 'Основные функции ядра доступны локально; выбор внешних сервисов появится после проверки региональной доступности.',
+    };
+    return <div className="page settings-page"><PageHeader eyebrow="Настройки" title={findRouteLabel(route)} description="Параметры будут доступны после подключения соответствующего модуля." /><Surface className="settings-panel"><h2>{findRouteLabel(route)}</h2><p>{pending[route] ?? 'Функция пока недоступна.'}</p>{route === 'settings/performance' && <p>Текущий профиль: {profileName(capabilities?.profile)}.</p>}</Surface></div>;
+  }
   return <div className="page settings-page"><PageHeader eyebrow="Настройки" title={route === 'settings' ? 'Общие настройки' : findRouteLabel(route)} description="Настройте внешний вид и посмотрите доступные сведения о приложении." /><Surface className="settings-panel"><h2>Внешний вид</h2><div className="setting-row"><span><strong>Тема интерфейса</strong><small>Графитовая или светлая</small></span><div className="setting-actions"><button type="button" aria-pressed={theme === 'dark'} onClick={() => onTheme('dark')}>Графит</button><button type="button" aria-pressed={theme === 'light'} onClick={() => onTheme('light')}>Светлая</button></div></div><div className="setting-row"><span><strong>Уменьшить анимацию</strong><small>Отключает декоративные переходы</small></span><button className="toggle" type="button" role="switch" aria-checked={reducedMotion} aria-label="Уменьшить анимацию" onClick={() => onMotion(!reducedMotion)}><span /></button></div></Surface><Surface className="settings-panel"><h2>Локальное ядро</h2><div className="setting-row"><span><strong>Версия</strong><small>Версия установленного приложения</small></span><span>{status?.version ?? __APP_VERSION__}</span></div><div className="setting-row"><span><strong>Состояние</strong><small>Ответ локального Core Runtime</small></span><StatusIndicator tone={status?.state === 'ready' ? 'success' : 'neutral'}>{status?.state === 'ready' ? 'Работает' : status?.state === 'degraded' ? 'Ограничено' : 'Нет ответа'}</StatusIndicator></div><div className="setting-row"><span><strong>Профиль производительности</strong><small>Автоматически выбран ядром</small></span><span>{profileName(capabilities?.profile)}</span></div><div className="setting-row"><span><strong>Питание</strong><small>Данные Windows, если доступны</small></span><span>{capabilities ? (capabilities.power_saving ? <><BatteryCharging size={17} /> Экономия</> : 'Обычный режим') : 'Нет данных'}</span></div></Surface><Surface className="settings-panel settings-panel--notice"><LockKeyhole size={22} /><p>Системные изменения и отправка данных не выполняются этим интерфейсом. Для будущих операций потребуются отдельные проверки и согласие.</p></Surface></div>;
+}
+
+function AboutPage({ status }: Common) {
+  return <div className="page settings-page">
+    <PageHeader eyebrow="Настройки" title="О программе" description="Версия приложения и условия использования визуальных компонентов." />
+    <Surface className="settings-panel"><h2>ILSTA Care</h2><p>Версия: {status?.version ?? __APP_VERSION__}. Основные функции работают локально.</p></Surface>
+    <Surface className="settings-panel"><h2>Уведомления о сторонних компонентах</h2><p>ILSTA Care включает React, Tauri API и иконки Lucide. Уведомления также доступны в исходном пакете приложения.</p><h3>React и React DOM · MIT</h3><pre className="license-text">{reactLicense}</pre><h3>Tauri · MIT или Apache 2.0</h3><pre className="license-text">{tauriMitLicense}</pre><pre className="license-text">{tauriApacheLicense}</pre><h3>Lucide · ISC, производные Feather · MIT</h3><pre className="license-text">{lucideLicense}</pre></Surface>
+  </div>;
 }
 
 export function PageContent(props: Common & Pick<SettingsProps, 'theme' | 'onTheme' | 'reducedMotion' | 'onMotion'>) {
@@ -98,5 +130,6 @@ export function PageContent(props: Common & Pick<SettingsProps, 'theme' | 'onThe
   if (section === 'network') return <NetworkPage {...props} />;
   if (section === 'assistant') return <Assistant {...props} />;
   if (section === 'recovery') return <Recovery {...props} />;
+  if (props.route === 'settings/about') return <AboutPage {...props} />;
   return <SettingsPage {...props} />;
 }

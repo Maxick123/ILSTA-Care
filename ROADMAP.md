@@ -1,6 +1,6 @@
 # Дорожная карта ILSTA Care
 
-Источники: [Master Development Plan](docs/source/ILSTA_Care_Master_Development_Plan.docx), [реестр требований](docs/REQUIREMENTS.md), [ADR](docs/ADR.md). Эта редакция меняет упаковку работ, сохраняя требования и историю 0.0.1–0.0.5. Версия 0.0.5 завершает срез Security & Adaptive Runtime ([отчёт](reports/REPORT_0.0.5.md)); 0.0.6 Design System находится в работе ([кандидат и проверки](reports/REPORT_0.0.6.md)). Версия и переход к 0.0.7 остаются закрытыми до технической и визуальной приёмки.
+Источники: [Master Development Plan](docs/source/ILSTA_Care_Master_Development_Plan.docx), [реестр требований](docs/REQUIREMENTS.md), [ADR](docs/ADR.md). Эта редакция меняет упаковку работ, сохраняя требования и историю 0.0.1–0.0.5. Версия 0.0.5 завершает срез Security & Adaptive Runtime ([отчёт](reports/REPORT_0.0.5.md)); 0.0.6 Design System проходит финальную проверку с [независимым аудитом](docs/qa/0.0.6/README.md) и [кандидатом](reports/REPORT_0.0.6.md). Версия и переход к 0.0.7 остаются закрытыми до технической и визуальной приёмки.
 
 Восемь фаз включают **36 этапов до стабильного выпуска** и завершающий **1.0.0 Stable**. Перечень содержит 37 номеров, если Stable считать отдельным этапом. Каждый номер — приёмочный срез: функции старой карты распределены внутри новых этапов, а не удалены. Привязка ID приведена в [трассировке](docs/ROADMAP_TRACEABILITY.md).
 

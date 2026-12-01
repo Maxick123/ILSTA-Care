@@ -1,0 +1,74 @@
+{
+  "lite": {
+    "profile": "lite",
+    "images": [],
+    "schematicVisible": true,
+    "filters": [
+      "blur(14px)"
+    ],
+    "metrics": {
+      "documents": 1,
+      "nodes": 251,
+      "listeners": 200,
+      "heapMiB": 7.96,
+      "heapTotalMiB": 8.49,
+      "layoutCount": 0,
+      "recalcStyleCount": 0,
+      "taskDuration": 0.012
+    }
+  },
+  "balanced": {
+    "profile": "balanced",
+    "images": [
+      {
+        "file": "obsidian-pc-lit.png",
+        "naturalWidth": 1312,
+        "naturalHeight": 1199,
+        "cssWidth": 620,
+        "cssHeight": 567
+      }
+    ],
+    "schematicVisible": false,
+    "filters": [
+      "blur(14px)",
+      "drop-shadow(rgba(0, 0, 0, 0.42) 0px 30px 35px)"
+    ],
+    "metrics": {
+      "documents": 1,
+      "nodes": 242,
+      "listeners": 202,
+      "heapMiB": 7.99,
+      "heapTotalMiB": 8.74,
+      "layoutCount": 0,
+      "recalcStyleCount": 0,
+      "taskDuration": 0.015
+    }
+  },
+  "performance": {
+    "profile": "performance",
+    "images": [
+      {
+        "file": "obsidian-pc-lit.png",
+        "naturalWidth": 1312,
+        "naturalHeight": 1199,
+        "cssWidth": 620,
+        "cssHeight": 567
+      }
+    ],
+    "schematicVisible": false,
+    "filters": [
+      "blur(14px)",
+      "drop-shadow(rgba(0, 0, 0, 0.42) 0px 30px 35px)"
+    ],
+    "metrics": {
+      "documents": 1,
+      "nodes": 242,
+      "listeners": 202,
+      "heapMiB": 13.6,
+      "heapTotalMiB": 14.17,
+      "layoutCount": 0,
+      "recalcStyleCount": 0,
+      "taskDuration": 0.012
+    }
+  }
+}

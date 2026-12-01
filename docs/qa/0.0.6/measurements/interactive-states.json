@@ -1,0 +1,14 @@
+{
+  "hoverInspector": true,
+  "clickInspector": "Сведения: Охлаждение",
+  "popoverOpen": true,
+  "popoverClosedByEscape": false,
+  "focusAfterOpen": "Профиль",
+  "popoverClosedByOutsideClick": true,
+  "firstTabStop": {
+    "tag": "BUTTON",
+    "label": "Посмотреть: Охлаждение",
+    "outline": "solid",
+    "width": "2px"
+  }
+}

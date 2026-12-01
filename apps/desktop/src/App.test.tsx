@@ -44,7 +44,7 @@ describe('desktop design shell and core boundary', () => {
     render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
     await screen.findByText('Профиль Balanced');
     fireEvent.click(screen.getByRole('button', { name: /Открыть диагностику/ }));
-    expect(screen.getByRole('heading', { name: 'Быстрая проверка' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Быстрая проверка', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Проверка не проводилась')).toBeInTheDocument();
     expect(window.location.hash).toBe('#/diagnostics/quick');
   });
@@ -85,5 +85,14 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Уменьшить анимацию' }));
     expect(screen.getByRole('switch', { name: 'Уменьшить анимацию' })).toHaveAttribute('aria-checked', 'true');
     expect(window.localStorage.getItem('ilsta.reduce-motion')).toBe('true');
+  });
+
+  it('ships icon license notices in the About page', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    fireEvent.click(screen.getByRole('button', { name: 'О программе' }));
+    expect(screen.getByRole('heading', { name: 'Уведомления о сторонних компонентах' })).toBeInTheDocument();
+    expect(screen.getByText(/Copyright \(c\) 2026 Lucide Icons and Contributors/)).toBeInTheDocument();
   });
 });

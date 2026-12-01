@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { RuntimeCapabilities } from '@ilsta/contracts';
 import { ArrowRight, Cpu, Fan, HardDrive, MemoryStick, MonitorCog, X } from 'lucide-react';
 import { Button, StatusIndicator } from './design/components';
-import pcImage from './assets/obsidian-pc-lit.png';
+import pcImage from './assets/obsidian-pc-lit.webp';
+import pcImage1x from './assets/obsidian-pc-lit-1x.webp';
 
 const parts = [
   { id: 'cooling', label: 'Охлаждение', left: '43%', top: '28%', icon: Fan },
@@ -23,7 +24,7 @@ export default function DigitalPC({ capabilities, expanded = false, onDetails }:
 
   return <div className={`digital-pc ${expanded ? 'digital-pc--expanded' : ''}`} aria-label="Концептуальная модель компьютера">
     <div className="digital-pc__halo" aria-hidden="true" />
-    {!lite && <img src={pcImage} alt="Иллюстрация настольного ПК с видимыми комплектующими. Это типовая модель, а не изображение вашего устройства." className="digital-pc__image" />}
+    {!lite && <img src={pcImage1x} srcSet={`${pcImage1x} 1x, ${pcImage} 2x`} width="656" height="600" alt="Иллюстрация настольного ПК с видимыми комплектующими. Это типовая модель, а не изображение вашего устройства." className="digital-pc__image" />}
     {lite && <div className="digital-pc__schematic" aria-label="Упрощённая схема типового ПК"><div className="schematic-board"><div className="schematic-cpu" /><div className="schematic-ram" /><div className="schematic-gpu" /><div className="schematic-storage" /></div><div className="schematic-fans"><i /><i /><i /></div></div>}
     {parts.map((item) => <button
       className={`hardware-hotspot ${selected === item.id ? 'hardware-hotspot--active' : ''}`}

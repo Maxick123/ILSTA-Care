@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
 import { Bell, ChevronLeft, ChevronRight, Menu, Settings2, UserRound, X } from 'lucide-react';
 import { readCoreStatus, readRuntimeCapabilities } from './coreBridge';
@@ -54,6 +54,21 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   const [theme, setTheme] = useState(initialTheme);
   const [reducedMotion, setReducedMotion] = useState(initialMotion);
   const [popover, setPopover] = useState<'notifications' | 'profile' | null>(null);
+  const popoverCloseRef = useRef<HTMLButtonElement>(null);
+  const popoverTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!popover) return;
+    popoverCloseRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPopover(null);
+        popoverTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [popover]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -92,8 +107,8 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
 
   return <div className="app-shell" data-theme={theme} data-motion={reducedMotion ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
     <Sidebar active={active} expanded={expanded} onExpand={() => setExpanded(!expanded)} navigate={navigate} />
-    <div className="workspace"><header className="app-topbar"><div className="app-topbar__identity"><span className="app-topbar__brand">ILSTA Care</span><span className="app-topbar__divider" /><span className="app-topbar__section">{active.title}</span></div><div className="app-topbar__right"><span className="app-topbar__version">{status ? `Ядро ${status.version}` : `Версия ${__APP_VERSION__}`}</span><button className="topbar-icon" type="button" aria-label="Уведомления" aria-expanded={popover === 'notifications'} onClick={() => setPopover(popover === 'notifications' ? null : 'notifications')}><Bell size={19} strokeWidth={1.7} /></button><button className="topbar-icon" type="button" aria-label="Профиль" aria-expanded={popover === 'profile'} onClick={() => setPopover(popover === 'profile' ? null : 'profile')}><UserRound size={19} strokeWidth={1.7} /></button></div>
-      {popover && <div className="topbar-popover" role="dialog" aria-label={popover === 'notifications' ? 'Уведомления' : 'Профиль'}><div className="topbar-popover__head"><strong>{popover === 'notifications' ? 'Уведомления' : 'Профиль'}</strong><button className="icon-button" type="button" aria-label="Закрыть" onClick={() => setPopover(null)}><X size={15} /></button></div><p>{popover === 'notifications' ? 'Системных уведомлений пока нет.' : 'Учётная запись пока не подключена. Основные функции будут доступны локально.'}</p></div>}
+    <div className="workspace"><header className="app-topbar"><div className="app-topbar__identity"><span className="app-topbar__brand">ILSTA Care</span><span className="app-topbar__divider" /><span className="app-topbar__section">{active.title}</span></div><div className="app-topbar__right"><span className="app-topbar__version">Версия приложения {__APP_VERSION__}{status ? ` · ядро ${status.version}` : ''}</span><button className="topbar-icon" type="button" aria-label="Уведомления" aria-expanded={popover === 'notifications'} onClick={(event) => { popoverTriggerRef.current = event.currentTarget; setPopover(popover === 'notifications' ? null : 'notifications'); }}><Bell size={19} strokeWidth={1.7} /></button><button className="topbar-icon" type="button" aria-label="Профиль" aria-expanded={popover === 'profile'} onClick={(event) => { popoverTriggerRef.current = event.currentTarget; setPopover(popover === 'profile' ? null : 'profile'); }}><UserRound size={19} strokeWidth={1.7} /></button></div>
+      {popover && <div className="topbar-popover" role="dialog" aria-modal="false" aria-label={popover === 'notifications' ? 'Уведомления' : 'Профиль'}><div className="topbar-popover__head"><strong>{popover === 'notifications' ? 'Уведомления' : 'Профиль'}</strong><button ref={popoverCloseRef} className="icon-button" type="button" aria-label="Закрыть" onClick={() => { setPopover(null); popoverTriggerRef.current?.focus(); }}><X size={15} /></button></div><p>{popover === 'notifications' ? 'Системных уведомлений пока нет.' : 'Учётная запись пока не подключена. Основные функции будут доступны локально.'}</p></div>}
     </header>
     <div className="content-scroll"><div className="content-inner">
       {active.routes.length > 1 && <nav className="subnav" aria-label={`Раздел ${active.title}`}><span className="subnav__label">{active.title}</span><div>{active.routes.map((item) => <button type="button" key={item.id} onClick={() => navigate(item.id)} aria-current={route === item.id ? 'page' : undefined} className={route === item.id ? 'subnav__active' : ''}>{item.label}</button>)}</div><ChevronRight size={15} aria-hidden="true" /></nav>}

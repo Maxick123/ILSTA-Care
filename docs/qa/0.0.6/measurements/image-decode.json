@@ -1,0 +1,12 @@
+{
+  "timingsMs": [
+    10.9,
+    0.1,
+    0.2,
+    0.1,
+    0.2
+  ],
+  "transferSize": 2114456,
+  "decodedBodySize": 2114156,
+  "encodedBodySize": 2114156
+}

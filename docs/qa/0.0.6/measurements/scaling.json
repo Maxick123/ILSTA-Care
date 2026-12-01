@@ -1,0 +1,234 @@
+[
+  {
+    "scale": 1,
+    "cssViewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "geometry": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "horizontalOverflow": 0,
+      "verticalContentOverflow": 0,
+      "imageBox": {
+        "width": 620,
+        "height": 567
+      },
+      "copyBox": {
+        "width": 534,
+        "height": 448
+      },
+      "hotspots": [
+        {
+          "left": 979,
+          "top": 307,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 972,
+          "top": 369,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 1073,
+          "top": 352,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 979,
+          "top": 488,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 943,
+          "top": 579,
+          "width": 31,
+          "height": 31
+        }
+      ],
+      "overlapsCopy": 0
+    }
+  },
+  {
+    "scale": 1.25,
+    "cssViewport": {
+      "width": 1152,
+      "height": 720
+    },
+    "deviceScaleFactor": 1.25,
+    "geometry": {
+      "viewport": {
+        "width": 1152,
+        "height": 720
+      },
+      "dpr": 1.25,
+      "horizontalOverflow": 0,
+      "verticalContentOverflow": 60,
+      "imageBox": {
+        "width": 496,
+        "height": 454
+      },
+      "copyBox": {
+        "width": 480,
+        "height": 414
+      },
+      "hotspots": [
+        {
+          "left": 822,
+          "top": 285,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 816,
+          "top": 342,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 891,
+          "top": 326,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 822,
+          "top": 451,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 795,
+          "top": 534,
+          "width": 31,
+          "height": 31
+        }
+      ],
+      "overlapsCopy": 0
+    }
+  },
+  {
+    "scale": 1.5,
+    "cssViewport": {
+      "width": 960,
+      "height": 600
+    },
+    "deviceScaleFactor": 1.5,
+    "geometry": {
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "dpr": 1.5,
+      "horizontalOverflow": 0,
+      "verticalContentOverflow": 180,
+      "imageBox": {
+        "width": 414,
+        "height": 378
+      },
+      "copyBox": {
+        "width": 389,
+        "height": 425
+      },
+      "hotspots": [
+        {
+          "left": 687,
+          "top": 285,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 683,
+          "top": 342,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 743,
+          "top": 326,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 687,
+          "top": 451,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 666,
+          "top": 534,
+          "width": 31,
+          "height": 31
+        }
+      ],
+      "overlapsCopy": 0
+    }
+  },
+  {
+    "scale": 2,
+    "cssViewport": {
+      "width": 720,
+      "height": 450
+    },
+    "deviceScaleFactor": 2,
+    "geometry": {
+      "viewport": {
+        "width": 720,
+        "height": 450
+      },
+      "dpr": 2,
+      "horizontalOverflow": 0,
+      "verticalContentOverflow": 632,
+      "imageBox": {
+        "width": 427,
+        "height": 390
+      },
+      "copyBox": {
+        "width": 578,
+        "height": 370
+      },
+      "hotspots": [
+        {
+          "left": 363,
+          "top": 598,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 357,
+          "top": 641,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 438,
+          "top": 629,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 363,
+          "top": 723,
+          "width": 31,
+          "height": 31
+        },
+        {
+          "left": 334,
+          "top": 785,
+          "width": 31,
+          "height": 31
+        }
+      ],
+      "overlapsCopy": 0
+    }
+  }
+]

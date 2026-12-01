@@ -1,23 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { installIpcFixture } from './ipcFixture';
 
 const screenshotDir = path.resolve(process.cwd(), '../../docs/design/screenshots/0.0.6');
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.5', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
-    const capabilities = { contract_version: 1, logical_cpus: 8, physical_memory_bytes: null, gpu_memory_bytes: null, profile: 'balanced', gaming_priority: false, power_saving: false, background_poll_seconds: 15, background_cpu_percent_target: 1, task_memory_budget_bytes: 104_857_600 };
-    Object.defineProperty(window, '__TAURI_INTERNALS__', {
-      configurable: true,
-      value: { invoke: async (command: string) => {
-        if (command === 'core_status') return coreStatus;
-        if (command === 'runtime_capabilities') return capabilities;
-        throw new Error(`Unknown test command: ${command}`);
-      } },
-    });
-  });
-});
+test.beforeEach(async ({ page }) => { await installIpcFixture(page); });
 
 test('renders major pages and saves browser visual evidence', async ({ page }) => {
   await mkdir(screenshotDir, { recursive: true });
@@ -64,12 +52,7 @@ test('fits small desktop viewport and supports theme and keyboard focus', async 
 });
 
 test('renders 2D schematic in Lite without loading the PC image', async ({ page }) => {
-  await page.addInitScript(() => {
-    const existing = Object.getOwnPropertyDescriptor(window, '__TAURI_INTERNALS__')?.value as { invoke: (command: string) => Promise<unknown> };
-    Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: { invoke: async (command: string) => command === 'runtime_capabilities'
-      ? { contract_version: 1, logical_cpus: 2, physical_memory_bytes: 2_147_483_648, gpu_memory_bytes: null, profile: 'lite', gaming_priority: false, power_saving: false, background_poll_seconds: 60, background_cpu_percent_target: 0.5, task_memory_budget_bytes: 62_914_560 }
-      : existing.invoke(command) } });
-  });
+  await installIpcFixture(page, 'lite');
   await page.goto('/#/dashboard/computer');
   await expect(page.getByLabel('Упрощённая схема типового ПК')).toBeVisible();
   await expect(page.getByAltText(/Иллюстрация настольного ПК/)).toHaveCount(0);
