@@ -10,6 +10,7 @@ production-код, `VERSION`, ядро, IPC и Security Layer не изменя�
 | [PERFORMANCE_ANALYSIS.md](PERFORMANCE_ANALYSIS.md) | Разбор роста памяти: по процессам WebView2, GPU-счётчики, изоляция CSS-эффектов |
 | [ASSET_LICENSES.md](ASSET_LICENSES.md) | Происхождение и права на графические ресурсы, лицензии зависимостей |
 | [DEFECTS.md](DEFECTS.md) | Дефекты и риски с файлами, строками и доказательствами |
+| [HANDOFF_TO_CODEX.md](HANDOFF_TO_CODEX.md) | Компактная передача исправлений основному агенту Codex с точными участками кода |
 | [METHODOLOGY.md](METHODOLOGY.md) | Условия, стенд, протокол замеров и границы достоверности |
 | `measurements/` | Исходные CSV/JSON: серии по процессам, GPU-счётчики, профили, DPI, офлайн, аудит вёрстки |
 | `screenshots/` | Реальные снимки всех ключевых экранов, светлой темы, Lite, поповера и масштабов 125–200 % |
