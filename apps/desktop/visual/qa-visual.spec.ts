@@ -18,13 +18,6 @@ const groups: Record<string, string[]> = {
 
 const allRoutes = Object.values(groups).flat();
 
-function parseColor(value: string) {
-  const match = value.match(/rgba?\(([^)]+)\)/);
-  if (!match) return null;
-  const parts = match[1].split(',').map((part) => Number(part.trim()));
-  return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 };
-}
-
 test('structured visual audit of all routes', async ({ page }) => {
   test.setTimeout(240_000);
   await mkdir(outputDir, { recursive: true });

@@ -1,3 +1,4 @@
+/* eslint-disable no-undef -- ad-hoc profiling script: browser globals live inside page.evaluate callbacks */
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
