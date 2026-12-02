@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced' | 'performance' = 'balanced') {
   await page.addInitScript((selectedProfile) => {
-    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.5', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
+    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.6', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
     const capabilities = {
       contract_version: 1,
       logical_cpus: selectedProfile === 'lite' ? 2 : selectedProfile === 'performance' ? 16 : 8,

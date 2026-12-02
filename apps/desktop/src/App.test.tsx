@@ -4,7 +4,7 @@ import { isCoreStatus, isRuntimeCapabilities, type CoreStatus } from '@ilsta/con
 import App from './App';
 
 const ready: CoreStatus = {
-  contract_version: 1, state: 'ready', version: '0.0.5', modules_running: 0, modules_unavailable: 0,
+  contract_version: 1, state: 'ready', version: '0.0.6', modules_running: 0, modules_unavailable: 0,
   tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0,
 };
 const readCapabilities = async () => ({
@@ -33,7 +33,7 @@ describe('desktop design shell and core boundary', () => {
 
   it('shows a neutral hardware state while reading the real core and profile', async () => {
     render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
-    expect(await screen.findByText('Ядро работает · версия 0.0.5')).toBeInTheDocument();
+    expect(await screen.findByText('Ядро работает · версия 0.0.6')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Ваш компьютер/ })).toHaveTextContent('готов к проверке');
     expect(screen.getByText('Состояние оборудования ещё не проверено. Начните с диагностики, чтобы получить достоверные данные и рекомендации.')).toBeInTheDocument();
     expect(screen.getByText('Профиль Balanced')).toBeInTheDocument();
@@ -55,6 +55,7 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Посмотреть: Видеокарта' }));
     expect(screen.getByRole('region', { name: 'Сведения: Видеокарта' })).toHaveTextContent('Данные не получены');
     expect(screen.queryByText('56 °C')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Схема типового ПК')).toBeInTheDocument();
   });
 
   it('uses the lightweight schematic for a Lite device', async () => {
@@ -62,7 +63,7 @@ describe('desktop design shell and core boundary', () => {
     render(<App readStatus={async () => ready} readCapabilities={liteCapabilities} />);
     await screen.findByText('Профиль Lite');
     expect(screen.queryByAltText(/Иллюстрация настольного ПК/)).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Упрощённая схема типового ПК')).toBeInTheDocument();
+    expect(screen.getByLabelText('Схема типового ПК')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Посмотреть: Процессор' }));
     expect(screen.getByRole('region', { name: 'Сведения: Процессор' })).toHaveTextContent('логических потоков CPU: 12');
   });

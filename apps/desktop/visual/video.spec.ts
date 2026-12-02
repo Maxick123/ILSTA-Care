@@ -9,7 +9,7 @@ test('record the eight desktop directions', async ({ page }) => {
   test.setTimeout(60_000);
   await installIpcFixture(page);
   await page.goto('/#/dashboard');
-  await expect(page.getByText('Ядро 0.0.5')).toBeVisible();
+  await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Посмотреть: Видеокарта' }).click();
   await page.waitForTimeout(750);

@@ -100,30 +100,9 @@ test('repeated route transitions do not accumulate DOM or listeners', async ({ p
   expect(after.heapMiB).toBeLessThanOrEqual(before.heapMiB + 8);
 });
 
-test('image decode cost and repeat decode stability', async ({ page }) => {
-  await mkdir(outputDir, { recursive: true });
+test('unlicensed raster assets are absent from the shipped interface', async ({ page }) => {
   await installIpcFixture(page, 'performance');
   await page.goto('/#/dashboard');
-  await page.waitForSelector('.digital-pc__image');
-  const decode = await page.evaluate(async () => {
-    const source = (document.querySelector('.digital-pc__image') as HTMLImageElement).currentSrc;
-    const timings: number[] = [];
-    for (let index = 0; index < 5; index++) {
-      const image = new Image();
-      image.src = source;
-      const started = performance.now();
-      await image.decode();
-      timings.push(Number((performance.now() - started).toFixed(2)));
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    const entry = performance.getEntriesByName(source)[0] as PerformanceResourceTiming | undefined;
-    return {
-      timingsMs: timings,
-      transferSize: entry?.transferSize ?? null,
-      decodedBodySize: entry?.decodedBodySize ?? null,
-      encodedBodySize: entry?.encodedBodySize ?? null,
-    };
-  });
-  await writeFile(path.join(outputDir, 'image-decode.json'), JSON.stringify(decode, null, 2));
-  expect(decode.timingsMs.length).toBe(5);
+  await expect(page.getByLabel('Схема типового ПК')).toBeVisible();
+  expect(await page.evaluate(() => Array.from(document.images).some((image) => image.currentSrc.includes('obsidian-pc-lit')))).toBe(false);
 });

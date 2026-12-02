@@ -22,7 +22,7 @@ test('renders major pages and saves browser visual evidence', async ({ page }) =
 
   for (const [route, name] of routes) {
     await page.goto(`/#/${route}`);
-    await expect(page.getByText('Ядро 0.0.5')).toBeVisible();
+    await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
     await expect(page.locator('.page')).toBeVisible();
     await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -41,7 +41,7 @@ test('renders major pages and saves browser visual evidence', async ({ page }) =
 test('fits small desktop viewport and supports theme and keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/#/dashboard');
-  await expect(page.getByText('Ядро 0.0.5')).toBeVisible();
+  await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BUTTON');
@@ -54,7 +54,7 @@ test('fits small desktop viewport and supports theme and keyboard focus', async 
 test('renders 2D schematic in Lite without loading the PC image', async ({ page }) => {
   await installIpcFixture(page, 'lite');
   await page.goto('/#/dashboard/computer');
-  await expect(page.getByLabel('Упрощённая схема типового ПК')).toBeVisible();
+  await expect(page.getByLabel('Схема типового ПК')).toBeVisible();
   await expect(page.getByAltText(/Иллюстрация настольного ПК/)).toHaveCount(0);
   await page.screenshot({ path: path.join(screenshotDir, 'lite-digital-pc.png'), animations: 'disabled' });
 });
@@ -63,7 +63,7 @@ test('keeps dashboard within standard desktop webview sizes', async ({ page }) =
   for (const [width, height] of [[1440, 870], [1920, 1080], [2560, 1440]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/#/dashboard');
-    await expect(page.getByText('Ядро 0.0.5')).toBeVisible();
+    await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
     const size = await page.locator('.content-scroll').evaluate((element) => ({ scroll: element.scrollHeight, client: element.clientHeight }));
     expect(size.scroll).toBeLessThanOrEqual(size.client + 2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

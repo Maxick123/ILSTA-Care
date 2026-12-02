@@ -13,7 +13,7 @@ test('keeps eight directions reachable at simulated 100–200% scaling', async (
       const page = await context.newPage();
       await installIpcFixture(page);
       await page.goto('/#/dashboard');
-      await expect(page.getByText('Ядро 0.0.5')).toBeVisible();
+      await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await expect(page.locator('.sidebar__nav button')).toHaveCount(7);
       await page.screenshot({ path: path.join(screenshotDir, `dashboard-${Math.round(scale * 100)}.png`), animations: 'disabled' });

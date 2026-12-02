@@ -81,7 +81,7 @@ const main = async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   await page.addInitScript(() => {
-    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.5', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
+    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.6', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
     const capabilities = { contract_version: 1, logical_cpus: 12, physical_memory_bytes: 17179869184, gpu_memory_bytes: null, profile: 'performance', gaming_priority: false, power_saving: false, background_poll_seconds: 5, background_cpu_percent_target: 2, task_memory_budget_bytes: 209715200 };
     Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: { invoke: async (command) => command === 'core_status' ? coreStatus : capabilities } });
   });
