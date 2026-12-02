@@ -22,7 +22,7 @@ function Dashboard({ status, capabilities, navigate }: Common) {
       <div className="dashboard-copy">
         <p className="eyebrow">Добро пожаловать в ILSTA Care</p>
         <h1>Ваш компьютер<br /><span> готов к проверке</span></h1>
-        <div className="dashboard-state"><span className="dashboard-state__symbol"><Info size={25} strokeWidth={1.8} /></span><span>{status?.state === 'ready' ? 'Локальное ядро работает' : status?.state === 'degraded' ? 'Ядро работает с ограничениями' : 'Состояние ядра пока неизвестно'}</span></div>
+        <div className="dashboard-state"><span className="dashboard-state__symbol" aria-hidden="true"><Info size={25} strokeWidth={1.8} /></span><span>{status?.state === 'ready' ? 'Локальное ядро активно' : status?.state === 'degraded' ? 'Ядро работает с ограничениями' : 'Состояние ядра пока неизвестно'}</span></div>
         <p className="dashboard-copy__detail">Состояние оборудования ещё не проверено. Начните с диагностики, чтобы получить достоверные данные и рекомендации.</p>
         <div className="dashboard-actions"><Button onClick={() => navigate('diagnostics/quick')}><Activity size={20} /> Открыть диагностику <ArrowRight size={17} /></Button><Button variant="secondary" aria-label="Открыть мой компьютер" onClick={() => navigate('dashboard/computer')}><Settings2 size={20} /></Button></div>
       </div>

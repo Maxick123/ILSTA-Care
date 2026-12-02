@@ -39,6 +39,7 @@ test('Lite layout remains legible in both themes and simulated Windows scales', 
   await mkdir(screenshots, { recursive: true });
   const cases = [
     { name: 'dark-1440', width: 1440, height: 900, scale: 1, light: false },
+    { name: 'dark-1440x1080', width: 1440, height: 1080, scale: 1, light: false },
     { name: 'light-1440', width: 1440, height: 900, scale: 1, light: true },
     { name: 'dark-125', width: 1536, height: 864, scale: 1.25, light: false },
     { name: 'dark-150', width: 1280, height: 720, scale: 1.5, light: false },
