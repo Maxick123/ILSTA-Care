@@ -65,7 +65,7 @@ describe('desktop design shell and core boundary', () => {
     expect(screen.queryByAltText(/Иллюстрация настольного ПК/)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Схема типового ПК')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Посмотреть: Процессор' }));
-    expect(screen.getByRole('region', { name: 'Сведения: Процессор' })).toHaveTextContent('логических потоков CPU: 12');
+    expect(screen.getByRole('region', { name: 'Сведения: Процессор' })).toHaveTextContent('Логических потоков CPU по данным ОС: 12');
   });
 
   it('keeps navigation usable when the core call fails', async () => {

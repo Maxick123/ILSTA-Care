@@ -131,10 +131,10 @@ test('interactive states: hover, focus and popover keyboard behaviour', async ({
   await page.goto('/#/dashboard');
   await page.waitForSelector('.digital-pc');
   const results: Record<string, unknown> = {};
-  await page.locator('.hardware-hotspot').first().hover();
+  await page.locator('.pc-part').first().hover();
   await page.waitForTimeout(200);
   results.hoverInspector = await page.evaluate(() => Boolean(document.querySelector('.component-inspector')));
-  await page.locator('.hardware-hotspot').first().click();
+  await page.locator('.pc-part').first().click();
   await page.waitForTimeout(150);
   results.clickInspector = await page.evaluate(() => document.querySelector('.component-inspector')?.getAttribute('aria-label') ?? null);
   await page.getByRole('button', { name: 'Профиль', exact: true }).click();

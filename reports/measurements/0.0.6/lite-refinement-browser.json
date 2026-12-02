@@ -1,0 +1,250 @@
+{
+  "method": "Microsoft Edge headless, local Vite production dist, identical IPC Lite fixture, 1440x900, 100% scale; not Tauri/WebView2 production",
+  "baselineCommit": "3b18b0a",
+  "runs": [
+    {
+      "label": "before-svg",
+      "samples": [
+        {
+          "second": 5,
+          "privateMiB": 299.61,
+          "gpuDedicatedMiB": 93.45,
+          "gpuSharedMiB": 2.16,
+          "cpuPercentOneCore": null,
+          "domNodes": 199,
+          "images": 0,
+          "runningAnimations": 0,
+          "layoutCount": 0,
+          "styleRecalcCount": 0,
+          "processes": [
+            {
+              "kind": "EdgeBrowser",
+              "count": 1,
+              "privateMiB": 52.85
+            },
+            {
+              "kind": "GPU",
+              "count": 1,
+              "privateMiB": 155.8
+            },
+            {
+              "kind": "Other",
+              "count": 1,
+              "privateMiB": 2.68
+            },
+            {
+              "kind": "Renderer",
+              "count": 2,
+              "privateMiB": 48.77
+            },
+            {
+              "kind": "Utility",
+              "count": 4,
+              "privateMiB": 39.51
+            }
+          ]
+        },
+        {
+          "second": 20,
+          "privateMiB": 290.2,
+          "gpuDedicatedMiB": 93.45,
+          "gpuSharedMiB": 2.16,
+          "cpuPercentOneCore": 0,
+          "domNodes": 199,
+          "images": 0,
+          "runningAnimations": 0,
+          "layoutCount": 0,
+          "styleRecalcCount": 0,
+          "processes": [
+            {
+              "kind": "EdgeBrowser",
+              "count": 1,
+              "privateMiB": 53.03
+            },
+            {
+              "kind": "GPU",
+              "count": 1,
+              "privateMiB": 155.73
+            },
+            {
+              "kind": "Other",
+              "count": 1,
+              "privateMiB": 2.73
+            },
+            {
+              "kind": "Renderer",
+              "count": 2,
+              "privateMiB": 49.08
+            },
+            {
+              "kind": "Utility",
+              "count": 3,
+              "privateMiB": 29.63
+            }
+          ]
+        },
+        {
+          "second": 40,
+          "privateMiB": 281.52,
+          "gpuDedicatedMiB": 93.32,
+          "gpuSharedMiB": 2.16,
+          "cpuPercentOneCore": 0.547,
+          "domNodes": 199,
+          "images": 0,
+          "runningAnimations": 0,
+          "layoutCount": 0,
+          "styleRecalcCount": 0,
+          "processes": [
+            {
+              "kind": "EdgeBrowser",
+              "count": 1,
+              "privateMiB": 52.64
+            },
+            {
+              "kind": "GPU",
+              "count": 1,
+              "privateMiB": 155.48
+            },
+            {
+              "kind": "Other",
+              "count": 1,
+              "privateMiB": 3.56
+            },
+            {
+              "kind": "Renderer",
+              "count": 2,
+              "privateMiB": 48.0
+            },
+            {
+              "kind": "Utility",
+              "count": 2,
+              "privateMiB": 21.84
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "after-svg",
+      "samples": [
+        {
+          "second": 5,
+          "privateMiB": 285.8,
+          "gpuDedicatedMiB": 87.78,
+          "gpuSharedMiB": 2.36,
+          "cpuPercentOneCore": null,
+          "domNodes": 332,
+          "images": 0,
+          "runningAnimations": 0,
+          "layoutCount": 0,
+          "styleRecalcCount": 0,
+          "processes": [
+            {
+              "kind": "EdgeBrowser",
+              "count": 1,
+              "privateMiB": 49.73
+            },
+            {
+              "kind": "GPU",
+              "count": 1,
+              "privateMiB": 147.7
+            },
+            {
+              "kind": "Other",
+              "count": 1,
+              "privateMiB": 2.71
+            },
+            {
+              "kind": "Renderer",
+              "count": 2,
+              "privateMiB": 48.06
+            },
+            {
+              "kind": "Utility",
+              "count": 4,
+              "privateMiB": 37.6
+            }
+          ]
+        },
+        {
+          "second": 20,
+          "privateMiB": 276.39,
+          "gpuDedicatedMiB": 87.78,
+          "gpuSharedMiB": 2.36,
+          "cpuPercentOneCore": 0.208,
+          "domNodes": 332,
+          "images": 0,
+          "runningAnimations": 0,
+          "layoutCount": 0,
+          "styleRecalcCount": 0,
+          "processes": [
+            {
+              "kind": "EdgeBrowser",
+              "count": 1,
+              "privateMiB": 49.89
+            },
+            {
+              "kind": "GPU",
+              "count": 1,
+              "privateMiB": 147.6
+            },
+            {
+              "kind": "Other",
+              "count": 1,
+              "privateMiB": 2.76
+            },
+            {
+              "kind": "Renderer",
+              "count": 2,
+              "privateMiB": 48.14
+            },
+            {
+              "kind": "Utility",
+              "count": 3,
+              "privateMiB": 28.0
+            }
+          ]
+        },
+        {
+          "second": 40,
+          "privateMiB": 268.08,
+          "gpuDedicatedMiB": 87.78,
+          "gpuSharedMiB": 2.36,
+          "cpuPercentOneCore": 0.234,
+          "domNodes": 332,
+          "images": 0,
+          "runningAnimations": 0,
+          "layoutCount": 0,
+          "styleRecalcCount": 0,
+          "processes": [
+            {
+              "kind": "EdgeBrowser",
+              "count": 1,
+              "privateMiB": 49.58
+            },
+            {
+              "kind": "GPU",
+              "count": 1,
+              "privateMiB": 147.48
+            },
+            {
+              "kind": "Other",
+              "count": 1,
+              "privateMiB": 3.58
+            },
+            {
+              "kind": "Renderer",
+              "count": 2,
+              "privateMiB": 46.97
+            },
+            {
+              "kind": "Utility",
+              "count": 2,
+              "privateMiB": 20.47
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

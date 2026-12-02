@@ -47,7 +47,7 @@ test('profile comparison: image mounting, DOM size and heap', async ({ page }) =
         cssHeight: Math.round(image.getBoundingClientRect().height),
       }))),
       schematicVisible: await page.evaluate(() => {
-        const node = document.querySelector('.digital-pc__schematic') as HTMLElement | null;
+        const node = document.querySelector('.digital-pc__vector') as SVGElement | null;
         return node ? getComputedStyle(node).display !== 'none' : false;
       }),
       filters: await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.digital-pc *'))

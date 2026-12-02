@@ -1,5 +1,7 @@
 # Визуальные снимки 0.0.6
 
+**Актуальное уточнение Lite-главной 02.12.2026:** новые снимки оригинальной SVG-модели находятся в [lite-refinement](lite-refinement/dark-1440.png). В каталоге есть тёмная и светлая темы, подсказка видеокарты, масштабы и окно 720×480. Прежние снимки ниже сохранены как исторический срез до уточнения; подробности и измерения — в [отчёте](../../../../reports/LITE_REFINEMENT_0.0.6.md).
+
 PNG в этом каталоге сделаны **реальным рендером React в установленном Microsoft Edge**, Playwright 1.65.1, viewport 1440×900. Затронутые сменой иллюстрации снимки обновлены 02.12.2026 целевыми сценариями Playwright. Это браузерная проверка внешнего вида с изолированным IPC fixture (`core_status` ready 0.0.6, профиль Balanced/Performance, неизвестные RAM/GPU). Fixture не относится к рабочей сборке; скриншоты **не** подтверждают наличие диагностики, драйверов, резервных копий, сети или ИИ. Отдельный desktop smoke проводится с реальным Core Runtime.
 
 Основные снимки (20): `dashboard`, `digital-pc`, `component-hover`, `component-inspector`, `lite-digital-pc`, `diagnostics`, `diagnostic-results`, `performance`, `repair`, `applications`, `drivers`, `network`, `gaming`, `assistant`, `recovery`, `cloud`, `history`, `security`, `settings`, `light-theme`. Дополнительно сохранены снимки масштабирования в `scaling/` и полный набор 53 маршрутов итогового кандидата в `routes/`. Все сделаны браузерным тестом с IPC fixture для внутренней приёмки.

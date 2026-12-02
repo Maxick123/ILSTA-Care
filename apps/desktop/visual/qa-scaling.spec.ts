@@ -25,9 +25,9 @@ test('layout at 100/125/150/200% display scaling', async ({ browser }) => {
     await page.waitForTimeout(600);
     const geometry = await page.evaluate(() => {
       const root = document.documentElement;
-      const image = document.querySelector('.digital-pc__image') as HTMLElement | null;
+      const image = document.querySelector('.digital-pc__vector') as SVGElement | null;
       const copy = document.querySelector('.dashboard-copy') as HTMLElement | null;
-      const hotspots = Array.from(document.querySelectorAll('.hardware-hotspot')).map((node) => {
+      const hotspots = Array.from(document.querySelectorAll('.pc-part')).map((node) => {
         const box = node.getBoundingClientRect();
         return { left: Math.round(box.left), top: Math.round(box.top), width: Math.round(box.width), height: Math.round(box.height) };
       });

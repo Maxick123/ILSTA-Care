@@ -29,10 +29,10 @@ function Dashboard({ status, capabilities, navigate }: Common) {
       <DigitalPC capabilities={capabilities} onDetails={() => navigate('dashboard/computer')} />
     </div>
     <SummaryStrip items={[
-      { label: 'Производительность', value: capabilities ? `Профиль ${profileName(capabilities.profile)}` : 'Нет данных', icon: <Cpu size={27} strokeWidth={1.5} />, onClick: () => navigate('repair') },
-      { label: 'Накопители', value: 'Нет данных', icon: <HardDrive size={27} strokeWidth={1.5} />, onClick: () => navigate('diagnostics/hardware') },
-      { label: 'Температуры', value: 'Нет данных', icon: <Fan size={27} strokeWidth={1.5} />, onClick: () => navigate('diagnostics/hardware') },
-      { label: 'Защита', value: 'Нет данных', icon: <Shield size={27} strokeWidth={1.5} />, onClick: () => navigate('settings/security') },
+      { label: 'Производительность', value: capabilities ? `Профиль ${profileName(capabilities.profile)}` : 'Нет данных', level: capabilities ? ({ lite: 1, balanced: 2, performance: 3 } as const)[capabilities.profile] : 0, icon: <Cpu size={22} strokeWidth={1.5} />, onClick: () => navigate('repair') },
+      { label: 'Накопители', value: 'Нет данных', icon: <HardDrive size={22} strokeWidth={1.5} />, onClick: () => navigate('diagnostics/hardware') },
+      { label: 'Температуры', value: 'Нет данных', icon: <Fan size={22} strokeWidth={1.5} />, onClick: () => navigate('diagnostics/hardware') },
+      { label: 'Защита', value: 'Нет данных', icon: <Shield size={22} strokeWidth={1.5} />, onClick: () => navigate('settings/security') },
     ]} />
   </div>;
 }

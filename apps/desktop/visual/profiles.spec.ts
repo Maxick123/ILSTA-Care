@@ -10,11 +10,12 @@ for (const profile of ['lite', 'balanced', 'performance'] as const) {
     await expect(page.locator('.app-shell')).toHaveAttribute('data-profile', profile);
     await expect(page.getByText(`Профиль ${profile[0].toUpperCase()}${profile.slice(1)}`)).toBeVisible();
     await expect(page.getByText('Состояние оборудования ещё не проверено. Начните с диагностики, чтобы получить достоверные данные и рекомендации.')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Схема типового ПК' })).toBeVisible();
+    await expect(page.locator('.pc-part[role="button"]')).toHaveCount(6);
+    await expect(page.locator('.digital-pc img')).toHaveCount(0);
     if (profile === 'lite') {
-      await expect(page.getByAltText(/Иллюстрация настольного ПК/)).toHaveCount(0);
-      await expect(page.getByLabel('Упрощённая схема типового ПК')).toBeVisible();
       expect(await page.locator('.app-shell').evaluate((element) => getComputedStyle(element).getPropertyValue('--motion-normal').trim())).toBe('0ms');
-    } else await expect(page.getByAltText(/Иллюстрация настольного ПК/)).toBeVisible();
+    }
   });
 }
 

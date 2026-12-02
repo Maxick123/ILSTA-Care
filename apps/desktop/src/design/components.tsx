@@ -27,11 +27,11 @@ export function StatusIndicator({ tone = 'neutral', children }: { tone?: 'neutra
   return <span className={`status-indicator status-indicator--${tone}`}><span aria-hidden="true" className="status-indicator__dot" />{children}</span>;
 }
 
-export function SummaryStrip({ items }: { items: { label: string; value: string; icon: ReactNode; onClick: () => void }[] }) {
+export function SummaryStrip({ items }: { items: { label: string; value: string; level?: 0 | 1 | 2 | 3; icon: ReactNode; onClick: () => void }[] }) {
   return <div className="summary-strip" aria-label="Сводка по компьютеру">
     {items.map((item) => <button type="button" className="summary-strip__item" key={item.label} onClick={item.onClick}>
       <span className="summary-strip__icon" aria-hidden="true">{item.icon}</span>
-      <span><strong>{item.label}</strong><small>{item.value}</small></span>
+      <span className="summary-strip__body"><strong>{item.label}</strong><small>{item.value}</small><span className="summary-strip__rail" aria-hidden="true">{[1, 2, 3].map((step) => <i key={step} data-filled={step <= (item.level ?? 0)} />)}</span></span>
       <ArrowRight size={16} aria-hidden="true" />
     </button>)}
   </div>;
