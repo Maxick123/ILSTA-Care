@@ -22,6 +22,7 @@ test('record the eight desktop directions', async ({ page }) => {
   }
   await page.locator('.sidebar__bottom').getByRole('button', { name: 'Настройки' }).click();
   await page.waitForTimeout(850);
+  await page.getByRole('button', { name: 'Внешний вид' }).click();
   await page.getByRole('button', { name: 'Светлая' }).click();
   await page.waitForTimeout(900);
 

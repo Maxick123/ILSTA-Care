@@ -45,7 +45,7 @@ test('fits small desktop viewport and supports theme and keyboard focus', async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BUTTON');
-  await page.goto('/#/settings');
+  await page.goto('/#/settings/appearance');
   await page.getByRole('button', { name: 'Светлая' }).click();
   await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'light');
   await page.screenshot({ path: path.join(screenshotDir, 'light-theme.png'), animations: 'disabled' });

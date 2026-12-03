@@ -55,6 +55,7 @@ test('Lite layout remains legible in both themes and simulated Windows scales', 
       await expect(page.getByRole('group', { name: 'Схема типового ПК' })).toBeVisible();
       if (item.light) {
         await page.getByRole('button', { name: 'Настройки' }).click();
+        await page.getByRole('button', { name: 'Внешний вид' }).click();
         await page.getByRole('button', { name: 'Светлая' }).click();
         await page.locator('.sidebar__nav').getByRole('button', { name: 'Главная', exact: true }).click();
       }

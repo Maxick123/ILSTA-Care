@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { isCoreStatus, isRuntimeCapabilities, type CoreStatus } from '@ilsta/contracts';
 import App from './App';
@@ -73,13 +73,14 @@ describe('desktop design shell and core boundary', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Нет соединения');
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
-    expect(screen.getByRole('heading', { name: 'Общие настройки' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Общие', level: 1 })).toBeInTheDocument();
   });
 
   it('reports unavailable capabilities and supports the light theme', async () => {
     render(<App readStatus={async () => ready} readCapabilities={async () => { throw new Error('Недоступно'); }} />);
     expect(await screen.findByText('Данные о профиле компьютера недоступны.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Внешний вид' }));
     fireEvent.click(screen.getByRole('button', { name: 'Светлая' }));
     expect(window.localStorage.getItem('ilsta.theme')).toBe('light');
     expect(screen.getByRole('button', { name: 'Светлая' })).toHaveAttribute('aria-pressed', 'true');
@@ -95,5 +96,48 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'О программе' }));
     expect(screen.getByRole('heading', { name: 'Уведомления о сторонних компонентах' })).toBeInTheDocument();
     expect(screen.getByText(/Copyright \(c\) 2026 Lucide Icons and Contributors/)).toBeInTheDocument();
+  });
+
+  it('keeps section title in the topbar and only subsections in the horizontal navigation', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    const subnav = screen.getByRole('navigation', { name: 'Подразделы: Главная' });
+    expect(within(subnav).queryByText('Главная')).not.toBeInTheDocument();
+    expect(within(subnav).getByRole('button', { name: 'Обзор' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('button', { name: 'Восстановление и облако' }));
+    const recoveryNav = screen.getByRole('navigation', { name: 'Подразделы: Восстановление и облако' });
+    expect(within(recoveryNav).queryByText('Восстановление и облако')).not.toBeInTheDocument();
+    fireEvent.click(within(recoveryNav).getByRole('button', { name: 'Переустановка Windows' }));
+    expect(within(recoveryNav).getByRole('button', { name: 'Переустановка Windows' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('heading', { name: 'Переустановка Windows', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText(/Подготовка безопасной переустановки Windows/).length).toBeGreaterThan(0);
+  });
+
+  it('opens the four matching destinations from the dashboard summary', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    const cases = [
+      ['Производительность', '#/repair'],
+      ['Накопители', '#/diagnostics/storage'],
+      ['Температуры', '#/diagnostics/temperatures'],
+      ['Защита', '#/settings/security'],
+    ];
+    for (const [label, hash] of cases) {
+      fireEvent.click(within(screen.getByLabelText('Сводка по компьютеру')).getByRole('button', { name: new RegExp(label) }));
+      expect(window.location.hash).toBe(hash);
+      fireEvent.click(screen.getByRole('button', { name: 'Главная' }));
+    }
+  });
+
+  it('separates General from Appearance settings', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    expect(screen.getByText('Запуск приложения')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Светлая' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Внешний вид' }));
+    expect(screen.getByRole('heading', { name: 'Внешний вид', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Светлая' })).toBeEnabled();
+    expect(screen.queryByText('Запуск приложения')).not.toBeInTheDocument();
   });
 });

@@ -16,6 +16,8 @@ const routes: RouteTable[] = [
   { id: 'diagnostics/deep', label: 'Глубокая диагностика', section: 'diagnostics' },
   { id: 'diagnostics/custom', label: 'Выборочная проверка', section: 'diagnostics' },
   { id: 'diagnostics/hardware', label: 'Оборудование', section: 'diagnostics' },
+  { id: 'diagnostics/storage', label: 'Накопители', section: 'diagnostics' },
+  { id: 'diagnostics/temperatures', label: 'Температуры', section: 'diagnostics' },
   { id: 'diagnostics/windows', label: 'Windows', section: 'diagnostics' },
   { id: 'diagnostics/results', label: 'Результаты', section: 'diagnostics' },
   { id: 'repair', label: 'Производительность', section: 'repair' },
@@ -120,7 +122,7 @@ test('capture light theme and expanded sidebar for the dashboard', async ({ page
   await page.waitForTimeout(120);
   await page.screenshot({ path: path.join(outputDir, 'dashboard-popover.png') });
   await page.keyboard.press('Escape');
-  await page.goto('/#/settings');
+  await page.goto('/#/settings/appearance');
   await page.waitForSelector('.app-shell');
   await page.getByRole('button', { name: 'Светлая' }).click();
   await page.waitForTimeout(200);
