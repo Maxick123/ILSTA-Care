@@ -1,0 +1,13 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "ILSTA Care",
+        "width": 1440,
+        "height": 900,
+        "closable": false
+      }
+    ]
+  }
+}

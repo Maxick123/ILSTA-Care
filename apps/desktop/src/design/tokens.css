@@ -1,0 +1,52 @@
+:root {
+  font-family: 'Segoe UI Variable', 'Segoe UI', Inter, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px;
+  --ease: cubic-bezier(.2,.75,.25,1);
+  --motion-fast: 150ms; --motion-normal: 220ms;
+}
+
+.app-shell[data-theme='dark'] {
+  color-scheme: dark;
+  --obsidian: #090b0e; --deep-graphite: #111419; --surface: #191d24;
+  --surface-raised: #272c35; --silver: #bfc6d2; --platinum: #e5e8ef;
+  --text-primary: #f4f5f7; --text-secondary: #a3aab7; --text-muted: #858e9e;
+  --success: #62d9a0; --warning: #e8b866; --error: #e46f75; --information: #8ca9d9;
+  --border: rgba(207,216,233,.12); --border-strong: rgba(222,230,245,.27);
+  --glass: rgba(179,193,218,.065); --glass-strong: rgba(186,199,220,.13);
+  --shadow: 0 24px 60px rgba(0,0,0,.32); --halo: rgba(171,194,234,.2);
+  --pc-shell: #2a3039; --pc-front: #1b2028; --pc-top: #555e6b; --pc-window: #11161d;
+  --pc-board: #232b35; --pc-trace: #5a6674; --pc-edge: #aeb8c5; --pc-detail: #74808f;
+  --pc-metal: #3a4450; --pc-chip: #202830; --pc-active: #5b6878; --pc-blade: #7f8c9c;
+  --background: radial-gradient(ellipse 75% 62% at 63% -13%, rgba(105,121,154,.29), transparent 63%), radial-gradient(ellipse 55% 48% at 101% 75%, rgba(107,119,143,.13), transparent 67%), linear-gradient(135deg,#101319 0%,#0a0c0f 61%,#11151b 100%);
+}
+
+.app-shell[data-theme='light'] {
+  color-scheme: light;
+  --obsidian: #eef0f4; --deep-graphite: #f6f7f9; --surface: #fff;
+  --surface-raised: #e6e9ee; --silver: #495363; --platinum: #252c35;
+  --text-primary: #1a2029; --text-secondary: #4d5665; --text-muted: #596476;
+  --success: #126944; --warning: #805410; --error: #a53d47; --information: #345a9b;
+  --border: rgba(45,54,70,.15); --border-strong: rgba(45,54,70,.3);
+  --glass: rgba(255,255,255,.68); --glass-strong: rgba(255,255,255,.85);
+  --shadow: 0 20px 48px rgba(31,39,53,.12); --halo: rgba(111,131,166,.16);
+  --pc-shell: #b6bec8; --pc-front: #8995a3; --pc-top: #d3d9e0; --pc-window: #e4e9ef;
+  --pc-board: #c9d1db; --pc-trace: #758293; --pc-edge: #374251; --pc-detail: #657487;
+  --pc-metal: #9daab9; --pc-chip: #dae0e8; --pc-active: #a7b9cc; --pc-blade: #69798a;
+  --background: radial-gradient(ellipse 77% 60% at 70% -11%, rgba(194,205,223,.59), transparent 66%), linear-gradient(135deg,#e9ecf1,#f5f6f8 63%,#e5e9ef);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell { --motion-fast: 0ms; --motion-normal: 0ms; }
+}
+
+.app-shell[data-motion='reduced'], .app-shell[data-profile='lite'] {
+  --motion-fast: 0ms; --motion-normal: 0ms;
+}

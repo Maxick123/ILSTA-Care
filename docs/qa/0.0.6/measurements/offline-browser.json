@@ -1,0 +1,51 @@
+{
+  "attempted": [],
+  "rendered": [
+    {
+      "route": "dashboard",
+      "heading": "Ваш компьютерготов к проверке",
+      "alertVisible": false
+    },
+    {
+      "route": "dashboard/computer",
+      "heading": "Мой компьютер",
+      "alertVisible": false
+    },
+    {
+      "route": "diagnostics",
+      "heading": "Диагностика компьютера",
+      "alertVisible": false
+    },
+    {
+      "route": "repair",
+      "heading": "Производительность",
+      "alertVisible": false
+    },
+    {
+      "route": "apps",
+      "heading": "Управление приложениями",
+      "alertVisible": false
+    },
+    {
+      "route": "network",
+      "heading": "Подключение к интернету",
+      "alertVisible": false
+    },
+    {
+      "route": "assistant",
+      "heading": "ILSTA Ассистент",
+      "alertVisible": false
+    },
+    {
+      "route": "recovery",
+      "heading": "Восстановление системы",
+      "alertVisible": false
+    },
+    {
+      "route": "settings",
+      "heading": "Общие настройки",
+      "alertVisible": false
+    }
+  ],
+  "imagesLoaded": []
+}

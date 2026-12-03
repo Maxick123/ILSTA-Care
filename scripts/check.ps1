@@ -17,3 +17,7 @@ Invoke-Checked 'TypeScript' 'pnpm' @('--filter', '@ilsta/desktop', 'typecheck')
 Invoke-Checked 'ESLint' 'pnpm' @('--filter', '@ilsta/desktop', 'lint')
 Invoke-Checked 'Frontend tests' 'pnpm' @('--filter', '@ilsta/desktop', 'test')
 Invoke-Checked 'Frontend build' 'pnpm' @('--filter', '@ilsta/desktop', 'build:web')
+$frontendDist = Join-Path $root 'apps/desktop/dist'
+$forbiddenAssets = @(Get-ChildItem -LiteralPath $frontendDist -Recurse -File | Where-Object { $_.Name -match 'obsidian-pc-lit|^dashboard(?:-performance)?\.png$|^digital-pc\.png$' })
+if ($forbiddenAssets.Count -gt 0) { throw "Unlicensed visual asset in frontend bundle: $($forbiddenAssets[0].FullName)" }
+Write-Output 'Visual asset exclusion: passed'

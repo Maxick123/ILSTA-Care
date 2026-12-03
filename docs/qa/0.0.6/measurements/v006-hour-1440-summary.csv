@@ -1,0 +1,2 @@
+﻿"Label","StartedUtc","CheckpointSeconds","ActualSeconds","RootPid","Alive","ProcessCount","PrivateMiB","WorkingSetMiB","GpuDedicatedMiB","GpuSharedMiB","GpuCommittedMiB","WindowWidth","WindowHeight","Title","WindowHandle","CpuDeltaSeconds","CpuPercentOneCore"
+"v006-hour-1440","2026-11-30T23:55:13.4758836Z","2","2,01","16400","True","7","263,81","363,77","103,12","5,39","110,16","1456","939","ILSTA Care","10751252","0",

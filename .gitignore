@@ -4,6 +4,8 @@
 **/node_modules/
 **/src-tauri/gen/
 **/src-tauri/target/
+**/test-results/
+**/playwright-report/
 *.log
 /tools/nsis-3.13.zip
 /tools/nsis_tauri_utils.dll
