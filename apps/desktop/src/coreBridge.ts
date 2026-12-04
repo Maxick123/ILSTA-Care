@@ -137,6 +137,10 @@ export async function exportFeedback(id: string): Promise<string> {
   if (data.contract_version !== 1 || typeof data.path !== 'string' || data.path.length > 1024) throw new Error('Несовместимый ответ экспорта.');
   return data.path;
 }
+export async function deleteFeedback(id: string): Promise<void> {
+  if (!/^[a-f0-9-]{36}$/i.test(id)) throw new Error('Недопустимый ID отчёта.');
+  await boundedInvoke('delete_feedback', { id });
+}
 export async function readAudit(): Promise<AuditRecord[]> {
   const response = await boundedInvoke('read_audit');
   if (!isAuditResponse(response)) throw new Error('Несовместимый ответ журнала.');

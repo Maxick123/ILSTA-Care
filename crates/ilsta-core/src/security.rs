@@ -27,6 +27,7 @@ pub enum Action {
     DeleteCrashReport,
     ExportCrashReport,
     SaveFeedback,
+    DeleteFeedback,
     ExportFeedback,
     QueueFeedback,
     SetGamingPriority,
@@ -47,6 +48,7 @@ impl Action {
             | Self::DeleteCrashReport
             | Self::ExportCrashReport
             | Self::SaveFeedback
+            | Self::DeleteFeedback
             | Self::ExportFeedback => Permission::ChangePreferences,
             Self::QueueFeedback => Permission::ChangePreferences,
             Self::SetGamingPriority => Permission::ChangeScheduling,
@@ -67,6 +69,7 @@ impl Action {
             Self::DeleteCrashReport => "delete_crash_report",
             Self::ExportCrashReport => "export_crash_report",
             Self::SaveFeedback => "save_feedback",
+            Self::DeleteFeedback => "delete_feedback",
             Self::ExportFeedback => "export_feedback",
             Self::QueueFeedback => "queue_feedback",
             Self::SetGamingPriority => "set_gaming_priority",

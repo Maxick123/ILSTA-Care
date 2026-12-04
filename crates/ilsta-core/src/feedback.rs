@@ -245,6 +245,14 @@ pub fn export(root: &Path, id: &str) -> Result<PathBuf, StorageError> {
     Ok(destination)
 }
 
+/// Delete a local draft after validating its identifier and contents. An
+/// exported copy is a separate user-owned file and remains untouched.
+pub fn delete(root: &Path, id: &str) -> Result<(), StorageError> {
+    load(root, id)?;
+    fs::remove_file(report_path(root, id)?)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -288,6 +296,9 @@ mod tests {
             }
         )
         .is_err());
+        delete(&root, &saved.id).unwrap();
+        assert!(list(&root).unwrap().is_empty());
+        assert!(delete(&root, &saved.id).is_err());
         fs::remove_dir_all(root).unwrap();
     }
 }

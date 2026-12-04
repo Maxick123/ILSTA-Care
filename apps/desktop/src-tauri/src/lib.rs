@@ -134,6 +134,7 @@ async fn queue_feedback(
     window: tauri::WebviewWindow,
     runtime: tauri::State<'_, Arc<CoreRuntime>>,
     storage: tauri::State<'_, PreferencesState>,
+    feedback_state: tauri::State<'_, FeedbackState>,
     id: String,
     confirmed: bool,
 ) -> Result<(), &'static str> {
@@ -145,7 +146,9 @@ async fn queue_feedback(
         .authorize_preference_write("main", Action::QueueFeedback)
         .map_err(|_| "Queue permission denied")?;
     let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let lock = Arc::clone(&feedback_state.0);
     tauri::async_runtime::spawn_blocking(move || {
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
         feedback::load(store.root(), &id).map_err(|_| "The report is unavailable.")?;
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -231,6 +234,38 @@ async fn export_feedback(
     })
     .await
     .map_err(|_| "Export could not be created.")?
+}
+
+#[tauri::command]
+async fn delete_feedback(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+    feedback_state: tauri::State<'_, FeedbackState>,
+    id: String,
+) -> Result<(), &'static str> {
+    if window.label() != "main" {
+        return Err("This window cannot delete feedback.");
+    }
+    runtime
+        .policy()
+        .authorize_preference_write("main", Action::DeleteFeedback)
+        .map_err(|_| "Delete permission denied")?;
+    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let lock = Arc::clone(&feedback_state.0);
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        feedback::load(store.root(), &id).map_err(|_| "The report is unavailable.")?;
+        store
+            .withdraw_feedback(&id)
+            .map_err(|_| "Pending approval could not be withdrawn.")?;
+        feedback::delete(store.root(), &id).map_err(|_| "The report could not be deleted.")?;
+        store
+            .record_local_action("delete_feedback", "allowed")
+            .map_err(|_| "Report deleted, but audit could not be recorded.")
+    })
+    .await
+    .map_err(|_| "Delete operation failed.")?
 }
 
 #[tauri::command]
@@ -468,6 +503,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             preview_feedback,
             read_feedback,
             save_feedback,
+            delete_feedback,
             export_feedback,
             export_crash_report,
             queue_feedback

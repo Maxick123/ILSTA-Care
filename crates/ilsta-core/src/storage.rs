@@ -114,6 +114,7 @@ impl AuditRecord {
             "delete_crash_report",
             "export_crash_report",
             "save_feedback",
+            "delete_feedback",
             "export_feedback",
             "queue_feedback",
             "read_feedback",
@@ -510,6 +511,29 @@ impl LocalStore {
             Ok(())
         })
     }
+
+    /// Withdraw a pending, unsent feedback approval before erasing the local
+    /// report. Event and delivery intent disappear in the same snapshot.
+    pub fn withdraw_feedback(&self, event_id: &str) -> Result<(), StorageError> {
+        if !valid_event_id(event_id) {
+            return Err(StorageError::InvalidInput);
+        }
+        self.update(|state| {
+            if state.outbox.iter().any(|entry| {
+                entry.event_id == event_id && entry.kind != EventKind::FeedbackApproved
+            }) || state.events.iter().any(|event| {
+                event.event_id == event_id && event.kind != EventKind::FeedbackApproved
+            }) {
+                return Err(StorageError::InvalidInput);
+            }
+            let pending = state.outbox.iter().any(|entry| entry.event_id == event_id);
+            if pending {
+                state.outbox.retain(|entry| entry.event_id != event_id);
+                state.events.retain(|event| event.event_id != event_id);
+            }
+            Ok(())
+        })
+    }
     fn update(
         &self,
         mutate: impl FnOnce(&mut LocalState) -> Result<(), StorageError>,
@@ -796,6 +820,49 @@ mod tests {
             .snapshot()
             .outbox
             .is_empty());
+    }
+
+    #[test]
+    fn withdrawing_feedback_removes_only_its_pending_delivery_across_restart() {
+        let fixture = Fixture::new();
+        let id = "aa000000-0000-0000-0000-000000000001";
+        {
+            let store = LocalStore::open(&fixture.0).unwrap();
+            store
+                .append_event(
+                    DurableEvent {
+                        event_id: id.into(),
+                        kind: EventKind::FeedbackApproved,
+                        occurred_at_unix_ms: 10,
+                    },
+                    true,
+                )
+                .unwrap();
+            store.withdraw_feedback(id).unwrap();
+        }
+        let store = LocalStore::open(&fixture.0).unwrap();
+        assert!(store.snapshot().outbox.is_empty());
+        assert!(store.snapshot().events.is_empty());
+    }
+
+    #[test]
+    fn withdrawal_preserves_history_after_delivery_acknowledgement() {
+        let fixture = Fixture::new();
+        let store = LocalStore::open(&fixture.0).unwrap();
+        let id = "aa000000-0000-0000-0000-000000000002";
+        store
+            .append_event(
+                DurableEvent {
+                    event_id: id.into(),
+                    kind: EventKind::FeedbackApproved,
+                    occurred_at_unix_ms: 10,
+                },
+                true,
+            )
+            .unwrap();
+        store.acknowledge(id).unwrap();
+        store.withdraw_feedback(id).unwrap();
+        assert_eq!(store.snapshot().events.len(), 1);
     }
 
     #[test]

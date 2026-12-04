@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AuditRecord, FeedbackDraft, FeedbackPreview, FeedbackReport } from '@ilsta/contracts';
-import { exportFeedback, previewFeedback, queueFeedback, readAudit, readFeedback, saveFeedback } from './coreBridge';
+import { deleteFeedback, exportFeedback, previewFeedback, queueFeedback, readAudit, readFeedback, saveFeedback } from './coreBridge';
 import { PageHeader, Surface } from './design/components';
 import './infrastructure.css';
 
@@ -66,6 +66,17 @@ export function FeedbackPage() {
     catch { setMessage('Не удалось добавить отчёт в очередь или он уже ожидает передачи.'); }
     finally { setBusy(false); }
   };
+  const removeReport = async (id: string) => {
+    if (!window.confirm('Удалить локальный отчёт и отменить его постановку в очередь? Экспортированная копия, если она есть, останется в папке exports.')) return;
+    setBusy(true);
+    try {
+      await deleteFeedback(id);
+      setReports(items => items.filter(item => item.id !== id));
+      setQueuedIds(items => items.filter(item => item !== id));
+      setMessage('Локальный отчёт удалён, согласие на доставку отозвано.');
+    } catch { setMessage('Не удалось удалить отчёт. Проверьте локальное хранилище.'); }
+    finally { setBusy(false); }
+  };
   return <div className="page settings-page"><PageHeader eyebrow="Обратная связь" title="Сообщить о проблеме" description="Подготовьте отчёт локально. Отправка на сервер пока недоступна." />
     <Surface className="settings-panel"><h2>Ручной отчёт</h2><p>Введите только необходимые сведения. Адреса, локальные пути, IP и распространённые обозначения секретов скрываются автоматически; просмотрите результат сами.</p>
       <div className="infra-form">
@@ -86,7 +97,7 @@ export function FeedbackPage() {
     </Surface>
     <Surface className="settings-panel"><h2>Сохранённые локально</h2>
       {reports.length === 0 && <p>Отчётов пока нет.</p>}
-      {reports.map(report => <div className="setting-row" key={report.id}><span><strong>{report.summary}</strong><small>{new Date(report.created_at_unix_ms).toLocaleString('ru-RU')} · {report.id} · {queuedIds.includes(report.id) ? 'локальная очередь, не отправлен' : 'не отправлен'}</small></span><div className="setting-actions"><button type="button" disabled={busy || queuedIds.includes(report.id)} onClick={() => void enqueueReport(report.id)}>В очередь</button><button type="button" disabled={busy} onClick={() => void exportReport(report.id)}>Экспортировать JSON</button></div></div>)}
+      {reports.map(report => <div className="setting-row" key={report.id}><span><strong>{report.summary}</strong><small>{new Date(report.created_at_unix_ms).toLocaleString('ru-RU')} · {report.id} · {queuedIds.includes(report.id) ? 'локальная очередь, не отправлен' : 'не отправлен'}</small></span><div className="setting-actions"><button type="button" disabled={busy || queuedIds.includes(report.id)} onClick={() => void enqueueReport(report.id)}>В очередь</button><button type="button" disabled={busy} onClick={() => void exportReport(report.id)}>Экспортировать JSON</button><button type="button" disabled={busy} onClick={() => void removeReport(report.id)}>Удалить</button></div></div>)}
     </Surface>
   </div>;
 }
