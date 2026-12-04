@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ilsta.example/contracts/ack-v1.schema.json",
+  "title": "Authenticated feedback acknowledgement proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "event_id", "receipt_id", "accepted"],
+  "properties": {
+    "contract_version": { "const": 1 },
+    "event_id": { "type": "string", "format": "uuid" },
+    "receipt_id": { "type": "string", "format": "uuid" },
+    "accepted": { "const": true }
+  }
+}

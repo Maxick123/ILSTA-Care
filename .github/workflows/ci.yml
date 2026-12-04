@@ -6,6 +6,32 @@ on:
   workflow_dispatch:
 
 jobs:
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ilsta_test
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: ilsta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ilsta_test -d ilsta_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SQL migrations on an isolated PostgreSQL 16 database
+        env:
+          PGPASSWORD: local-test-only
+        run: |
+          if ! command -v psql >/dev/null; then sudo apt-get update && sudo apt-get install -y postgresql-client; fi
+          for pass in 1 2; do
+            psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U ilsta_test -d ilsta_test -f server/postgres/0001_infrastructure.sql
+            psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U ilsta_test -d ilsta_test -f server/postgres/0002_feedback_review.sql
+          done
+          psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U ilsta_test -d ilsta_test -f server/postgres/test_migrations.sql
   checks:
     runs-on: windows-latest
     steps:
@@ -26,7 +52,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: ilsta-care-0.0.6-review-windows-x64
+          name: ilsta-care-review-windows-x64
           path: |
             target/release/ilsta-care.exe
             target/release/bundle/nsis/*-setup.exe

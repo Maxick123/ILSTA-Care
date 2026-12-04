@@ -20,8 +20,15 @@ pub enum Action {
     ReadCapabilities,
     ReadPreferences,
     ReadCrashReports,
+    ReadFeedback,
+    ReadAudit,
+    PreviewFeedback,
     WritePreferences,
     DeleteCrashReport,
+    ExportCrashReport,
+    SaveFeedback,
+    ExportFeedback,
+    QueueFeedback,
     SetGamingPriority,
     ModifySystem,
 }
@@ -32,8 +39,16 @@ impl Action {
             Self::ReadStatus
             | Self::ReadCapabilities
             | Self::ReadPreferences
-            | Self::ReadCrashReports => Permission::ReadRuntime,
-            Self::WritePreferences | Self::DeleteCrashReport => Permission::ChangePreferences,
+            | Self::ReadCrashReports
+            | Self::ReadFeedback
+            | Self::ReadAudit
+            | Self::PreviewFeedback => Permission::ReadRuntime,
+            Self::WritePreferences
+            | Self::DeleteCrashReport
+            | Self::ExportCrashReport
+            | Self::SaveFeedback
+            | Self::ExportFeedback => Permission::ChangePreferences,
+            Self::QueueFeedback => Permission::ChangePreferences,
             Self::SetGamingPriority => Permission::ChangeScheduling,
             Self::ModifySystem => Permission::ModifySystem,
         }
@@ -45,8 +60,15 @@ impl Action {
             Self::ReadCapabilities => "read_capabilities",
             Self::ReadPreferences => "read_preferences",
             Self::ReadCrashReports => "read_crash_reports",
+            Self::ReadFeedback => "read_feedback",
+            Self::ReadAudit => "read_audit",
+            Self::PreviewFeedback => "preview_feedback",
             Self::WritePreferences => "write_preferences",
             Self::DeleteCrashReport => "delete_crash_report",
+            Self::ExportCrashReport => "export_crash_report",
+            Self::SaveFeedback => "save_feedback",
+            Self::ExportFeedback => "export_feedback",
+            Self::QueueFeedback => "queue_feedback",
             Self::SetGamingPriority => "set_gaming_priority",
             Self::ModifySystem => "modify_system",
         }
@@ -142,7 +164,15 @@ impl PolicyEngine {
         action: Action,
     ) -> Result<(), PolicyError> {
         if caller != "main"
-            || !matches!(action, Action::WritePreferences | Action::DeleteCrashReport)
+            || !matches!(
+                action,
+                Action::WritePreferences
+                    | Action::DeleteCrashReport
+                    | Action::ExportCrashReport
+                    | Action::SaveFeedback
+                    | Action::ExportFeedback
+                    | Action::QueueFeedback
+            )
         {
             self.record(action, "denied");
             return Err(PolicyError::Unauthorized);

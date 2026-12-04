@@ -1443,10 +1443,12 @@ name = "ilsta-core"
 version = "0.0.6"
 dependencies = [
  "ilsta-contracts",
+ "regex",
  "serde",
  "serde_json",
  "sha2",
  "tokio",
+ "uuid",
 ]
 
 [[package]]

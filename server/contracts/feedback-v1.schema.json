@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ilsta.example/contracts/feedback-v1.schema.json",
+  "title": "Reviewed ILSTA Care feedback delivery proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "event_id", "kind", "report", "user_confirmed"],
+  "properties": {
+    "contract_version": { "const": 1 },
+    "event_id": { "type": "string", "format": "uuid" },
+    "kind": { "const": "feedback_approved" },
+    "user_confirmed": { "const": true },
+    "report": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "created_at_unix_ms", "summary", "description", "attachment"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "created_at_unix_ms": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "attachment": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "additionalProperties": false, "required": ["name", "text"],
+              "properties": { "name": { "type": "string", "maxLength": 80 }, "text": { "type": "string", "maxLength": 12288 } } }
+          ]
+        }
+      }
+    }
+  }
+}

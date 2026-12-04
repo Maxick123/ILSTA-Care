@@ -1,10 +1,12 @@
 //! Offline-first, unprivileged application runtime.
 
 pub mod adaptive;
+pub mod cache;
 pub mod config;
 pub mod connectivity;
 pub mod error;
 pub mod event_bus;
+pub mod feedback;
 pub mod health;
 pub mod module_manager;
 pub mod resource;

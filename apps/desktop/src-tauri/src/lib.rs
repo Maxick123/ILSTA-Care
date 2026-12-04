@@ -1,10 +1,11 @@
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use ilsta_contracts::{CoreStatus, RuntimeCapabilities};
 use ilsta_core::{
     adaptive::current_battery_power,
-    storage::{LocalStore, UserPreferences},
+    feedback::{self, FeedbackDraft, FeedbackPreview, FeedbackReport},
+    storage::{AuditRecord, DurableEvent, EventKind, LocalStore, UserPreferences},
     Action, Capabilities, CoreRuntime, RuntimeConfig,
 };
 use serde::Serialize;
@@ -14,6 +15,7 @@ pub mod crash_reporter;
 use crash_reporter::CrashWatchState;
 
 struct PreferencesState(Option<Arc<LocalStore>>);
+struct FeedbackState(Arc<Mutex<()>>);
 
 #[derive(Serialize)]
 struct PreferencesResponse {
@@ -25,6 +27,210 @@ struct PreferencesResponse {
 struct CrashReportsResponse {
     contract_version: u32,
     reports: Vec<crash_reporter::CrashEntry>,
+}
+
+#[derive(Serialize)]
+struct FeedbackResponse {
+    contract_version: u32,
+    reports: Vec<FeedbackReport>,
+    queued_ids: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct PreviewResponse {
+    contract_version: u32,
+    preview: FeedbackPreview,
+}
+
+#[derive(Serialize)]
+struct SavedFeedbackResponse {
+    contract_version: u32,
+    report: FeedbackReport,
+}
+
+#[derive(Serialize)]
+struct ExportFeedbackResponse {
+    contract_version: u32,
+    path: String,
+}
+
+#[derive(Serialize)]
+struct AuditResponse {
+    contract_version: u32,
+    entries: Vec<AuditRecord>,
+}
+
+#[tauri::command]
+fn read_audit(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+) -> Result<AuditResponse, &'static str> {
+    if window.label() != "main" {
+        return Err("This window cannot read audit entries.");
+    }
+    runtime
+        .policy()
+        .authorize_read("main", Action::ReadAudit)
+        .map_err(|_| "Read permission denied")?;
+    let store = storage.0.as_ref().ok_or("Local journal is unavailable.")?;
+    Ok(AuditResponse {
+        contract_version: 1,
+        entries: store.snapshot().audit,
+    })
+}
+
+#[tauri::command]
+fn preview_feedback(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    draft: FeedbackDraft,
+) -> Result<PreviewResponse, &'static str> {
+    if window.label() != "main" {
+        return Err("This window cannot preview feedback.");
+    }
+    runtime
+        .policy()
+        .authorize_read("main", Action::PreviewFeedback)
+        .map_err(|_| "Read permission denied")?;
+    Ok(PreviewResponse {
+        contract_version: 1,
+        preview: feedback::preview(draft)
+            .map_err(|_| "Invalid feedback or unsupported attachment.")?,
+    })
+}
+
+#[tauri::command]
+fn read_feedback(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+) -> Result<FeedbackResponse, &'static str> {
+    if window.label() != "main" {
+        return Err("This window cannot read feedback.");
+    }
+    runtime
+        .policy()
+        .authorize_read("main", Action::ReadFeedback)
+        .map_err(|_| "Read permission denied")?;
+    let store = storage.0.as_ref().ok_or("Local feedback is unavailable.")?;
+    let reports = feedback::list(store.root()).map_err(|_| "Local feedback is unavailable.")?;
+    let queued_ids = store
+        .snapshot()
+        .outbox
+        .into_iter()
+        .filter(|item| item.kind == EventKind::FeedbackApproved)
+        .map(|item| item.event_id)
+        .collect();
+    Ok(FeedbackResponse {
+        contract_version: 1,
+        reports,
+        queued_ids,
+    })
+}
+
+#[tauri::command]
+async fn queue_feedback(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+    id: String,
+    confirmed: bool,
+) -> Result<(), &'static str> {
+    if window.label() != "main" || !confirmed {
+        return Err("Approval is required.");
+    }
+    runtime
+        .policy()
+        .authorize_preference_write("main", Action::QueueFeedback)
+        .map_err(|_| "Queue permission denied")?;
+    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    tauri::async_runtime::spawn_blocking(move || {
+        feedback::load(store.root(), &id).map_err(|_| "The report is unavailable.")?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as u64;
+        store
+            .append_event(
+                DurableEvent {
+                    event_id: id,
+                    kind: EventKind::FeedbackApproved,
+                    occurred_at_unix_ms: now,
+                },
+                true,
+            )
+            .map_err(|_| "The report is already queued or the queue is full.")?;
+        store
+            .record_local_action("queue_feedback", "confirmed")
+            .map_err(|_| "Queued, but audit could not be recorded.")
+    })
+    .await
+    .map_err(|_| "Queue operation failed.")?
+}
+
+#[tauri::command]
+async fn save_feedback(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+    feedback_state: tauri::State<'_, FeedbackState>,
+    draft: FeedbackDraft,
+    reviewed: bool,
+) -> Result<SavedFeedbackResponse, &'static str> {
+    if window.label() != "main" || !reviewed {
+        return Err("The report must be reviewed before saving.");
+    }
+    runtime
+        .policy()
+        .authorize_preference_write("main", Action::SaveFeedback)
+        .map_err(|_| "Write permission denied")?;
+    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let lock = Arc::clone(&feedback_state.0);
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        let report =
+            feedback::save(store.root(), draft).map_err(|_| "Report could not be saved.")?;
+        store
+            .record_local_action("save_feedback", "allowed")
+            .map_err(|_| "Report saved, but audit could not be recorded.")?;
+        Ok::<_, &'static str>(SavedFeedbackResponse {
+            contract_version: 1,
+            report,
+        })
+    })
+    .await
+    .map_err(|_| "Report could not be saved.")?
+}
+
+#[tauri::command]
+async fn export_feedback(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+    id: String,
+) -> Result<ExportFeedbackResponse, &'static str> {
+    if window.label() != "main" {
+        return Err("This window cannot export feedback.");
+    }
+    runtime
+        .policy()
+        .authorize_preference_write("main", Action::ExportFeedback)
+        .map_err(|_| "Export permission denied")?;
+    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    tauri::async_runtime::spawn_blocking(move || {
+        let path =
+            feedback::export(store.root(), &id).map_err(|_| "Export could not be created.")?;
+        store
+            .record_local_action("export_feedback", "allowed")
+            .map_err(|_| "Exported, but audit could not be recorded.")?;
+        Ok::<_, &'static str>(ExportFeedbackResponse {
+            contract_version: 1,
+            path: path.to_string_lossy().to_string(),
+        })
+    })
+    .await
+    .map_err(|_| "Export could not be created.")?
 }
 
 #[tauri::command]
@@ -66,7 +272,36 @@ fn delete_crash_report(
         .authorize_preference_write("main", Action::DeleteCrashReport)
         .map_err(|_| "Delete permission denied")?;
     let store = storage.0.as_ref().ok_or("Local reports are unavailable.")?;
-    crash_reporter::delete(store.root(), &id).map_err(|_| "Report could not be deleted.")
+    crash_reporter::delete(store.root(), &id).map_err(|_| "Report could not be deleted.")?;
+    store
+        .record_local_action("delete_crash_report", "allowed")
+        .map_err(|_| "Report deleted, but audit could not be recorded.")
+}
+
+#[tauri::command]
+fn export_crash_report(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+    id: String,
+) -> Result<ExportFeedbackResponse, &'static str> {
+    if window.label() != "main" || id.len() > 80 {
+        return Err("Invalid report request.");
+    }
+    runtime
+        .policy()
+        .authorize_preference_write("main", Action::ExportCrashReport)
+        .map_err(|_| "Export permission denied")?;
+    let store = storage.0.as_ref().ok_or("Local reports are unavailable.")?;
+    let path =
+        crash_reporter::export(store.root(), &id).map_err(|_| "Export could not be created.")?;
+    store
+        .record_local_action("export_crash_report", "allowed")
+        .map_err(|_| "Export created, but audit could not be recorded.")?;
+    Ok(ExportFeedbackResponse {
+        contract_version: 1,
+        path: path.to_string_lossy().to_string(),
+    })
 }
 
 #[tauri::command]
@@ -202,6 +437,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     tauri::Builder::default()
         .manage(runtime)
         .manage(crash_watcher)
+        .manage(FeedbackState(Arc::new(Mutex::new(()))))
         .setup(move |app| {
             let storage = app
                 .path()
@@ -227,7 +463,14 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             read_preferences,
             write_preferences,
             read_crash_reports,
-            delete_crash_report
+            delete_crash_report,
+            read_audit,
+            preview_feedback,
+            read_feedback,
+            save_feedback,
+            export_feedback,
+            export_crash_report,
+            queue_feedback
         ])
         .on_window_event(move |window, event| {
             if window.label() != "main" {

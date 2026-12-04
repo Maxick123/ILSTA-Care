@@ -3,6 +3,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -15,6 +16,13 @@ const OUTBOX_LIMIT: usize = 128;
 const MAIN: &str = "state.json";
 const BACKUP: &str = "state.backup.json";
 const PENDING: &str = "state.pending.json";
+
+fn now_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
 
 #[derive(Debug)]
 pub enum StorageError {
@@ -90,6 +98,8 @@ pub struct AuditRecord {
     pub sequence: u64,
     pub action: String,
     pub outcome: String,
+    #[serde(default)]
+    pub occurred_at_unix_ms: u64,
 }
 impl AuditRecord {
     fn validate(&self) -> Result<(), StorageError> {
@@ -100,6 +110,13 @@ impl AuditRecord {
             "modify_system",
             "read_preferences",
             "write_preferences",
+            "read_crash_reports",
+            "delete_crash_report",
+            "export_crash_report",
+            "save_feedback",
+            "export_feedback",
+            "queue_feedback",
+            "read_feedback",
         ];
         let outcomes = [
             "allowed",
@@ -387,6 +404,7 @@ impl LocalStore {
                 sequence,
                 action: "write_preferences".into(),
                 outcome: "allowed".into(),
+                occurred_at_unix_ms: now_ms(),
             });
             if state.audit.len() > AUDIT_LIMIT {
                 state.audit.remove(0);
@@ -405,6 +423,31 @@ impl LocalStore {
                 return Ok(());
             }
             state.audit.push(record);
+            if state.audit.len() > AUDIT_LIMIT {
+                state.audit.remove(0);
+            }
+            Ok(())
+        })
+    }
+
+    /// Persistent, rotated metadata journal; the allowlist excludes user data.
+    pub fn record_local_action(&self, action: &str, outcome: &str) -> Result<(), StorageError> {
+        let candidate = AuditRecord {
+            sequence: 0,
+            action: action.to_owned(),
+            outcome: outcome.to_owned(),
+            occurred_at_unix_ms: now_ms(),
+        };
+        candidate.validate()?;
+        self.update(|state| {
+            let sequence = state
+                .audit
+                .last()
+                .map_or(1, |entry| entry.sequence.saturating_add(1));
+            state.audit.push(AuditRecord {
+                sequence,
+                ..candidate
+            });
             if state.audit.len() > AUDIT_LIMIT {
                 state.audit.remove(0);
             }
@@ -550,6 +593,7 @@ mod tests {
                         sequence,
                         action: "read_status".into(),
                         outcome: "allowed".into(),
+                        occurred_at_unix_ms: 0,
                     })
                     .unwrap();
             }
@@ -610,6 +654,7 @@ mod tests {
                 sequence: 1,
                 action: "secret from user".into(),
                 outcome: "allowed".into(),
+                occurred_at_unix_ms: 0,
             }),
             Err(StorageError::InvalidInput)
         ));

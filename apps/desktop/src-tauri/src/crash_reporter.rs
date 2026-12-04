@@ -130,6 +130,11 @@ pub fn list(root: &Path) -> io::Result<Vec<CrashEntry>> {
             continue;
         };
         if report.schema_version != 1
+            || report.application_version.len() > 32
+            || !report
+                .application_version
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'))
             || report.exit_code_hex.len() != 8
             || !report
                 .exit_code_hex
@@ -163,6 +168,36 @@ pub fn delete(root: &Path, id: &str) -> io::Result<()> {
         return Err(io::Error::other("Invalid report"));
     }
     fs::remove_file(path)
+}
+
+/// A separate local export is created only after an explicit user action.
+pub fn export(root: &Path, id: &str) -> io::Result<std::path::PathBuf> {
+    if !safe_name(id) {
+        return Err(io::Error::other("Invalid report identifier"));
+    }
+    let report = list(root)?
+        .into_iter()
+        .find(|report| report.id == id)
+        .ok_or_else(|| io::Error::other("Report unavailable"))?;
+    let exports = root.join("exports");
+    fs::create_dir_all(&exports)?;
+    if fs::symlink_metadata(&exports)?.file_type().is_symlink() {
+        return Err(io::Error::other("Invalid export directory"));
+    }
+    let path = exports.join(format!("ilsta-crash-{id}"));
+    let bytes = serde_json::to_vec_pretty(&report).map_err(io::Error::other)?;
+    match OpenOptions::new().create_new(true).write(true).open(&path) {
+        Ok(mut file) => {
+            file.write_all(&bytes)?;
+            file.sync_all()?;
+        }
+        Err(e)
+            if e.kind() == io::ErrorKind::AlreadyExists
+                && fs::symlink_metadata(&path)?.file_type().is_file()
+                && fs::read(&path)? == bytes => {}
+        Err(e) => return Err(e),
+    }
+    Ok(path)
 }
 
 pub fn enable(state: &CrashWatchState, root: &Path) -> io::Result<()> {
@@ -302,6 +337,9 @@ mod tests {
         assert!(!text.contains("LOCALAPPDATA"));
         let reports = list(&root).unwrap();
         assert_eq!(reports.len(), MAX_REPORTS);
+        let exported = export(&root, &reports[0].id).unwrap();
+        assert!(exported.exists());
+        assert!(export(&root, "../state.json").is_err());
         assert!(delete(&root, "../state.json").is_err());
         delete(&root, &reports[0].id).unwrap();
         assert_eq!(list(&root).unwrap().len(), MAX_REPORTS - 1);
