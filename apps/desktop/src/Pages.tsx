@@ -1,4 +1,4 @@
-import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
+import type { CoreStatus, RuntimeCapabilities, CrashReport } from '@ilsta/contracts';
 import { Activity, AppWindow, ArrowRight, BatteryCharging, ChevronRight, Cloud, Cpu, Download, Fan, FolderClock, Gamepad2, HardDrive, Info, Layers3, LockKeyhole, MemoryStick, Monitor, Search, Settings2, Shield, Sparkles, Wifi, Wrench } from 'lucide-react';
 import DigitalPC from './DigitalPC';
 import lucideLicense from './assets/licenses/lucide-react-ISC.txt?raw';
@@ -10,7 +10,7 @@ import { findRouteLabel, findSection } from './navigation';
 
 type Navigate = (route: string) => void;
 type Common = { route: string; status: CoreStatus | null; capabilities: RuntimeCapabilities | null; navigate: Navigate };
-type SettingsProps = Common & { theme: 'dark' | 'light'; onTheme: (value: 'dark' | 'light') => void; reducedMotion: boolean; onMotion: (value: boolean) => void };
+type SettingsProps = Common & { theme: 'dark' | 'light'; onTheme: (value: 'dark' | 'light') => void; reducedMotion: boolean; onMotion: (value: boolean) => void; crashCollection: boolean; onCrashCollection: (value: boolean) => void; preferencesAvailable: boolean; crashReports: CrashReport[]; crashReportsError: boolean; deletingCrashReport: boolean; onDeleteCrashReport: (id: string) => Promise<void> };
 
 function profileName(profile: RuntimeCapabilities['profile'] | undefined) {
   return profile ? { lite: 'Lite', balanced: 'Balanced', performance: 'Performance' }[profile] : 'Не определён';
@@ -97,12 +97,28 @@ function Recovery({ route }: Common) {
   return <div className="page recovery-page"><PageHeader eyebrow={cloud ? 'ILSTA Cloud' : 'Восстановление'} title={cloud ? 'Ваше облачное хранилище' : route === 'recovery' ? 'Восстановление системы' : findRouteLabel(route)} description={cloud ? 'Резервные копии и доступ к ним появятся после подключения облачного сервиса.' : 'Откат, локальные копии и защита данных будут доступны после безопасной проверки.'} /><div className="recovery-hero"><div className="recovery-copy"><StatusIndicator>Функция ещё не подключена</StatusIndicator><h2>{cloud ? 'Облако без вымышленных копий' : 'Сначала сохранность данных'}</h2><p>{cloud ? 'Подписка, объём хранилища и синхронизация не активны. Локальное ядро продолжает работать без интернета.' : 'Точки восстановления и резервные копии будут показаны после чтения фактического состояния. Перед опасным действием потребуется отдельный план и подтверждение.'}</p></div><div className="recovery-object" aria-hidden="true">{cloud ? <Cloud size={160} strokeWidth={0.75} /> : <FolderClock size={160} strokeWidth={0.75} />}</div></div><div className="recovery-bottom"><Surface><h3>{cloud ? 'Хранилище' : 'Точки восстановления'}</h3><p>Нет данных</p></Surface><Surface><h3>{cloud ? 'Последние копии' : 'Локальное резервирование'}</h3><p>Нет данных</p></Surface></div></div>;
 }
 
-function SettingsPage({ route, status, capabilities, theme, onTheme, reducedMotion, onMotion }: SettingsProps) {
+function PrivacySettings({ crashCollection, onCrashCollection, preferencesAvailable, crashReports, crashReportsError, deletingCrashReport, onDeleteCrashReport }: SettingsProps) {
+  return <div className="page settings-page">
+    <PageHeader eyebrow="Настройки" title="Конфиденциальность" description="Сбор сведений о сбоях контролируете только вы." />
+    <Surface className="settings-panel">
+      <h2>Локальные отчёты о сбоях</h2>
+      <div className="setting-row"><span><strong>Сохранять коды аварийного завершения</strong><small>По умолчанию выключено. Записываются только версия приложения, код завершения и время. Без снимков памяти, путей и личных данных. Ничего не отправляется в сеть.</small></span><button className="toggle" type="button" role="switch" aria-checked={crashCollection} aria-label="Сохранять коды аварийного завершения" disabled={!preferencesAvailable} onClick={() => onCrashCollection(!crashCollection)}><span /></button></div>
+      <p>{preferencesAvailable ? 'Отзыв согласия останавливает наблюдение; ранее сохранённые локальные отчёты не отправляются.' : 'Локальное хранилище недоступно: сбор отключён.'}</p>
+    </Surface>
+    <Surface className="settings-panel"><h2>Сохранённые отчёты</h2>
+      {crashReportsError && <p role="alert">Не удалось прочитать или удалить отчёт. Повторите после открытия этого раздела.</p>}
+      {!crashReportsError && crashReports.length === 0 && <p>Локальных отчётов нет.</p>}
+      {crashReports.map((report) => <div className="setting-row" key={report.id}><span><strong>Код {report.exit_code_hex}</strong><small>Версия {report.application_version} · {new Date(report.observed_at_unix_ms).toLocaleString('ru-RU')}</small></span><button type="button" disabled={deletingCrashReport} onClick={() => { if (window.confirm('Удалить локальный отчёт о сбое? Это действие нельзя отменить.')) void onDeleteCrashReport(report.id); }}>Удалить</button></div>)}
+    </Surface>
+  </div>;
+}
+
+function SettingsPage({ route, status, capabilities, theme, onTheme, reducedMotion, onMotion, ...privacy }: SettingsProps) {
+  if (route === 'settings/privacy') return <PrivacySettings {...privacy} route={route} status={status} capabilities={capabilities} theme={theme} onTheme={onTheme} reducedMotion={reducedMotion} onMotion={onMotion} />;
   if (route !== 'settings' && route !== 'settings/appearance') {
     const pending: Record<string, string> = {
       'settings/performance': 'Автоматический профиль определяется локальным ядром. Ручная настройка появится после проверки бюджетов ресурсов.',
       'settings/notifications': 'Системные уведомления ещё не подключены. Никакие фоновые уведомления не отправляются.',
-      'settings/privacy': 'Перед отправкой диагностических данных будет доступен просмотр, редактирование и отдельное согласие.',
       'settings/security': 'Системные изменения требуют плана, отдельного согласия и проверки результата. Сейчас интерфейс только читает состояние ядра.',
       'settings/ai': 'Выбор локальной или облачной модели появится после подключения безопасного AI Gateway.',
       'settings/connectivity': 'Основные функции ядра доступны локально; выбор внешних сервисов появится после проверки региональной доступности.',
@@ -120,7 +136,7 @@ function AboutPage({ status }: Common) {
   </div>;
 }
 
-export function PageContent(props: Common & Pick<SettingsProps, 'theme' | 'onTheme' | 'reducedMotion' | 'onMotion'>) {
+export function PageContent(props: SettingsProps) {
   const section = findSection(props.route).id;
   if (props.route === 'dashboard/computer') return <Computer {...props} />;
   if (section === 'dashboard') return <Dashboard {...props} />;

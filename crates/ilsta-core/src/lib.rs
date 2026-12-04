@@ -2,6 +2,7 @@
 
 pub mod adaptive;
 pub mod config;
+pub mod connectivity;
 pub mod error;
 pub mod event_bus;
 pub mod health;
@@ -11,6 +12,7 @@ pub mod runtime;
 pub mod scheduler;
 pub mod security;
 pub mod state;
+pub mod storage;
 
 pub use adaptive::{BudgetTargets, Capabilities, Profile};
 pub use config::{ConfigurationManager, RuntimeConfig};

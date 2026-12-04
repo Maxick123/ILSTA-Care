@@ -1443,6 +1443,9 @@ name = "ilsta-core"
 version = "0.0.6"
 dependencies = [
  "ilsta-contracts",
+ "serde",
+ "serde_json",
+ "sha2",
  "tokio",
 ]
 
@@ -1452,6 +1455,8 @@ version = "0.0.6"
 dependencies = [
  "ilsta-contracts",
  "ilsta-core",
+ "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tokio",

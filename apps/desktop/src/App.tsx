@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CoreStatus, RuntimeCapabilities } from '@ilsta/contracts';
+import type { CoreStatus, RuntimeCapabilities, UserPreferences, CrashReport } from '@ilsta/contracts';
 import { Bell, ChevronLeft, ChevronRight, Menu, Settings2, UserRound, X } from 'lucide-react';
-import { readCoreStatus, readRuntimeCapabilities } from './coreBridge';
+import { readCoreStatus, readRuntimeCapabilities, readPreferences, writePreferences, readCrashReports, deleteCrashReport } from './coreBridge';
 import { PageContent } from './Pages';
 import { findSection, isKnownRoute, sections, type SectionDefinition } from './navigation';
 import './design/tokens.css';
@@ -53,6 +53,18 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   const [expanded, setExpanded] = useState(false);
   const [theme, setTheme] = useState(initialTheme);
   const [reducedMotion, setReducedMotion] = useState(initialMotion);
+  const [preferencesError, setPreferencesError] = useState(false);
+  const [preferencesAvailable, setPreferencesAvailable] = useState(false);
+  const [crashCollection, setCrashCollection] = useState(false);
+  const [crashReports, setCrashReports] = useState<CrashReport[]>([]);
+  const [crashReportsError, setCrashReportsError] = useState(false);
+  const [deletingCrashReport, setDeletingCrashReport] = useState(false);
+  const preferencesRef = useRef<UserPreferences>({
+    theme: initialTheme(), detail: 'simple', transparency: true,
+    animations: !initialMotion(), scale_percent: 100, language: 'ru', crash_collection: false,
+  });
+  const preferencesTouched = useRef(false);
+  const writeQueue = useRef<Promise<void>>(Promise.resolve());
   const [popover, setPopover] = useState<'notifications' | 'profile' | null>(null);
   const popoverCloseRef = useRef<HTMLButtonElement>(null);
   const popoverTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -88,10 +100,32 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
+    if (!('__TAURI_INTERNALS__' in window)) return;
+    let active = true;
+    void readPreferences().then((saved) => {
+      if (!active) return;
+      setPreferencesAvailable(true);
+      setCrashCollection(saved.crash_collection);
+      if (preferencesTouched.current) return;
+      preferencesRef.current = saved;
+      setTheme(saved.theme === 'light' ? 'light' : 'dark');
+      setReducedMotion(!saved.animations);
+    }).catch(() => { if (active) setPreferencesError(true); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
     const sync = () => setRoute(initialRoute());
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
+  useEffect(() => {
+    if (route !== 'settings/privacy' || !preferencesAvailable) return;
+    let active = true;
+    void readCrashReports().then((items) => {
+      if (active) { setCrashReports(items); setCrashReportsError(false); }
+    }).catch(() => { if (active) setCrashReportsError(true); });
+    return () => { active = false; };
+  }, [route, preferencesAvailable]);
 
   const navigate = (next: string) => {
     if (!isKnownRoute(next)) return;
@@ -101,8 +135,55 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
     const scroller = document.querySelector<HTMLElement>('.content-scroll');
     if (typeof scroller?.scrollTo === 'function') scroller.scrollTo({ top: 0, behavior: 'auto' });
   };
-  const changeTheme = (next: 'dark' | 'light') => { setTheme(next); try { window.localStorage.setItem('ilsta.theme', next); } catch { /* non-persistent fallback */ } };
-  const changeMotion = (next: boolean) => { setReducedMotion(next); try { window.localStorage.setItem('ilsta.reduce-motion', String(next)); } catch { /* non-persistent fallback */ } };
+  const persist = (patch: Partial<UserPreferences>) => {
+    if (!('__TAURI_INTERNALS__' in window)) {
+      preferencesTouched.current = true;
+      preferencesRef.current = { ...preferencesRef.current, ...patch };
+      return;
+    }
+    if (!preferencesAvailable) {
+      setPreferencesError(true);
+      return;
+    }
+    preferencesTouched.current = true;
+    writeQueue.current = writeQueue.current.then(async () => {
+      const next = { ...preferencesRef.current, ...patch };
+      await writePreferences(next);
+      preferencesRef.current = next;
+      setPreferencesError(false);
+    }).catch(() => { setPreferencesError(true); });
+  };
+  const changeTheme = (next: 'dark' | 'light') => {
+    setTheme(next);
+    try { window.localStorage.setItem('ilsta.theme', next); } catch { /* non-persistent fallback */ }
+    persist({ theme: next });
+  };
+  const changeMotion = (next: boolean) => {
+    setReducedMotion(next);
+    try { window.localStorage.setItem('ilsta.reduce-motion', String(next)); } catch { /* non-persistent fallback */ }
+    persist({ animations: !next });
+  };
+  const changeCrashCollection = (next: boolean) => {
+    if (!preferencesAvailable) return;
+    preferencesTouched.current = true;
+    writeQueue.current = writeQueue.current.then(async () => {
+      const updated = { ...preferencesRef.current, crash_collection: next };
+      await writePreferences(updated);
+      preferencesRef.current = updated;
+      setCrashCollection(next);
+      setPreferencesError(false);
+    }).catch(() => { setPreferencesError(true); });
+  };
+  const removeCrashReport = async (id: string) => {
+    if (deletingCrashReport) return;
+    setDeletingCrashReport(true);
+    try {
+      await deleteCrashReport(id);
+      setCrashReports((items) => items.filter((entry) => entry.id !== id));
+      setCrashReportsError(false);
+    } catch { setCrashReportsError(true); }
+    finally { setDeletingCrashReport(false); }
+  };
   const active = findSection(route);
 
   return <div className="app-shell" data-theme={theme} data-motion={reducedMotion ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
@@ -114,9 +195,10 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
       {active.routes.length > 1 && <nav className="subnav" aria-label={`Раздел ${active.title}`}><span className="subnav__label">{active.title}</span><div>{active.routes.map((item) => <button type="button" key={item.id} onClick={() => navigate(item.id)} aria-current={route === item.id ? 'page' : undefined} className={route === item.id ? 'subnav__active' : ''}>{item.label}</button>)}</div><ChevronRight size={15} aria-hidden="true" /></nav>}
       {error && <div role="alert" className="runtime-banner runtime-banner--error"><span>Не удалось получить ответ от ядра: {error}</span><button type="button" onClick={() => void refresh()}>Повторить</button></div>}
       {capabilityError && !error && <div role="status" className="runtime-banner"><span>Данные о профиле компьютера недоступны.</span><button type="button" onClick={() => void refresh()}>Повторить</button></div>}
+      {preferencesError && <div role="status" className="runtime-banner"><span>Локальное хранилище настроек недоступно. Изменения пока хранятся только в профиле окна.</span></div>}
       {loading && !status && !error && <p role="status" className="runtime-loading">Подключение к локальному ядру…</p>}
       {status && <span className="sr-only" role="status">{status.state === 'ready' ? `Ядро работает · версия ${status.version}` : status.state === 'degraded' ? `Ядро работает с ограничениями · версия ${status.version}` : 'Ядро запускается…'}</span>}
-      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} />
+      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} crashCollection={crashCollection} onCrashCollection={changeCrashCollection} preferencesAvailable={preferencesAvailable} crashReports={crashReports} crashReportsError={crashReportsError} deletingCrashReport={deletingCrashReport} onDeleteCrashReport={removeCrashReport} />
     </div></div></div>
   </div>;
 }

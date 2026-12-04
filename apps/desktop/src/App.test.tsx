@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isCoreStatus, isRuntimeCapabilities, type CoreStatus } from '@ilsta/contracts';
+import { isCoreStatus, isRuntimeCapabilities, isPreferencesResponse, isCrashReportsResponse, type CoreStatus } from '@ilsta/contracts';
 import App from './App';
 
 const ready: CoreStatus = {
@@ -17,6 +17,24 @@ const readCapabilities = async () => ({
 beforeEach(() => { window.location.hash = ''; window.localStorage.clear(); });
 
 describe('desktop design shell and core boundary', () => {
+  it('rejects forged crash report IDs and future report contracts', () => {
+    const report = { id: 'report-12345-12.json', application_version: '0.0.6', exit_code_hex: 'C0000005', observed_at_unix_ms: 100 };
+    expect(isCrashReportsResponse({ contract_version: 1, reports: [report] })).toBe(true);
+    expect(isCrashReportsResponse({ contract_version: 2, reports: [report] })).toBe(false);
+    expect(isCrashReportsResponse({ contract_version: 1, reports: [{ ...report, id: '../state.json' }] })).toBe(false);
+    expect(isCrashReportsResponse({ contract_version: 1, reports: [{ ...report, exit_code_hex: 'SECRET' }] })).toBe(false);
+  });
+  it('rejects malformed or incompatible persisted preferences', () => {
+    const saved = { contract_version: 1, preferences: {
+      theme: 'dark', detail: 'simple', transparency: true, animations: false,
+      scale_percent: 100, language: 'ru', crash_collection: false,
+    } };
+    expect(isPreferencesResponse(saved)).toBe(true);
+    expect(isPreferencesResponse({ ...saved, contract_version: 2 })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, scale_percent: 0 } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, language: 'custom<script>' } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, crash_collection: 'yes' } })).toBe(false);
+  });
   it('rejects forged or incomplete IPC responses', () => {
     expect(isCoreStatus(ready)).toBe(true);
     expect(isCoreStatus({ ...ready, contract_version: 2 })).toBe(false);
