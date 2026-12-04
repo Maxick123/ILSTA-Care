@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isCoreStatus, isRuntimeCapabilities, isPreferencesResponse, isCrashReportsResponse, type CoreStatus } from '@ilsta/contracts';
+import { isCoreStatus, isRuntimeCapabilities, isPreferencesResponse, isCrashReportsResponse, isFeedbackPreviewResponse, isFeedbackResponse, isAuditResponse, type CoreStatus } from '@ilsta/contracts';
 import App from './App';
 
 const ready: CoreStatus = {
@@ -17,6 +17,15 @@ const readCapabilities = async () => ({
 beforeEach(() => { window.location.hash = ''; window.localStorage.clear(); });
 
 describe('desktop design shell and core boundary', () => {
+  it('rejects forged feedback and audit IPC records', () => {
+    const report = { id: '00000000-0000-0000-0000-000000000001', created_at_unix_ms: 10, summary: 'Ошибка', description: 'Подробности', attachment: null };
+    expect(isFeedbackResponse({ contract_version: 1, reports: [report], queued_ids: [] })).toBe(true);
+    expect(isFeedbackResponse({ contract_version: 2, reports: [report], queued_ids: [] })).toBe(false);
+    expect(isFeedbackResponse({ contract_version: 1, reports: [{ ...report, id: '../state.json' }], queued_ids: [] })).toBe(false);
+    expect(isFeedbackPreviewResponse({ contract_version: 1, preview: { draft: report, redacted: true } })).toBe(true);
+    expect(isAuditResponse({ contract_version: 1, entries: [{ sequence: 1, action: 'save_feedback', outcome: 'allowed', occurred_at_unix_ms: 10 }] })).toBe(true);
+    expect(isAuditResponse({ contract_version: 1, entries: [{ sequence: 1, action: 123, outcome: 'allowed', occurred_at_unix_ms: 10 }] })).toBe(false);
+  });
   it('rejects forged crash report IDs and future report contracts', () => {
     const report = { id: 'report-12345-12.json', application_version: '0.0.6', exit_code_hex: 'C0000005', observed_at_unix_ms: 100 };
     expect(isCrashReportsResponse({ contract_version: 1, reports: [report] })).toBe(true);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CoreStatus, RuntimeCapabilities, UserPreferences, CrashReport } from '@ilsta/contracts';
 import { Bell, ChevronLeft, ChevronRight, Menu, Settings2, UserRound, X } from 'lucide-react';
-import { readCoreStatus, readRuntimeCapabilities, readPreferences, writePreferences, readCrashReports, deleteCrashReport } from './coreBridge';
+import { readCoreStatus, readRuntimeCapabilities, readPreferences, writePreferences, readCrashReports, deleteCrashReport, exportCrashReport } from './coreBridge';
 import { PageContent } from './Pages';
 import { findSection, isKnownRoute, sections, type SectionDefinition } from './navigation';
 import './design/tokens.css';
@@ -59,6 +59,7 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   const [crashReports, setCrashReports] = useState<CrashReport[]>([]);
   const [crashReportsError, setCrashReportsError] = useState(false);
   const [deletingCrashReport, setDeletingCrashReport] = useState(false);
+  const [crashExportPath, setCrashExportPath] = useState('');
   const preferencesRef = useRef<UserPreferences>({
     theme: initialTheme(), detail: 'simple', transparency: true,
     animations: !initialMotion(), scale_percent: 100, language: 'ru', crash_collection: false,
@@ -184,6 +185,11 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
     } catch { setCrashReportsError(true); }
     finally { setDeletingCrashReport(false); }
   };
+  const exportLocalCrashReport = async (id: string) => {
+    setCrashExportPath('');
+    try { setCrashExportPath(await exportCrashReport(id)); }
+    catch { setCrashReportsError(true); }
+  };
   const active = findSection(route);
 
   return <div className="app-shell" data-theme={theme} data-motion={reducedMotion ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
@@ -198,7 +204,7 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
       {preferencesError && <div role="status" className="runtime-banner"><span>Локальное хранилище настроек недоступно. Изменения пока хранятся только в профиле окна.</span></div>}
       {loading && !status && !error && <p role="status" className="runtime-loading">Подключение к локальному ядру…</p>}
       {status && <span className="sr-only" role="status">{status.state === 'ready' ? `Ядро работает · версия ${status.version}` : status.state === 'degraded' ? `Ядро работает с ограничениями · версия ${status.version}` : 'Ядро запускается…'}</span>}
-      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} crashCollection={crashCollection} onCrashCollection={changeCrashCollection} preferencesAvailable={preferencesAvailable} crashReports={crashReports} crashReportsError={crashReportsError} deletingCrashReport={deletingCrashReport} onDeleteCrashReport={removeCrashReport} />
+      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} crashCollection={crashCollection} onCrashCollection={changeCrashCollection} preferencesAvailable={preferencesAvailable} crashReports={crashReports} crashReportsError={crashReportsError} deletingCrashReport={deletingCrashReport} onDeleteCrashReport={removeCrashReport} onExportCrashReport={exportLocalCrashReport} crashExportPath={crashExportPath} />
     </div></div></div>
   </div>;
 }

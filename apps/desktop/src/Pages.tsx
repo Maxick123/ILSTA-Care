@@ -1,6 +1,7 @@
 import type { CoreStatus, RuntimeCapabilities, CrashReport } from '@ilsta/contracts';
 import { Activity, AppWindow, ArrowRight, BatteryCharging, ChevronRight, Cloud, Cpu, Download, Fan, FolderClock, Gamepad2, HardDrive, Info, Layers3, LockKeyhole, MemoryStick, Monitor, Search, Settings2, Shield, Sparkles, Wifi, Wrench } from 'lucide-react';
 import DigitalPC from './DigitalPC';
+import { AuditPage, FeedbackPage } from './InfrastructurePages';
 import lucideLicense from './assets/licenses/lucide-react-ISC.txt?raw';
 import reactLicense from './assets/licenses/react-MIT.txt?raw';
 import tauriMitLicense from './assets/licenses/tauri-MIT.txt?raw';
@@ -10,7 +11,7 @@ import { findRouteLabel, findSection } from './navigation';
 
 type Navigate = (route: string) => void;
 type Common = { route: string; status: CoreStatus | null; capabilities: RuntimeCapabilities | null; navigate: Navigate };
-type SettingsProps = Common & { theme: 'dark' | 'light'; onTheme: (value: 'dark' | 'light') => void; reducedMotion: boolean; onMotion: (value: boolean) => void; crashCollection: boolean; onCrashCollection: (value: boolean) => void; preferencesAvailable: boolean; crashReports: CrashReport[]; crashReportsError: boolean; deletingCrashReport: boolean; onDeleteCrashReport: (id: string) => Promise<void> };
+type SettingsProps = Common & { theme: 'dark' | 'light'; onTheme: (value: 'dark' | 'light') => void; reducedMotion: boolean; onMotion: (value: boolean) => void; crashCollection: boolean; onCrashCollection: (value: boolean) => void; preferencesAvailable: boolean; crashReports: CrashReport[]; crashReportsError: boolean; deletingCrashReport: boolean; onDeleteCrashReport: (id: string) => Promise<void>; onExportCrashReport: (id: string) => Promise<void>; crashExportPath: string };
 
 function profileName(profile: RuntimeCapabilities['profile'] | undefined) {
   return profile ? { lite: 'Lite', balanced: 'Balanced', performance: 'Performance' }[profile] : 'Не определён';
@@ -97,7 +98,7 @@ function Recovery({ route }: Common) {
   return <div className="page recovery-page"><PageHeader eyebrow={cloud ? 'ILSTA Cloud' : 'Восстановление'} title={cloud ? 'Ваше облачное хранилище' : route === 'recovery' ? 'Восстановление системы' : findRouteLabel(route)} description={cloud ? 'Резервные копии и доступ к ним появятся после подключения облачного сервиса.' : 'Откат, локальные копии и защита данных будут доступны после безопасной проверки.'} /><div className="recovery-hero"><div className="recovery-copy"><StatusIndicator>Функция ещё не подключена</StatusIndicator><h2>{cloud ? 'Облако без вымышленных копий' : 'Сначала сохранность данных'}</h2><p>{cloud ? 'Подписка, объём хранилища и синхронизация не активны. Локальное ядро продолжает работать без интернета.' : 'Точки восстановления и резервные копии будут показаны после чтения фактического состояния. Перед опасным действием потребуется отдельный план и подтверждение.'}</p></div><div className="recovery-object" aria-hidden="true">{cloud ? <Cloud size={160} strokeWidth={0.75} /> : <FolderClock size={160} strokeWidth={0.75} />}</div></div><div className="recovery-bottom"><Surface><h3>{cloud ? 'Хранилище' : 'Точки восстановления'}</h3><p>Нет данных</p></Surface><Surface><h3>{cloud ? 'Последние копии' : 'Локальное резервирование'}</h3><p>Нет данных</p></Surface></div></div>;
 }
 
-function PrivacySettings({ crashCollection, onCrashCollection, preferencesAvailable, crashReports, crashReportsError, deletingCrashReport, onDeleteCrashReport }: SettingsProps) {
+function PrivacySettings({ crashCollection, onCrashCollection, preferencesAvailable, crashReports, crashReportsError, deletingCrashReport, onDeleteCrashReport, onExportCrashReport, crashExportPath }: SettingsProps) {
   return <div className="page settings-page">
     <PageHeader eyebrow="Настройки" title="Конфиденциальность" description="Сбор сведений о сбоях контролируете только вы." />
     <Surface className="settings-panel">
@@ -108,7 +109,8 @@ function PrivacySettings({ crashCollection, onCrashCollection, preferencesAvaila
     <Surface className="settings-panel"><h2>Сохранённые отчёты</h2>
       {crashReportsError && <p role="alert">Не удалось прочитать или удалить отчёт. Повторите после открытия этого раздела.</p>}
       {!crashReportsError && crashReports.length === 0 && <p>Локальных отчётов нет.</p>}
-      {crashReports.map((report) => <div className="setting-row" key={report.id}><span><strong>Код {report.exit_code_hex}</strong><small>Версия {report.application_version} · {new Date(report.observed_at_unix_ms).toLocaleString('ru-RU')}</small></span><button type="button" disabled={deletingCrashReport} onClick={() => { if (window.confirm('Удалить локальный отчёт о сбое? Это действие нельзя отменить.')) void onDeleteCrashReport(report.id); }}>Удалить</button></div>)}
+      {crashReports.map((report) => <div className="setting-row" key={report.id}><span><strong>Код {report.exit_code_hex}</strong><small>Версия {report.application_version} · {new Date(report.observed_at_unix_ms).toLocaleString('ru-RU')}</small></span><div className="setting-actions"><button type="button" onClick={() => void onExportCrashReport(report.id)}>Экспортировать</button><button type="button" disabled={deletingCrashReport} onClick={() => { if (window.confirm('Удалить локальный отчёт о сбое? Это действие нельзя отменить.')) void onDeleteCrashReport(report.id); }}>Удалить</button></div></div>)}
+      {crashExportPath && <p role="status">Сохранено локально: {crashExportPath}. Отправка не выполнялась.</p>}
     </Surface>
   </div>;
 }
@@ -137,6 +139,8 @@ function AboutPage({ status }: Common) {
 }
 
 export function PageContent(props: SettingsProps) {
+  if (props.route === 'settings/history') return <AuditPage />;
+  if (props.route === 'settings/feedback') return <FeedbackPage />;
   const section = findSection(props.route).id;
   if (props.route === 'dashboard/computer') return <Computer {...props} />;
   if (section === 'dashboard') return <Dashboard {...props} />;

@@ -55,6 +55,7 @@ export const sections: SectionDefinition[] = [
     { id: 'settings/performance', label: 'Производительность' }, { id: 'settings/notifications', label: 'Уведомления' },
     { id: 'settings/privacy', label: 'Конфиденциальность' }, { id: 'settings/security', label: 'Безопасность' },
     { id: 'settings/ai', label: 'ИИ-помощник' }, { id: 'settings/connectivity', label: 'Подключение' },
+    { id: 'settings/history', label: 'История действий' }, { id: 'settings/feedback', label: 'Обратная связь' },
     { id: 'settings/about', label: 'О программе' },
   ] },
 ];
