@@ -24,6 +24,7 @@ $rows = [System.Collections.Generic.List[object]]::new()
 $summary = [System.Collections.Generic.List[object]]::new()
 $previousCpu = @{}
 $previousTime = 0.0
+$ids = $null
 Write-Host "Started $Label root PID $($process.Id) at $startedUtc"
 
 function Get-GpuUsage([System.Collections.Generic.HashSet[int]]$ids) {
@@ -126,7 +127,11 @@ try {
   $rows | Export-Csv -LiteralPath (Join-Path $OutputDirectory "$Label-processes.csv") -NoTypeInformation -Encoding utf8
   $summary | Export-Csv -LiteralPath (Join-Path $OutputDirectory "$Label-summary.csv") -NoTypeInformation -Encoding utf8
   if (-not $process.HasExited) { [void]$process.CloseMainWindow(); if (-not $process.WaitForExit(15000)) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue } }
-  Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -match 'care\.ilsta\.desktop' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  if ($null -ne $ids) {
+    Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $ids.Contains([int]$_.ProcessId) -and $_.CommandLine -match 'care\.ilsta\.desktop' } |
+      ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  }
   Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
 }
 $summary | Format-Table -AutoSize
