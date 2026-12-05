@@ -69,6 +69,7 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   const [popover, setPopover] = useState<'notifications' | 'profile' | null>(null);
   const popoverCloseRef = useRef<HTMLButtonElement>(null);
   const popoverTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const subnavRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!popover) return;
@@ -192,13 +193,23 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   };
   const active = findSection(route);
 
+  useEffect(() => {
+    const nav = subnavRef.current;
+    const selected = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !selected) return;
+    const navRect = nav.getBoundingClientRect();
+    const selectedRect = selected.getBoundingClientRect();
+    if (selectedRect.left < navRect.left) nav.scrollLeft += selectedRect.left - navRect.left;
+    if (selectedRect.right > navRect.right) nav.scrollLeft += selectedRect.right - navRect.right;
+  }, [route]);
+
   return <div className="app-shell" data-theme={theme} data-motion={reducedMotion ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
     <Sidebar active={active} expanded={expanded} onExpand={() => setExpanded(!expanded)} navigate={navigate} />
     <div className="workspace"><header className="app-topbar"><div className="app-topbar__identity"><span className="app-topbar__brand">ILSTA Care</span><span className="app-topbar__divider" /><span className="app-topbar__section">{active.title}</span></div><div className="app-topbar__right"><span className="app-topbar__version">Версия приложения {__APP_VERSION__}{status ? ` · ядро ${status.version}` : ''}</span><button className="topbar-icon" type="button" aria-label="Уведомления" aria-expanded={popover === 'notifications'} onClick={(event) => { popoverTriggerRef.current = event.currentTarget; setPopover(popover === 'notifications' ? null : 'notifications'); }}><Bell size={19} strokeWidth={1.7} /></button><button className="topbar-icon" type="button" aria-label="Профиль" aria-expanded={popover === 'profile'} onClick={(event) => { popoverTriggerRef.current = event.currentTarget; setPopover(popover === 'profile' ? null : 'profile'); }}><UserRound size={19} strokeWidth={1.7} /></button></div>
       {popover && <div className="topbar-popover" role="dialog" aria-modal="false" aria-label={popover === 'notifications' ? 'Уведомления' : 'Профиль'}><div className="topbar-popover__head"><strong>{popover === 'notifications' ? 'Уведомления' : 'Профиль'}</strong><button ref={popoverCloseRef} className="icon-button" type="button" aria-label="Закрыть" onClick={() => { setPopover(null); popoverTriggerRef.current?.focus(); }}><X size={15} /></button></div><p>{popover === 'notifications' ? 'Системных уведомлений пока нет.' : 'Учётная запись пока не подключена. Основные функции будут доступны локально.'}</p></div>}
     </header>
     <div className="content-scroll"><div className="content-inner">
-      {active.routes.length > 1 && <nav className="subnav" aria-label={`Раздел ${active.title}`}><span className="subnav__label">{active.title}</span><div>{active.routes.map((item) => <button type="button" key={item.id} onClick={() => navigate(item.id)} aria-current={route === item.id ? 'page' : undefined} className={route === item.id ? 'subnav__active' : ''}>{item.label}</button>)}</div><ChevronRight size={15} aria-hidden="true" /></nav>}
+      {active.routes.length > 1 && <nav ref={subnavRef} className="subnav" aria-label={`Подразделы: ${active.title}`}>{active.routes.map((item) => <button type="button" key={item.id} onClick={() => navigate(item.id)} aria-current={route === item.id ? 'page' : undefined} className={route === item.id ? 'subnav__active' : ''}>{item.label}</button>)}</nav>}
       {error && <div role="alert" className="runtime-banner runtime-banner--error"><span>Не удалось получить ответ от ядра: {error}</span><button type="button" onClick={() => void refresh()}>Повторить</button></div>}
       {capabilityError && !error && <div role="status" className="runtime-banner"><span>Данные о профиле компьютера недоступны.</span><button type="button" onClick={() => void refresh()}>Повторить</button></div>}
       {preferencesError && <div role="status" className="runtime-banner"><span>Локальное хранилище настроек недоступно. Изменения пока хранятся только в профиле окна.</span></div>}
