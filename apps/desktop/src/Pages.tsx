@@ -1,6 +1,6 @@
 import type { CoreStatus, RuntimeCapabilities, CrashReport } from '@ilsta/contracts';
 import type { ReactNode } from 'react';
-import { Activity, AppWindow, ArrowRight, BatteryCharging, ChevronRight, Cloud, Cpu, Download, Fan, FolderClock, Gamepad2, HardDrive, Info, Layers3, LockKeyhole, MemoryStick, Monitor, Search, Settings2, Shield, Sparkles, Wifi, Wrench } from 'lucide-react';
+import { Activity, AppWindow, ArrowRight, BatteryCharging, ChevronRight, Cloud, Cpu, Download, Fan, FolderClock, Gamepad2, HardDrive, Info, Layers3, LockKeyhole, MemoryStick, Monitor, Settings2, Shield, Sparkles, Wifi, Wrench } from 'lucide-react';
 import DigitalPC from './DigitalPC';
 import { AuditPage, FeedbackPage } from './InfrastructurePages';
 import lucideLicense from './assets/licenses/lucide-react-ISC.txt?raw';

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CoreStatus, RuntimeCapabilities, UserPreferences, CrashReport } from '@ilsta/contracts';
-import { Bell, ChevronLeft, ChevronRight, Menu, Settings2, UserRound, X } from 'lucide-react';
+import { Bell, ChevronLeft, Menu, Settings2, UserRound, X } from 'lucide-react';
 import { readCoreStatus, readRuntimeCapabilities, readPreferences, writePreferences, readCrashReports, deleteCrashReport, exportCrashReport } from './coreBridge';
 import { PageContent } from './Pages';
 import { findSection, isKnownRoute, sections, type SectionDefinition } from './navigation';
 import './design/tokens.css';
 import './styles.css';
+import './responsive.css';
 
 type AppProps = {
   readStatus?: () => Promise<CoreStatus>;

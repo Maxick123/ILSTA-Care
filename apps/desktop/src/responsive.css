@@ -1,0 +1,117 @@
+/* Layout depends on the usable workspace, including the expanded sidebar. */
+.workspace { container: workspace / inline-size; min-height: 0; }
+.content-scroll { min-width: 0; min-height: 0; }
+.content-inner { width: 100%; min-width: 0; }
+.page { min-width: 0; min-height: 0; padding-top: clamp(16px, 2.4vh, 30px); }
+.page :is(h1, h2, h3, p, strong, small) { overflow-wrap: anywhere; }
+.page-header, .page-header > div, .surface, .empty-state, .empty-state > div,
+.dashboard-hero > *, .diagnostics-layout > *, .performance-layout > *,
+.apps-layout > *, .network-hero > *, .recovery-hero > *,
+.feature-grid > *, .choice-grid > *, .metric-row > * { min-width: 0; }
+
+/* A title may take two lines; controls retain their full labels. */
+.app-topbar { gap: 12px; min-height: 70px; height: auto; flex-basis: auto; padding-block: 10px; }
+.app-topbar__identity { min-width: 0; }
+.app-topbar__brand { flex: 0 0 auto; }
+.app-topbar__section { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.app-topbar__right, .topbar-icon { flex: 0 0 auto; }
+.topbar-popover { width: min(305px, calc(100% - 24px)); right: 12px; }
+.subnav { max-width: 100%; }
+.page-header { flex-wrap: wrap; align-items: flex-start; gap: clamp(12px, 2vw, 22px); margin-bottom: clamp(16px, 2.6vw, 30px); }
+.page-header__action { max-width: 100%; }
+.button { max-width: 100%; white-space: normal; text-align: center; padding-block: 10px; }
+.status-indicator { max-width: 100%; white-space: normal; }
+.empty-state--compact { padding: clamp(16px, 3vw, 32px); }
+
+/* Grid tracks must be allowed to shrink below their content's intrinsic width. */
+.dashboard-page { min-height: 0; }
+.dashboard-hero, .app-shell[data-profile='lite'] .dashboard-hero {
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  min-height: 0;
+}
+.dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: clamp(280px, 40vw, 520px); }
+.summary-strip__item, .app-shell[data-profile='lite'] .summary-strip__item { min-width: 0; }
+.summary-strip__item strong, .summary-strip__item small {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+}
+.summary-strip__item > svg { display: block; }
+.diagnostics-layout, .performance-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(16px, 3vw, 38px); }
+.diagnostic-orb, .performance-gauge { min-height: clamp(200px, 32vw, 400px); }
+.diagnostic-orb__ring, .performance-gauge__ring {
+  width: min(100%, clamp(180px, 29vw, 315px)); height: auto; aspect-ratio: 1;
+  min-width: 0; min-height: 0;
+}
+.choice-grid button { grid-template-columns: 28px minmax(0, 1fr) auto; min-width: 0; }
+.choice-grid button > strong, .choice-grid button > small { min-width: 0; }
+.feature-row > span { min-width: 0; }
+.feature-row strong, .feature-row small { white-space: normal; }
+.performance-panel { min-width: 0; padding: clamp(16px, 2.5vw, 28px); }
+.panel-heading { min-width: 0; flex-wrap: wrap; }
+.panel-heading h2 { min-width: 0; }
+.metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric-row span { flex-wrap: wrap; min-width: 0; }
+.metric-row strong { margin-left: auto; }
+.apps-layout { grid-template-columns: minmax(155px, 200px) minmax(0, 1fr); gap: clamp(12px, 2vw, 25px); margin-top: clamp(14px, 2.5vw, 35px); }
+.apps-panel { min-height: 0; padding: clamp(16px, 2.5vw, 28px); }
+.apps-sidebar button { min-width: 0; }
+.network-hero, .recovery-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 0; gap: clamp(16px, 3vw, 32px); }
+.network-orb { min-height: 260px; }
+.network-orb__sphere { width: min(100%, 340px); height: auto; aspect-ratio: 1; min-width: 0; min-height: 0; }
+.recovery-object { max-width: 100%; }
+.settings-panel { padding: clamp(16px, 2.5vw, 28px); }
+.setting-row { flex-wrap: wrap; padding-block: 12px; }
+.setting-row > span:first-child { min-width: 0; flex: 1 1 180px; }
+.setting-actions { flex-wrap: wrap; }
+
+@container workspace (max-width: 1050px) {
+  .app-topbar__version { display: none; }
+  .summary-strip, .app-shell[data-profile='lite'] .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-strip__item:nth-child(2) { border-right: 0; }
+  .summary-strip__item:nth-child(-n + 2) { border-bottom: 1px solid var(--border); }
+  .dashboard-hero, .app-shell[data-profile='lite'] .dashboard-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: 350px; }
+  .dashboard-hero .digital-pc__vector, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc__vector { max-height: 390px; }
+}
+
+@container workspace (max-width: 850px) {
+  .diagnostics-layout, .performance-layout, .network-hero, .recovery-hero { grid-template-columns: minmax(0, 1fr); }
+  .diagnostic-orb, .performance-gauge { min-height: 245px; }
+  .network-orb { min-height: 210px; }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apps-layout { grid-template-columns: minmax(0, 1fr); }
+  .apps-sidebar { flex-direction: row; overflow-x: auto; scrollbar-width: thin; }
+  .apps-sidebar button { flex: 0 0 auto; white-space: nowrap; }
+  .apps-panel .panel-heading { align-items: flex-start; }
+  .recovery-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container workspace (max-width: 620px) {
+  .app-topbar { padding: 8px clamp(12px, 3vw, 22px); gap: 8px; min-height: 60px; }
+  .app-topbar__identity { gap: 8px; }
+  .app-topbar__brand, .app-topbar__divider { display: none; }
+  .app-topbar__section { display: block; font-size: 13px; color: var(--text-primary); }
+  .app-topbar__right { gap: 6px; }
+  .topbar-icon { width: 38px; height: 38px; }
+  .content-inner { padding-inline: clamp(12px, 3vw, 20px); }
+  .page-header h1 { font-size: clamp(26px, 6vw, 38px); }
+  .summary-strip__item, .app-shell[data-profile='lite'] .summary-strip__item { grid-template-columns: 31px minmax(0, 1fr); min-height: 72px; padding: 10px; }
+  .summary-strip__item > svg { display: none; }
+  .choice-grid, .feature-grid, .recovery-bottom { grid-template-columns: minmax(0, 1fr); }
+  .metric-row { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-actions { flex-wrap: wrap; }
+  .dashboard-copy h1, .app-shell[data-profile='lite'] .dashboard-copy h1 { font-size: clamp(32px, 7vw, 42px); }
+  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: 260px; }
+  .dashboard-hero .digital-pc__vector, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc__vector { max-height: 290px; }
+  .diagnostic-orb__ring, .performance-gauge__ring { width: min(100%, 210px); }
+  .feature-row, .choice-grid button { padding: 14px; }
+  .network-orb__sphere { max-width: 220px; }
+  .recovery-object { height: 200px; }
+  .settings-panel { padding: 16px; }
+}
+
+@container workspace (max-width: 380px) {
+  .summary-strip, .app-shell[data-profile='lite'] .summary-strip { grid-template-columns: minmax(0, 1fr); }
+  .summary-strip__item { border-right: 0; border-bottom: 1px solid var(--border); }
+  .summary-strip__item:last-child { border-bottom: 0; }
+  .dashboard-actions .button { width: 100%; }
+}
