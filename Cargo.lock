@@ -1433,14 +1433,14 @@ dependencies = [
 
 [[package]]
 name = "ilsta-contracts"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "ilsta-core"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "ilsta-contracts",
  "regex",
@@ -1453,7 +1453,7 @@ dependencies = [
 
 [[package]]
 name = "ilsta-desktop"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "ilsta-contracts",
  "ilsta-core",
