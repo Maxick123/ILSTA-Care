@@ -44,6 +44,7 @@ test('every route has its own heading and a selected subsection', async ({ page 
     assistant: 'ILSTA Ассистент',
     recovery: 'Восстановление системы',
     'recovery/cloud': 'Ваше облачное хранилище',
+    'settings/feedback': 'Сообщить о проблеме',
   };
   for (const section of sections) {
     for (const route of section.routes) {
