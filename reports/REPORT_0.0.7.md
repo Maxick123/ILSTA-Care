@@ -2,6 +2,8 @@
 
 > Update 06.12.2026: responsive UI and runtime profile follow-up is documented in [RESPONSIVE_PROFILES_0.0.7.md](RESPONSIVE_PROFILES_0.0.7.md). The EXE hash and NSIS checks below refer to the earlier commit 85d463e. The current EXE SHA-256 is 2EED3888B715197D9D601717E04B9B0061987E9832638194FD110DBAF4BA5B26. Its production window opened through Explorer and displayed version/core 0.0.7 and the Dashboard without the old global line. Full route/profile/DPI acceptance remains pending. No updated NSIS has passed bundling or installation; do not distribute the earlier installer as this build. The remaining gates, NSIS QA and branch push are coordinated by `scripts/qa/finalize-0.0.7.ps1` for an ordinary Windows PowerShell session.
 
+> Передача на другой ПК 06.12.2026: последний коммит реализации до передачи — `52ba2c3`, ветка `feature/0.0.7-storage-infrastructure`. Рабочая директория на момент подготовки была чистой; полная матрица Playwright, финальный production smoke и NSIS для актуального EXE остаются открытыми. План следующего этапа, ограничения и команды получения ветки: [HANDOFF_0.0.7.md](HANDOFF_0.0.7.md). Во время этой передачи код приложения, `VERSION` и бинарные файлы не изменялись.
+
 Технические проверки завершены 06.12.2026. Дата первоначального отчёта ниже относится к подготовке кандидата.
 
 Дата: 05.12.2026. Ветка: `feature/0.0.7-storage-infrastructure`. `VERSION=0.0.7` обозначает внутренний кандидат; публичная приёмка и слияние в `main` не выполнены. Основа — принятая для внутренней разработки 0.0.6. История ветки UX `fix/0.0.6-navigation-ux` сохранена merge-коммитом `30108ba` (родитель `400fc29`); ветка Capy `research/diagnostics` не менялась.
