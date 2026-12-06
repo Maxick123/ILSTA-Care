@@ -56,6 +56,16 @@ pub enum Detail {
     Advanced,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PerformancePreference {
+    #[default]
+    Auto,
+    Lite,
+    Balanced,
+    Performance,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UserPreferences {
@@ -67,6 +77,8 @@ pub struct UserPreferences {
     pub language: String,
     #[serde(default)]
     pub crash_collection: bool,
+    #[serde(default)]
+    pub performance_profile: PerformancePreference,
 }
 impl Default for UserPreferences {
     fn default() -> Self {
@@ -78,6 +90,7 @@ impl Default for UserPreferences {
             scale_percent: 100,
             language: "ru".into(),
             crash_collection: false,
+            performance_profile: PerformancePreference::Auto,
         }
     }
 }
@@ -110,6 +123,7 @@ impl AuditRecord {
             "modify_system",
             "read_preferences",
             "write_preferences",
+            "set_runtime_profile",
             "read_crash_reports",
             "delete_crash_report",
             "export_crash_report",
@@ -413,6 +427,30 @@ impl LocalStore {
             Ok(())
         })
     }
+    /// Scheduling changes have their own policy gate and durable audit entry.
+    pub fn set_authorized_profile(
+        &self,
+        profile: PerformancePreference,
+    ) -> Result<UserPreferences, StorageError> {
+        self.update(|state| {
+            state.preferences.performance_profile = profile;
+            let sequence = state
+                .audit
+                .last()
+                .map_or(1, |entry| entry.sequence.saturating_add(1));
+            state.audit.push(AuditRecord {
+                sequence,
+                action: "set_runtime_profile".into(),
+                outcome: "allowed".into(),
+                occurred_at_unix_ms: now_ms(),
+            });
+            if state.audit.len() > AUDIT_LIMIT {
+                state.audit.remove(0);
+            }
+            Ok(())
+        })?;
+        Ok(self.snapshot().preferences)
+    }
     pub fn record_audit(&self, record: AuditRecord) -> Result<(), StorageError> {
         record.validate()?;
         self.update(|state| {
@@ -599,6 +637,38 @@ mod tests {
         fn drop(&mut self) {
             fs::remove_dir_all(&self.0).unwrap();
         }
+    }
+
+    #[test]
+    fn profile_selection_survives_restart_and_old_snapshots_default_to_auto() {
+        let fixture = Fixture::new();
+        {
+            let store = LocalStore::open(&fixture.0).unwrap();
+            assert_eq!(
+                store.snapshot().preferences.performance_profile,
+                PerformancePreference::Auto
+            );
+            store
+                .set_authorized_profile(PerformancePreference::Lite)
+                .unwrap();
+        }
+        let store = LocalStore::open(&fixture.0).unwrap();
+        assert_eq!(
+            store.snapshot().preferences.performance_profile,
+            PerformancePreference::Lite
+        );
+        assert!(store
+            .snapshot()
+            .audit
+            .iter()
+            .any(|entry| entry.action == "set_runtime_profile"));
+        let mut legacy = serde_json::to_value(store.snapshot().preferences).unwrap();
+        legacy
+            .as_object_mut()
+            .unwrap()
+            .remove("performance_profile");
+        let restored: UserPreferences = serde_json::from_value(legacy).unwrap();
+        assert_eq!(restored.performance_profile, PerformancePreference::Auto);
     }
 
     #[test]

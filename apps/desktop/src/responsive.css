@@ -1,6 +1,6 @@
 /* Layout depends on the usable workspace, including the expanded sidebar. */
 .workspace { container: workspace / inline-size; min-height: 0; }
-.content-scroll { min-width: 0; min-height: 0; }
+.content-scroll { min-width: 0; min-height: 0; overflow-x: auto; overscroll-behavior: contain; }
 .content-inner { width: 100%; min-width: 0; }
 .page { min-width: 0; min-height: 0; padding-top: clamp(16px, 2.4vh, 30px); }
 .page :is(h1, h2, h3, p, strong, small) { overflow-wrap: anywhere; }
@@ -25,12 +25,19 @@
 
 /* Grid tracks must be allowed to shrink below their content's intrinsic width. */
 .dashboard-page { min-height: 0; }
-.dashboard-hero, .app-shell[data-profile='lite'] .dashboard-hero {
+.dashboard-hero {
   grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  min-height: 0;
+}
+.app-shell[data-profile='lite'] .dashboard-hero {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
   min-height: 0;
 }
 .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: clamp(280px, 40vw, 520px); }
 .summary-strip__item, .app-shell[data-profile='lite'] .summary-strip__item { min-width: 0; }
+.app-shell[data-profile='lite'] .summary-strip {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
 .summary-strip__item strong, .summary-strip__item small {
   white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
 }
@@ -63,20 +70,71 @@
 .setting-row > span:first-child { min-width: 0; flex: 1 1 180px; }
 .setting-actions { flex-wrap: wrap; }
 
+/* A single scroll region contains the page and its navigation. No viewport-fixed decoration
+   may cross the page when its contents scroll beneath the shell. */
+.workspace { height: 100%; }
+.content-inner { padding-inline: clamp(12px, 2.8cqw, 48px); padding-bottom: clamp(20px, 3vh, 38px); }
+.page { padding-top: clamp(12px, 2vh, 30px); }
+.page-header h1 { font-size: clamp(26px, 3.2cqw, 48px); }
+.page-subtitle { font-size: clamp(13px, 1.15cqw, 17px); }
+.page-header__action { flex: 0 1 auto; }
+.dashboard-hero, .diagnostics-layout, .performance-layout, .network-hero, .recovery-hero,
+.apps-layout, .recovery-bottom, .feature-grid, .choice-grid { min-width: 0; }
+.dashboard-page { justify-content: flex-start; gap: clamp(14px, 2vh, 24px); }
+.app-shell[data-profile='lite'] .dashboard-hero { min-height: 0; }
+.app-shell[data-profile='lite'] .dashboard-copy h1 { font-size: clamp(32px, 3.8cqw, 55px); }
+.dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc {
+  min-height: clamp(230px, 37vh, 460px);
+}
+.digital-pc__vector { max-width: 100%; max-height: clamp(230px, 45vh, 430px); }
+.computer-page .digital-pc { min-height: clamp(260px, 51vh, 560px); }
+.digital-pc--expanded .digital-pc__vector { max-height: clamp(230px, 48vh, 490px); }
+.digital-pc__caption { max-width: 90%; text-align: center; white-space: normal; }
+.segmented-bar { width: fit-content; max-width: 100%; flex-wrap: wrap; overflow: visible; }
+.segmented-bar span { min-width: 0; flex: 1 1 145px; padding: 12px clamp(10px, 2cqw, 24px); white-space: normal; }
+.diagnostic-orb, .performance-gauge { min-height: 0; padding-block: clamp(8px, 2vh, 20px); }
+.diagnostic-orb__ring, .performance-gauge__ring { width: min(100%, clamp(170px, 28vh, 275px)); border-width: clamp(9px, 1.1vw, 15px); }
+.diagnostics-copy h2, .network-copy h2, .recovery-copy h2 { margin-top: 6px; }
+.diagnostics-note, .network-stats, .profile-note { margin-top: clamp(12px, 2vh, 22px); }
+.choice-grid, .feature-grid { margin-top: clamp(12px, 2vh, 22px); }
+.chart-placeholder { height: clamp(92px, 17vh, 160px); margin-block: clamp(12px, 2vh, 22px); }
+.network-hero, .recovery-hero { min-height: 0; }
+.network-orb { min-height: 0; padding: 12px; }
+.network-orb__sphere { width: min(100%, clamp(160px, 29vh, 310px)); }
+.recovery-object { width: min(100%, clamp(140px, 28vh, 275px)); height: auto; aspect-ratio: 1.13; transform: none; }
+.recovery-bottom .surface { padding: clamp(15px, 2cqw, 27px); }
+.recovery-bottom h3 { margin-bottom: clamp(8px, 1.5vh, 18px); }
+.assistant-page { padding-top: clamp(16px, 3vh, 55px); }
+.profile-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.profile-option { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--glass); color: var(--text-primary); text-align: left; cursor: pointer; }
+.profile-option:hover:not(:disabled), .profile-option[aria-pressed='true'] { border-color: var(--border-strong); background: var(--glass-strong); }
+.profile-option:disabled { opacity: .6; cursor: not-allowed; }
+.profile-option__indicator { flex: 0 0 15px; width: 15px; height: 15px; margin-top: 2px; border-radius: 50%; border: 1px solid var(--silver); }
+.profile-option[aria-pressed='true'] .profile-option__indicator { background: var(--platinum); box-shadow: inset 0 0 0 3px var(--surface); }
+.profile-option span:last-child { min-width: 0; display: grid; gap: 5px; }
+.profile-option small { color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
+
+@media (max-height: 800px) {
+  .page { padding-top: 12px; }
+  .page-header { margin-bottom: 14px; }
+  .diagnostic-orb__ring, .performance-gauge__ring { width: min(100%, clamp(170px, 27vh, 225px)); }
+  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: 250px; }
+  .computer-page .digital-pc { min-height: 260px; }
+}
+
 @container workspace (max-width: 1050px) {
   .app-topbar__version { display: none; }
   .summary-strip, .app-shell[data-profile='lite'] .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary-strip__item:nth-child(2) { border-right: 0; }
   .summary-strip__item:nth-child(-n + 2) { border-bottom: 1px solid var(--border); }
-  .dashboard-hero, .app-shell[data-profile='lite'] .dashboard-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: 350px; }
+  .dashboard-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: clamp(250px, 38vh, 350px); }
   .dashboard-hero .digital-pc__vector, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc__vector { max-height: 390px; }
 }
 
 @container workspace (max-width: 850px) {
   .diagnostics-layout, .performance-layout, .network-hero, .recovery-hero { grid-template-columns: minmax(0, 1fr); }
-  .diagnostic-orb, .performance-gauge { min-height: 245px; }
-  .network-orb { min-height: 210px; }
+  .diagnostic-orb, .performance-gauge, .network-orb { min-height: 0; }
   .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .apps-layout { grid-template-columns: minmax(0, 1fr); }
   .apps-sidebar { flex-direction: row; overflow-x: auto; scrollbar-width: thin; }
@@ -86,6 +144,10 @@
 }
 
 @container workspace (max-width: 620px) {
+  .digital-pc { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .digital-pc .component-inspector { position: static; width: min(100%, 340px); margin-inline: auto; }
+  .digital-pc__caption { position: static; transform: none; margin-inline: auto; }
+  .profile-options { grid-template-columns: minmax(0, 1fr); }
   .app-topbar { padding: 8px clamp(12px, 3vw, 22px); gap: 8px; min-height: 60px; }
   .app-topbar__identity { gap: 8px; }
   .app-topbar__brand, .app-topbar__divider { display: none; }
@@ -100,12 +162,12 @@
   .metric-row { grid-template-columns: minmax(0, 1fr); }
   .dashboard-actions { flex-wrap: wrap; }
   .dashboard-copy h1, .app-shell[data-profile='lite'] .dashboard-copy h1 { font-size: clamp(32px, 7vw, 42px); }
-  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: 260px; }
-  .dashboard-hero .digital-pc__vector, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc__vector { max-height: 290px; }
-  .diagnostic-orb__ring, .performance-gauge__ring { width: min(100%, 210px); }
+  .dashboard-hero .digital-pc, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc { min-height: clamp(230px, 36vh, 260px); }
+  .dashboard-hero .digital-pc__vector, .app-shell[data-profile='lite'] .dashboard-hero .digital-pc__vector { max-height: clamp(230px, 40vh, 290px); }
+  .diagnostic-orb__ring, .performance-gauge__ring { width: min(100%, clamp(170px, 27vh, 210px)); }
   .feature-row, .choice-grid button { padding: 14px; }
   .network-orb__sphere { max-width: 220px; }
-  .recovery-object { height: 200px; }
+  .recovery-object { height: auto; }
   .settings-panel { padding: 16px; }
 }
 

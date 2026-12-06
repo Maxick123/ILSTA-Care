@@ -31,6 +31,7 @@ pub enum Action {
     ExportFeedback,
     QueueFeedback,
     SetGamingPriority,
+    SetRuntimeProfile,
     ModifySystem,
 }
 
@@ -51,7 +52,7 @@ impl Action {
             | Self::DeleteFeedback
             | Self::ExportFeedback => Permission::ChangePreferences,
             Self::QueueFeedback => Permission::ChangePreferences,
-            Self::SetGamingPriority => Permission::ChangeScheduling,
+            Self::SetGamingPriority | Self::SetRuntimeProfile => Permission::ChangeScheduling,
             Self::ModifySystem => Permission::ModifySystem,
         }
     }
@@ -73,6 +74,7 @@ impl Action {
             Self::ExportFeedback => "export_feedback",
             Self::QueueFeedback => "queue_feedback",
             Self::SetGamingPriority => "set_gaming_priority",
+            Self::SetRuntimeProfile => "set_runtime_profile",
             Self::ModifySystem => "modify_system",
         }
     }

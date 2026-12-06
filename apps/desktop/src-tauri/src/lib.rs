@@ -5,7 +5,9 @@ use ilsta_contracts::{CoreStatus, RuntimeCapabilities};
 use ilsta_core::{
     adaptive::current_battery_power,
     feedback::{self, FeedbackDraft, FeedbackPreview, FeedbackReport},
-    storage::{AuditRecord, DurableEvent, EventKind, LocalStore, UserPreferences},
+    storage::{
+        AuditRecord, DurableEvent, EventKind, LocalStore, PerformancePreference, UserPreferences,
+    },
     Action, Capabilities, CoreRuntime, RuntimeConfig,
 };
 use serde::Serialize;
@@ -389,6 +391,9 @@ async fn write_preferences(
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = watcher.write_lock.lock().unwrap_or_else(|e| e.into_inner());
         let previous = store.snapshot().preferences;
+        if stored.performance_profile != previous.performance_profile {
+            return Err("Scheduling profile requires separate authorization.");
+        }
         store
             .set_authorized_preferences(stored.clone())
             .map_err(|_| "Local preferences could not be saved.")?;
@@ -408,6 +413,51 @@ async fn write_preferences(
         contract_version: 1,
         preferences,
     })
+}
+
+#[tauri::command]
+async fn set_runtime_profile(
+    window: tauri::WebviewWindow,
+    runtime: tauri::State<'_, Arc<CoreRuntime>>,
+    storage: tauri::State<'_, PreferencesState>,
+    watcher: tauri::State<'_, Arc<CrashWatchState>>,
+    profile: PerformancePreference,
+    confirmed: bool,
+) -> Result<RuntimeCapabilities, &'static str> {
+    if window.label() != "main" {
+        return Err("This window cannot change scheduling.");
+    }
+    let confirmation = runtime
+        .policy()
+        .prepare("main", Action::SetRuntimeProfile, confirmed)
+        .map_err(|_| "Profile change requires an explicit selection.")?;
+    runtime
+        .policy()
+        .consume(confirmation, Action::SetRuntimeProfile)
+        .map_err(|_| "Profile authorization expired.")?;
+    let store = Arc::clone(
+        storage
+            .0
+            .as_ref()
+            .ok_or("Local preferences are unavailable.")?,
+    );
+    let watcher = Arc::clone(watcher.inner());
+    let runtime = Arc::clone(runtime.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = watcher.write_lock.lock().unwrap_or_else(|e| e.into_inner());
+        let previous = store.snapshot().preferences.performance_profile;
+        // Check the ceiling before committing a preference that cannot be applied.
+        runtime
+            .apply_profile(profile)
+            .map_err(|_| "This profile exceeds the runtime limits.")?;
+        if store.set_authorized_profile(profile).is_err() {
+            let _ = runtime.apply_profile(previous);
+            return Err("Profile could not be saved.");
+        }
+        Ok::<RuntimeCapabilities, &'static str>(runtime.capabilities())
+    })
+    .await
+    .map_err(|_| "Profile change was interrupted.")?
 }
 
 #[tauri::command]
@@ -442,7 +492,7 @@ async fn runtime_capabilities(
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let detected = Capabilities::detect();
-    let targets = detected.recommended().targets(false);
+    let targets = ilsta_core::adaptive::Profile::Performance.targets(false);
     let config = RuntimeConfig {
         max_reserved_task_bytes: targets.task_memory_bytes,
         max_concurrent_tasks: targets.background_concurrency,
@@ -469,6 +519,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let close_started = AtomicBool::new(false);
     let crash_watcher = Arc::new(CrashWatchState::default());
     let startup_watcher = Arc::clone(&crash_watcher);
+    let startup_runtime = Arc::clone(&runtime);
     tauri::Builder::default()
         .manage(runtime)
         .manage(crash_watcher)
@@ -481,6 +532,8 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 .and_then(|path| LocalStore::open(path).ok())
                 .map(Arc::new);
             if let Some(store) = storage.as_ref() {
+                let _ =
+                    startup_runtime.apply_profile(store.snapshot().preferences.performance_profile);
                 if store.snapshot().preferences.crash_collection
                     && crash_reporter::enable(&startup_watcher, store.root()).is_err()
                 {
@@ -497,6 +550,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             runtime_capabilities,
             read_preferences,
             write_preferences,
+            set_runtime_profile,
             read_crash_reports,
             delete_crash_report,
             read_audit,

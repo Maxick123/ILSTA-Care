@@ -43,6 +43,8 @@ describe('desktop design shell and core boundary', () => {
     expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, scale_percent: 0 } })).toBe(false);
     expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, language: 'custom<script>' } })).toBe(false);
     expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, crash_collection: 'yes' } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, performance_profile: 'turbo' } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, performance_profile: 'lite' } })).toBe(true);
   });
   it('rejects forged or incomplete IPC responses', () => {
     expect(isCoreStatus(ready)).toBe(true);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CoreStatus, RuntimeCapabilities, UserPreferences, CrashReport } from '@ilsta/contracts';
 import { Bell, ChevronLeft, Menu, Settings2, UserRound, X } from 'lucide-react';
-import { readCoreStatus, readRuntimeCapabilities, readPreferences, writePreferences, readCrashReports, deleteCrashReport, exportCrashReport } from './coreBridge';
+import { readCoreStatus, readRuntimeCapabilities, readPreferences, writePreferences, setRuntimeProfile, readCrashReports, deleteCrashReport, exportCrashReport } from './coreBridge';
 import { PageContent } from './Pages';
 import { findSection, isKnownRoute, sections, type SectionDefinition } from './navigation';
 import './design/tokens.css';
@@ -57,13 +57,16 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   const [preferencesError, setPreferencesError] = useState(false);
   const [preferencesAvailable, setPreferencesAvailable] = useState(false);
   const [crashCollection, setCrashCollection] = useState(false);
+  const [profileSelection, setProfileSelection] = useState<NonNullable<UserPreferences['performance_profile']>>('auto');
+  const [profilePending, setProfilePending] = useState(false);
+  const [profileError, setProfileError] = useState(false);
   const [crashReports, setCrashReports] = useState<CrashReport[]>([]);
   const [crashReportsError, setCrashReportsError] = useState(false);
   const [deletingCrashReport, setDeletingCrashReport] = useState(false);
   const [crashExportPath, setCrashExportPath] = useState('');
   const preferencesRef = useRef<UserPreferences>({
     theme: initialTheme(), detail: 'simple', transparency: true,
-    animations: !initialMotion(), scale_percent: 100, language: 'ru', crash_collection: false,
+    animations: !initialMotion(), scale_percent: 100, language: 'ru', crash_collection: false, performance_profile: 'auto',
   });
   const preferencesTouched = useRef(false);
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
@@ -109,6 +112,7 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
       if (!active) return;
       setPreferencesAvailable(true);
       setCrashCollection(saved.crash_collection);
+      setProfileSelection(saved.performance_profile ?? 'auto');
       if (preferencesTouched.current) return;
       preferencesRef.current = saved;
       setTheme(saved.theme === 'light' ? 'light' : 'dark');
@@ -177,6 +181,17 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
       setPreferencesError(false);
     }).catch(() => { setPreferencesError(true); });
   };
+  const changeProfile = (next: NonNullable<UserPreferences['performance_profile']>) => {
+    if (!preferencesAvailable || profilePending) return;
+    setProfilePending(true);
+    setProfileError(false);
+    writeQueue.current = writeQueue.current.then(async () => {
+      const applied = await setRuntimeProfile(next);
+      preferencesRef.current = { ...preferencesRef.current, performance_profile: next };
+      setProfileSelection(next);
+      setCapabilities(applied);
+    }).catch(() => { setProfileError(true); }).finally(() => { setProfilePending(false); });
+  };
   const removeCrashReport = async (id: string) => {
     if (deletingCrashReport) return;
     setDeletingCrashReport(true);
@@ -204,7 +219,7 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
     if (selectedRect.right > navRect.right) nav.scrollLeft += selectedRect.right - navRect.right;
   }, [route]);
 
-  return <div className="app-shell" data-theme={theme} data-motion={reducedMotion ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
+  return <div className="app-shell" data-theme={theme} data-motion={reducedMotion || capabilities?.profile === 'lite' ? 'reduced' : 'normal'} data-profile={capabilities?.profile ?? 'unknown'}>
     <Sidebar active={active} expanded={expanded} onExpand={() => setExpanded(!expanded)} navigate={navigate} />
     <div className="workspace"><header className="app-topbar"><div className="app-topbar__identity"><span className="app-topbar__brand">ILSTA Care</span><span className="app-topbar__divider" /><span className="app-topbar__section">{active.title}</span></div><div className="app-topbar__right"><span className="app-topbar__version">Версия приложения {__APP_VERSION__}{status ? ` · ядро ${status.version}` : ''}</span><button className="topbar-icon" type="button" aria-label="Уведомления" aria-expanded={popover === 'notifications'} onClick={(event) => { popoverTriggerRef.current = event.currentTarget; setPopover(popover === 'notifications' ? null : 'notifications'); }}><Bell size={19} strokeWidth={1.7} /></button><button className="topbar-icon" type="button" aria-label="Профиль" aria-expanded={popover === 'profile'} onClick={(event) => { popoverTriggerRef.current = event.currentTarget; setPopover(popover === 'profile' ? null : 'profile'); }}><UserRound size={19} strokeWidth={1.7} /></button></div>
       {popover && <div className="topbar-popover" role="dialog" aria-modal="false" aria-label={popover === 'notifications' ? 'Уведомления' : 'Профиль'}><div className="topbar-popover__head"><strong>{popover === 'notifications' ? 'Уведомления' : 'Профиль'}</strong><button ref={popoverCloseRef} className="icon-button" type="button" aria-label="Закрыть" onClick={() => { setPopover(null); popoverTriggerRef.current?.focus(); }}><X size={15} /></button></div><p>{popover === 'notifications' ? 'Системных уведомлений пока нет.' : 'Учётная запись пока не подключена. Основные функции будут доступны локально.'}</p></div>}
@@ -216,7 +231,7 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
       {preferencesError && <div role="status" className="runtime-banner"><span>Локальное хранилище настроек недоступно. Изменения пока хранятся только в профиле окна.</span></div>}
       {loading && !status && !error && <p role="status" className="runtime-loading">Подключение к локальному ядру…</p>}
       {status && <span className="sr-only" role="status">{status.state === 'ready' ? `Ядро работает · версия ${status.version}` : status.state === 'degraded' ? `Ядро работает с ограничениями · версия ${status.version}` : 'Ядро запускается…'}</span>}
-      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} crashCollection={crashCollection} onCrashCollection={changeCrashCollection} preferencesAvailable={preferencesAvailable} crashReports={crashReports} crashReportsError={crashReportsError} deletingCrashReport={deletingCrashReport} onDeleteCrashReport={removeCrashReport} onExportCrashReport={exportLocalCrashReport} crashExportPath={crashExportPath} />
+      <PageContent route={route} status={status} capabilities={capabilities} navigate={navigate} theme={theme} onTheme={changeTheme} reducedMotion={reducedMotion} onMotion={changeMotion} crashCollection={crashCollection} onCrashCollection={changeCrashCollection} preferencesAvailable={preferencesAvailable} profileSelection={profileSelection} profilePending={profilePending} profileError={profileError} onProfile={changeProfile} crashReports={crashReports} crashReportsError={crashReportsError} deletingCrashReport={deletingCrashReport} onDeleteCrashReport={removeCrashReport} onExportCrashReport={exportLocalCrashReport} crashExportPath={crashExportPath} />
     </div></div></div>
   </div>;
 }

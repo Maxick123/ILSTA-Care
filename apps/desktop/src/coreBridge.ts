@@ -67,6 +67,13 @@ export function writePreferences(preferences: UserPreferences): Promise<UserPref
   return preferencesCommand('write_preferences', preferences);
 }
 
+export async function setRuntimeProfile(profile: 'auto' | RuntimeCapabilities['profile']): Promise<RuntimeCapabilities> {
+  if (!['auto', 'lite', 'balanced', 'performance'].includes(profile)) throw new Error('Недопустимый профиль.');
+  const response = await boundedInvoke('set_runtime_profile', { profile, confirmed: true });
+  if (!isRuntimeCapabilities(response)) throw new Error('Несовместимый ответ Core Runtime.');
+  return response;
+}
+
 export async function readCrashReports(): Promise<CrashReport[]> {
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {

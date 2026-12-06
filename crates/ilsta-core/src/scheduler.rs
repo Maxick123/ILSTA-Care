@@ -164,6 +164,8 @@ pub struct TaskScheduler {
     senders: [mpsc::Sender<TaskRequest>; 3],
     shutdown: watch::Sender<bool>,
     background_pause: watch::Sender<bool>,
+    active_limit: watch::Sender<usize>,
+    max_concurrent: usize,
     actor: Mutex<Option<JoinHandle<Result<(), CoreError>>>>,
     accepting: AtomicBool,
     next_id: AtomicU64,
@@ -199,11 +201,12 @@ impl TaskScheduler {
         let (low_tx, low_rx) = mpsc::channel(queue_capacity);
         let (shutdown, shutdown_rx) = watch::channel(false);
         let (background_pause, pause_rx) = watch::channel(false);
+        let (active_limit, limit_rx) = watch::channel(max_concurrent);
         let actor = tokio::spawn(run_dispatcher(
             [high_rx, normal_rx, low_rx],
             shutdown_rx,
             pause_rx,
-            max_concurrent,
+            limit_rx,
             shutdown_timeout,
             DispatchServices {
                 state: Arc::clone(&state),
@@ -215,6 +218,8 @@ impl TaskScheduler {
             senders: [high_tx, normal_tx, low_tx],
             shutdown,
             background_pause,
+            active_limit,
+            max_concurrent,
             actor: Mutex::new(Some(actor)),
             accepting: AtomicBool::new(true),
             next_id: AtomicU64::new(1),
@@ -284,6 +289,19 @@ impl TaskScheduler {
         *self.background_pause.borrow()
     }
 
+    pub fn set_limits(
+        &self,
+        concurrency: usize,
+        cpu_milli_percent: usize,
+    ) -> Result<(), CoreError> {
+        if concurrency == 0 || concurrency > self.max_concurrent {
+            return Err(CoreError::ResourceLimit);
+        }
+        self.compute.set_cpu_budget(cpu_milli_percent)?;
+        self.active_limit.send_replace(concurrency);
+        Ok(())
+    }
+
     pub async fn shutdown(&self) -> Result<(), CoreError> {
         self.accepting.store(false, Ordering::Release);
         let _ = self.shutdown.send(true);
@@ -305,7 +323,7 @@ async fn run_dispatcher(
     mut queues: [mpsc::Receiver<TaskRequest>; 3],
     mut shutdown: watch::Receiver<bool>,
     mut background_pause: watch::Receiver<bool>,
-    max_concurrent: usize,
+    mut active_limit: watch::Receiver<usize>,
     shutdown_timeout: Duration,
     services: DispatchServices,
 ) -> Result<(), CoreError> {
@@ -328,7 +346,7 @@ async fn run_dispatcher(
                 finish_queued(request, CoreError::TaskCancelled, &state, &events);
             }
         }
-        if active < max_concurrent {
+        if active < *active_limit.borrow() {
             if let Some(request) = next_ready(
                 &mut queues,
                 &mut high_burst,
@@ -347,6 +365,7 @@ async fn run_dispatcher(
             biased;
             _ = shutdown.changed() => {},
             _ = background_pause.changed() => {},
+            _ = active_limit.changed() => {},
             result = running.join_next(), if active > 0 => {
                 if let Some(result) = result {
                     active -= 1;
@@ -355,13 +374,13 @@ async fn run_dispatcher(
                     }
                 }
             },
-            Some(request) = high[0].recv(), if active < max_concurrent => {
+            Some(request) = high[0].recv(), if active < *active_limit.borrow() => {
                 if dispatch(request, &mut running, &shutdown, &state, &errors, &events) { active += 1; }
             },
-            Some(request) = normal[0].recv(), if active < max_concurrent => {
+            Some(request) = normal[0].recv(), if active < *active_limit.borrow() => {
                 if dispatch(request, &mut running, &shutdown, &state, &errors, &events) { active += 1; }
             },
-            Some(request) = low[0].recv(), if active < max_concurrent && !*background_pause.borrow() => {
+            Some(request) = low[0].recv(), if active < *active_limit.borrow() && !*background_pause.borrow() => {
                 if dispatch(request, &mut running, &shutdown, &state, &errors, &events) { active += 1; }
             },
         }

@@ -1,4 +1,4 @@
-import type { CoreStatus, RuntimeCapabilities, CrashReport } from '@ilsta/contracts';
+import type { CoreStatus, RuntimeCapabilities, CrashReport, UserPreferences } from '@ilsta/contracts';
 import type { ReactNode } from 'react';
 import { Activity, AppWindow, ArrowRight, BatteryCharging, ChevronRight, Cloud, Cpu, Download, Fan, FolderClock, Gamepad2, HardDrive, Info, Layers3, LockKeyhole, MemoryStick, Monitor, Settings2, Shield, Sparkles, Wifi, Wrench } from 'lucide-react';
 import DigitalPC from './DigitalPC';
@@ -12,7 +12,7 @@ import { findRouteLabel, findSection } from './navigation';
 
 type Navigate = (route: string) => void;
 type Common = { route: string; status: CoreStatus | null; capabilities: RuntimeCapabilities | null; navigate: Navigate };
-type SettingsProps = Common & { theme: 'dark' | 'light'; onTheme: (value: 'dark' | 'light') => void; reducedMotion: boolean; onMotion: (value: boolean) => void; crashCollection: boolean; onCrashCollection: (value: boolean) => void; preferencesAvailable: boolean; crashReports: CrashReport[]; crashReportsError: boolean; deletingCrashReport: boolean; onDeleteCrashReport: (id: string) => Promise<void>; onExportCrashReport: (id: string) => Promise<void>; crashExportPath: string };
+type SettingsProps = Common & { theme: 'dark' | 'light'; onTheme: (value: 'dark' | 'light') => void; reducedMotion: boolean; onMotion: (value: boolean) => void; crashCollection: boolean; onCrashCollection: (value: boolean) => void; preferencesAvailable: boolean; profileSelection: NonNullable<UserPreferences['performance_profile']>; profilePending: boolean; profileError: boolean; onProfile: (value: NonNullable<UserPreferences['performance_profile']>) => void; crashReports: CrashReport[]; crashReportsError: boolean; deletingCrashReport: boolean; onDeleteCrashReport: (id: string) => Promise<void>; onExportCrashReport: (id: string) => Promise<void>; crashExportPath: string };
 
 const plannedPurpose: Record<string, string> = {
   'diagnostics/quick': 'Короткая проверка базовых показателей без изменения системы.',
@@ -160,9 +160,34 @@ function PrivacySettings({ crashCollection, onCrashCollection, preferencesAvaila
   </div>;
 }
 
+function PerformanceSettings({ capabilities, profileSelection, profilePending, profileError, preferencesAvailable, onProfile }: SettingsProps) {
+  const options = [
+    { id: 'auto', title: 'Автоматический', detail: 'Ядро выбирает профиль по характеристикам компьютера.' },
+    { id: 'lite', title: 'Lite', detail: 'Меньше эффектов, реже фоновые проверки и меньше нагрузка.' },
+    { id: 'balanced', title: 'Balanced', detail: 'Сбалансированное качество и расход ресурсов.' },
+    { id: 'performance', title: 'Performance', detail: 'Более детальная графика и расширенные бюджеты приложения.' },
+  ] as const;
+  return <div className="page settings-page">
+    <PageHeader eyebrow="Настройки" title="Производительность" description="Профиль ILSTA Care применяется сразу и сохраняется на этом компьютере." />
+    <Surface className="settings-panel"><h2>Режим работы</h2>
+      <p className="page-subtitle" role="status">Активный профиль ядра: {profileName(capabilities?.profile)}{capabilities?.power_saving ? ' · ограничен режимом питания' : ''}. Период фоновой проверки: {capabilities?.background_poll_seconds ?? '—'} с.</p>
+      <div className="profile-options" role="group" aria-label="Режим работы приложения">
+        {options.map((option) => <button key={option.id} className="profile-option" type="button" aria-pressed={profileSelection === option.id} disabled={!preferencesAvailable || profilePending} onClick={() => onProfile(option.id)}>
+          <span className="profile-option__indicator" aria-hidden="true" /><span><strong>{option.title}</strong><small>{option.detail}</small></span>
+        </button>)}
+      </div>
+      {!preferencesAvailable && <p role="status">Выбор доступен в установленном приложении при работающем локальном хранилище.</p>}
+      {profilePending && <p role="status">Применение профиля…</p>}
+      {profileError && <p role="alert">Не удалось применить и сохранить профиль. Предыдущий режим сохранён.</p>}
+      {capabilities && profileSelection !== 'auto' && capabilities.profile !== profileSelection && <p role="status">Выбранный профиль временно ограничен характеристиками компьютера или питанием от аккумулятора.</p>}
+    </Surface>
+  </div>;
+}
+
 function SettingsPage(props: SettingsProps) {
   const { route, status, capabilities, theme, onTheme, reducedMotion, onMotion } = props;
   if (route === 'settings/privacy') return <PrivacySettings {...props} />;
+  if (route === 'settings/performance') return <PerformanceSettings {...props} />;
   if (route === 'settings') return <div className="page settings-page">
     <PageHeader eyebrow="Настройки" title="Общие" description="Общие параметры приложения и состояние локального ядра." />
     <Surface className="settings-panel"><h2>Параметры приложения</h2>

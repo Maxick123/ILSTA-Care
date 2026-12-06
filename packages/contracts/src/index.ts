@@ -69,6 +69,7 @@ export interface UserPreferences {
   scale_percent: number;
   language: 'ru' | 'en';
   crash_collection: boolean;
+  performance_profile?: 'auto' | RuntimeCapabilities['profile'];
 }
 export interface PreferencesResponse {
   contract_version: 1;
@@ -83,7 +84,8 @@ export function isUserPreferences(value: unknown): value is UserPreferences {
     && typeof data.animations === 'boolean'
     && Number.isSafeInteger(data.scale_percent) && (data.scale_percent as number) >= 75 && (data.scale_percent as number) <= 200
     && ['ru', 'en'].includes(data.language as string)
-    && typeof data.crash_collection === 'boolean';
+    && typeof data.crash_collection === 'boolean'
+    && (data.performance_profile === undefined || ['auto', 'lite', 'balanced', 'performance'].includes(data.performance_profile as string));
 }
 export function isPreferencesResponse(value: unknown): value is PreferencesResponse {
   if (!value || typeof value !== 'object') return false;
