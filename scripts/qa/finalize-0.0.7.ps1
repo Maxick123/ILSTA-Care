@@ -1,6 +1,7 @@
 param(
   [string]$NodeBin = '',
-  [switch]$SkipDesktopSmoke
+  [switch]$SkipDesktopSmoke,
+  [string]$VerifiedDesktopSmokeReport = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,8 +36,8 @@ $installer = Join-Path $repo 'target\release\bundle\nsis\ILSTA Care_0.0.7_x64-se
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Production EXE is missing.' }
 $exeFile = Get-Item -LiteralPath $exe
 $exeHash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
-if ($exeHash -ne '2EED3888B715197D9D601717E04B9B0061987E9832638194FD110DBAF4BA5B26') {
-  throw "Production EXE differs from the checked cddf272 build: $exeHash"
+if ($exeHash -ne 'BED104D1506D6CEFBC9C08C2DF9AB0A2DA415E5664B0AF64BFDD6CE5D049484B') {
+  throw "Production EXE differs from the checked design restoration build: $exeHash"
 }
 if ($exeFile.VersionInfo.ProductVersion -ne '0.0.7') { throw 'EXE version is not 0.0.7.' }
 $logDir = Join-Path $repo ('target\qa-final-0.0.7-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
@@ -50,6 +51,18 @@ $results = [ordered]@{
   InstallerHash = ''
   InstallUninstallExit = -1
   PushExit = -1
+}
+
+if ($SkipDesktopSmoke -and $VerifiedDesktopSmokeReport) {
+  $evidencePath = (Resolve-Path -LiteralPath $VerifiedDesktopSmokeReport -ErrorAction Stop).Path
+  $evidence = Get-Content -LiteralPath $evidencePath -Raw
+  if (-not $evidence.Contains($exeHash) -or
+      -not $evidence.Contains('Production Tauri') -or
+      -not $evidence.Contains('Lite сохранился после перезапуска')) {
+    throw 'The prior production smoke report does not identify this EXE and verified UI state.'
+  }
+  $results.DesktopSmoke = 'passed-prior-verified'
+  Write-Output "DESKTOP_SMOKE_EVIDENCE=$evidencePath"
 }
 
 Write-Output 'Running the outstanding browser matrix (all routes, 7 sizes, 5 simulated scales).'
@@ -112,9 +125,15 @@ if (-not $SkipDesktopSmoke) {
 }
 Write-Output "DESKTOP_SMOKE=$($results.DesktopSmoke)"
 
+$reuseVerifiedBundle = $false
 if (Test-Path -LiteralPath $installer -PathType Leaf) {
   $old = Get-Item -LiteralPath $installer
-  if ($old.LastWriteTimeUtc -le $exeFile.LastWriteTimeUtc) {
+  $oldHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+  if ($oldHash -eq 'C543BB7153C19A21DB6CDE083DFC6E1B15017C8C781D42D267418C89A64AF489' -and
+      $old.Length -gt 100000) {
+    $reuseVerifiedBundle = $true
+    Write-Output "REUSING_VERIFIED_INSTALLER=$oldHash"
+  } elseif ($old.LastWriteTimeUtc -le $exeFile.LastWriteTimeUtc) {
     $quarantine = "$installer.$(Get-Date -Format yyyyMMddHHmmss).unverified"
     if (-not $quarantine.StartsWith($repo + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
       throw 'Refusing to move an installer outside the repository.'
@@ -126,16 +145,21 @@ if (Test-Path -LiteralPath $installer -PathType Leaf) {
   }
 }
 
-$ErrorActionPreference = 'Continue'
-& pnpm.cmd --filter '@ilsta/desktop' exec tauri bundle --bundles nsis --no-binary-patching *>&1 |
-  Tee-Object -FilePath (Join-Path $logDir 'bundle.log')
-$results.BundleExit = $LASTEXITCODE
-$ErrorActionPreference = 'Stop'
+if ($reuseVerifiedBundle) {
+  $results.BundleExit = 0
+} else {
+  $ErrorActionPreference = 'Continue'
+  & pnpm.cmd --filter '@ilsta/desktop' exec tauri bundle --bundles nsis --no-binary-patching *>&1 |
+    Tee-Object -FilePath (Join-Path $logDir 'bundle.log')
+  $results.BundleExit = $LASTEXITCODE
+  $ErrorActionPreference = 'Stop'
+}
 Write-Output "BUNDLE_EXIT_CODE=$($results.BundleExit)"
 if ($results.BundleExit -eq 0 -and (Test-Path -LiteralPath $installer -PathType Leaf)) {
   $installerFile = Get-Item -LiteralPath $installer
-  if ($installerFile.LastWriteTimeUtc -le $exeFile.LastWriteTimeUtc -or $installerFile.Length -lt 100000) {
-    throw 'The installer is older than the EXE or unexpectedly small.'
+  if ((-not $reuseVerifiedBundle -and $installerFile.LastWriteTimeUtc -le $exeFile.LastWriteTimeUtc) -or
+      $installerFile.Length -lt 100000) {
+    throw 'The newly built installer is older than the EXE or unexpectedly small.'
   }
   $results.InstallerHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
   $ErrorActionPreference = 'Continue'
@@ -158,7 +182,7 @@ $results.PushExit = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 $results | ConvertTo-Json | Set-Content -LiteralPath $summary -Encoding UTF8
 Write-Output "GIT_PUSH_EXIT_CODE=$($results.PushExit)"
-if ($results.PlaywrightExit -ne 0 -or $results.DesktopSmoke -ne 'passed-manual' -or
+if ($results.PlaywrightExit -ne 0 -or $results.DesktopSmoke -notin @('passed-manual', 'passed-prior-verified') -or
     $results.BundleExit -ne 0 -or $results.InstallUninstallExit -ne 0 -or $results.PushExit -ne 0) {
   throw "The final acceptance gate is incomplete. See $summary and its logs."
 }

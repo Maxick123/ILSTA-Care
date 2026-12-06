@@ -52,18 +52,33 @@ export default function DigitalPCVector({ active, selected, onHover, onSelect, o
 }) {
   const partProps = (id: PcPart) => ({ id, active: active === id, selected: selected === id, onHover, onSelect, onDismiss });
   return <svg className="digital-pc__vector" viewBox="0 0 680 540" role="group" aria-label="Схема типового ПК" xmlns="http://www.w3.org/2000/svg">
+    <defs aria-hidden="true">
+      <linearGradient id="pc-shell-material" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pc-stop--silver" /><stop offset=".055" className="pc-stop--edge" /><stop offset=".16" className="pc-stop--shell" /><stop offset=".72" className="pc-stop--front" /><stop offset=".94" className="pc-stop--shell" /><stop offset="1" className="pc-stop--silver" /></linearGradient>
+      <linearGradient id="pc-front-material" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" className="pc-stop--edge" /><stop offset=".16" className="pc-stop--front" /><stop offset=".78" className="pc-stop--chip" /><stop offset="1" className="pc-stop--detail" /></linearGradient>
+      <linearGradient id="pc-top-material" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="pc-stop--silver" /><stop offset=".2" className="pc-stop--top" /><stop offset="1" className="pc-stop--front" /></linearGradient>
+      <linearGradient id="pc-window-material" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pc-stop--window-highlight" /><stop offset=".38" className="pc-stop--window" /><stop offset="1" className="pc-stop--window-deep" /></linearGradient>
+      <linearGradient id="pc-board-material" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pc-stop--board-highlight" /><stop offset=".28" className="pc-stop--board" /><stop offset="1" className="pc-stop--window" /></linearGradient>
+      <linearGradient id="pc-metal-material" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pc-stop--silver" /><stop offset=".08" className="pc-stop--top" /><stop offset=".43" className="pc-stop--metal" /><stop offset=".87" className="pc-stop--front" /><stop offset="1" className="pc-stop--edge" /></linearGradient>
+      <linearGradient id="pc-fan-material" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pc-stop--silver" /><stop offset=".18" className="pc-stop--metal" /><stop offset=".75" className="pc-stop--front" /><stop offset="1" className="pc-stop--edge" /></linearGradient>
+      <linearGradient id="pc-glass-reflection" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pc-stop--reflection" /><stop offset=".45" className="pc-stop--reflection-clear" /><stop offset="1" className="pc-stop--reflection-clear" /></linearGradient>
+    </defs>
     <g className="pc-orbit" aria-hidden="true"><path d="M50 367 C-8 287 82 206 205 187 M393 91 C558 -2 680 49 665 173 C657 242 615 298 565 329 M606 392 C500 492 244 555 107 488" /><circle cx="607" cy="391" r="3" /></g>
+    <path d="M102 493 H601 L625 505 H118 Z" className="pc-case__ground" aria-hidden="true" />
     <path d="M65 79 Q65 65 79 65 H572 Q582 65 582 75 L626 86 V469 L582 480 H79 Q65 480 65 466 Z" className="pc-case__outer" />
     <path d="M582 75 L626 86 V469 L582 480 Z" className="pc-case__front" />
     <path d="M79 65 H572 Q579 65 582 75 L626 86 H105 Z" className="pc-case__top" />
     <path d="M83 91 Q83 84 90 84 H563 Q572 84 572 93 V452 Q572 459 565 459 H90 Q83 459 83 452 Z" className="pc-case__window" />
+    <path d="M99 102 H555 V449 H99 Z" className="pc-case__inner-rail" aria-hidden="true" />
+    <path d="M99 103 H555 M99 449 H555" className="pc-case__inner-bevel" aria-hidden="true" />
     <path d="M94 103 H555 M94 450 H555 M99 103 V450 M551 103 V450" className="pc-case__trim" />
     <path d="M99 480 V490 H151 L158 480 M502 480 L509 490 H557 V480" className="pc-case__feet" />
     <path d="M595 94 H611 M595 101 H611 M595 448 H611" className="pc-case__vent" />
+    <path d="M599 113 V432 M606 113 V432 M613 113 V432 M91 112 V443" className="pc-case__edge-detail" aria-hidden="true" />
     <circle cx="80" cy="81" r="3" className="pc-case__screw" /><circle cx="565" cy="81" r="3" className="pc-case__screw" />
     <circle cx="80" cy="465" r="3" className="pc-case__screw" /><circle cx="565" cy="465" r="3" className="pc-case__screw" />
 
     <path d="M142 109 H449 L476 135 V393 H142 Z" className="pc-board" />
+    <path d="M148 116 H443 L468 139 V383 M150 388 H465" className="pc-board__bevel" aria-hidden="true" />
     <path d="M449 109 V135 H476 M163 128 H276 M163 137 H235 M163 147 H214 M443 154 H462 M443 164 H462" className="pc-board__silk" />
     <path d="M172 177 H203 V199 H226 M172 188 H194 V213 H226 M176 286 H210 V267 H228 M173 303 H222 V289 H250 M364 165 H371 V125 H421 M364 181 H381 V139 H438 M366 270 H422 V308 H461 M367 282 H407 V321 H454 M200 315 H200 V335 M216 315 V327 H247 M427 236 H460 V254 M420 249 H450 V266 M258 294 V324 H289" className="pc-board__trace" />
     {[0, 1, 2, 3, 4].map((index) => <path key={index} d={`M153 ${222 + index * 13} H174 M449 ${195 + index * 15} H465`} className="pc-board__port" />)}
@@ -73,6 +88,7 @@ export default function DigitalPCVector({ active, selected, onHover, onSelect, o
     <Part {...partProps('cpu')}>
       <path d="M221 174 H315 L323 182 V276 L315 284 H221 L213 276 V182 Z" className="pc-part__surface pc-cpu__socket" />
       <path d="M231 188 H305 L310 193 V264 L305 269 H231 L226 264 V193 Z" className="pc-cpu__plate" />
+      <path d="M231 189 H305 L300 196 H234 L229 258 V195 Z" className="pc-component__light" aria-hidden="true" />
       <path d="M244 201 H292 V255 H244 Z" className="pc-cpu__die" />
       <path d="M251 211 H285 M251 220 H285 M251 229 H285 M251 238 H285 M251 247 H285" className="pc-cpu__fins" />
       <text x="268" y="267" textAnchor="middle" className="pc-part__label">CPU</text>
@@ -98,6 +114,7 @@ export default function DigitalPCVector({ active, selected, onHover, onSelect, o
     <Part {...partProps('gpu')}>
       <path d="M169 317 H423 L446 329 V392 L424 404 H169 L157 394 V329 Z" className="pc-part__surface pc-gpu__shroud" />
       <path d="M173 324 H416 L435 333 V387 L418 397 H173 Z" className="pc-gpu__face" />
+      <path d="M174 326 H416 L427 333 H182 L175 342 Z" className="pc-component__light" aria-hidden="true" />
       <Fan cx={243} cy={361} radius={28} /><Fan cx={352} cy={361} radius={28} />
       <text x="298" y="332" textAnchor="middle" className="pc-part__label">GPU</text>
       <circle cx="298" cy="360" r="21" className="pc-marker__ring" aria-hidden="true" />
@@ -133,5 +150,7 @@ export default function DigitalPCVector({ active, selected, onHover, onSelect, o
       <rect x="500" y="108" width="99" height="347" className="pc-part__hit" />
       <rect x="315" y="164" width="46" height="127" className="pc-part__hit" />
     </Part>
+    <path d="M91 94 H559 L545 116 H179 L100 316 V119 Z" className="pc-case__reflection" aria-hidden="true" />
+    <path d="M103 106 H551 M103 444 H551" className="pc-case__glass-edge" aria-hidden="true" />
   </svg>;
 }

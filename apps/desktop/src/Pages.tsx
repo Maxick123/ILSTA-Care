@@ -162,7 +162,7 @@ function PrivacySettings({ crashCollection, onCrashCollection, preferencesAvaila
 
 function PerformanceSettings({ capabilities, profileSelection, profilePending, profileError, preferencesAvailable, onProfile }: SettingsProps) {
   const options = [
-    { id: 'auto', title: 'Автоматический', detail: 'Ядро выбирает профиль по характеристикам компьютера.' },
+    { id: 'auto', title: 'Автоматический', detail: 'Ядро учитывает доступные данные процессора, памяти и питания.' },
     { id: 'lite', title: 'Lite', detail: 'Меньше эффектов, реже фоновые проверки и меньше нагрузка.' },
     { id: 'balanced', title: 'Balanced', detail: 'Сбалансированное качество и расход ресурсов.' },
     { id: 'performance', title: 'Performance', detail: 'Более детальная графика и расширенные бюджеты приложения.' },
@@ -170,7 +170,7 @@ function PerformanceSettings({ capabilities, profileSelection, profilePending, p
   return <div className="page settings-page">
     <PageHeader eyebrow="Настройки" title="Производительность" description="Профиль ILSTA Care применяется сразу и сохраняется на этом компьютере." />
     <Surface className="settings-panel"><h2>Режим работы</h2>
-      <p className="page-subtitle" role="status">Активный профиль ядра: {profileName(capabilities?.profile)}{capabilities?.power_saving ? ' · ограничен режимом питания' : ''}. Период фоновой проверки: {capabilities?.background_poll_seconds ?? '—'} с.</p>
+      <p className="page-subtitle" role="status">Выбран: {profileSelection === 'auto' ? 'Автоматический' : profileName(profileSelection)} · Активен в ядре: {profileName(capabilities?.profile)}{capabilities?.power_saving ? ' · ограничен режимом питания' : ''}. Период фоновой проверки: {capabilities?.background_poll_seconds ?? '—'} с.</p>
       <div className="profile-options" role="group" aria-label="Режим работы приложения">
         {options.map((option) => <button key={option.id} className="profile-option" type="button" aria-pressed={profileSelection === option.id} disabled={!preferencesAvailable || profilePending} onClick={() => onProfile(option.id)}>
           <span className="profile-option__indicator" aria-hidden="true" /><span><strong>{option.title}</strong><small>{option.detail}</small></span>
@@ -179,7 +179,7 @@ function PerformanceSettings({ capabilities, profileSelection, profilePending, p
       {!preferencesAvailable && <p role="status">Выбор доступен в установленном приложении при работающем локальном хранилище.</p>}
       {profilePending && <p role="status">Применение профиля…</p>}
       {profileError && <p role="alert">Не удалось применить и сохранить профиль. Предыдущий режим сохранён.</p>}
-      {capabilities && profileSelection !== 'auto' && capabilities.profile !== profileSelection && <p role="status">Выбранный профиль временно ограничен характеристиками компьютера или питанием от аккумулятора.</p>}
+      {capabilities && profileSelection !== 'auto' && capabilities.profile !== profileSelection && <p role="status">Выбранный профиль ограничен {capabilities.power_saving ? 'режимом питания' : 'доступными данными процессора или памяти'}. Приложение использует лимиты активного профиля.</p>}
     </Surface>
   </div>;
 }

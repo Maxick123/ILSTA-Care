@@ -7,6 +7,7 @@ import { findSection, isKnownRoute, sections, type SectionDefinition } from './n
 import './design/tokens.css';
 import './styles.css';
 import './responsive.css';
+import './design/materials.css';
 
 type AppProps = {
   readStatus?: () => Promise<CoreStatus>;
