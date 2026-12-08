@@ -9,7 +9,7 @@ test('vector components provide pointer and keyboard details without invented te
   await installIpcFixture(page, 'lite');
   await page.goto('/#/dashboard');
   await expect(page.getByRole('group', { name: 'Схема типового ПК' })).toBeVisible();
-  await expect(page.locator('.pc-part[role="button"]')).toHaveCount(6);
+  await expect(page.locator('.pc-part[role="button"]')).toHaveCount(8);
   await expect(page.locator('.hardware-hotspot, .digital-pc__schematic, .digital-pc img')).toHaveCount(0);
 
   const gpu = page.getByRole('button', { name: 'Посмотреть: Видеокарта' });
@@ -31,8 +31,11 @@ test('vector components provide pointer and keyboard details without invented te
   await expect(page.getByRole('region', { name: 'Сведения: Процессор' })).toHaveCount(0);
   await expect(page.getByText('92%')).toHaveCount(0);
   await expect(page.getByText('Схематичная модель · состав устройства пока не определён')).toBeVisible();
-  const idle = await page.evaluate(() => ({ animations: document.getAnimations().filter((animation) => animation.playState === 'running').length, images: document.images.length }));
-  expect(idle).toEqual({ animations: 0, images: 0 });
+  const visible = await page.evaluate(() => ({ animations: document.getAnimations().filter((animation) => animation.playState === 'running').length, images: document.images.length }));
+  expect(visible.images).toBe(0);
+  expect(visible.animations).toBeLessThanOrEqual(7);
+  await page.goto('/#/diagnostics');
+  expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length)).toBe(0);
 });
 
 test('Lite layout remains legible in both themes and simulated Windows scales', async ({ browser }) => {

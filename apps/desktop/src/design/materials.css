@@ -1,4 +1,4 @@
-/* Static materials: one composited SVG, no blur, no perpetual animation. */
+/* Static materials: one SVG, no blur; profile motion is scoped to visibility below. */
 .app-shell[data-theme='dark'] {
   --text-secondary: #bac2ce;
   --text-muted: #9da8b8;
@@ -148,6 +148,50 @@
 .app-shell .diagnostic-orb__ring small,
 .app-shell .performance-gauge__ring small { font-size: clamp(12px, 1vw, 15px); }
 .app-shell .performance-gauge__ring span { font-size: clamp(62px, 6vw, 88px); }
+
+/* Profile-specific motion runs only while the model and the app are visible. */
+.digital-pc__vector { transform: perspective(1050px) rotateX(var(--pc-tilt-x, 0deg)) rotateY(var(--pc-tilt-y, 0deg)); }
+.app-shell[data-user-motion='normal'] .digital-pc__vector { transition: transform 300ms ease-out; }
+.pc-marker__ring, .pc-marker__cross { display: none; }
+.pc-illumination { fill: none; stroke: var(--pc-edge); stroke-width: 2; opacity: .22; pointer-events: none; }
+.app-shell[data-profile='lite'] .pc-illumination { stroke-width: 1; opacity: .15; }
+.app-shell[data-profile='balanced'] .pc-illumination { opacity: .42; }
+.app-shell[data-profile='performance'] .pc-illumination { stroke: url(#pc-rgb); stroke-width: 3; opacity: .8; }
+.app-shell[data-profile='lite'] .pc-board__trace, .app-shell[data-profile='lite'] .pc-case__glass-edge { opacity: .35; }
+.app-shell[data-profile='balanced'] .pc-board__trace { opacity: .56; }
+.app-shell[data-profile='performance'] .pc-case__glass-edge { stroke-width: 1.5; opacity: .9; }
+.app-shell[data-profile='performance'] .pc-case__ground { fill: rgba(0, 0, 0, .34); }
+.app-shell[data-profile='performance'] .pc-fan__rim { stroke-width: 1.8; }
+.pc-balanced-detail, .pc-premium-detail { display: none; pointer-events: none; }
+.app-shell[data-profile='balanced'] .pc-balanced-detail,
+.app-shell[data-profile='performance'] .pc-balanced-detail,
+.app-shell[data-profile='performance'] .pc-premium-detail { display: inline; }
+.pc-detail__frame { fill: rgba(194, 207, 225, .08); stroke: var(--pc-edge); stroke-width: .8; }
+.pc-detail__etch { fill: none; stroke: var(--pc-edge); stroke-width: .75; opacity: .48; }
+.pc-detail__reflection { fill: none; stroke: var(--platinum); stroke-width: 1.2; opacity: .34; }
+.pc-detail__machined, .pc-detail__circuit { fill: none; stroke: var(--pc-edge); stroke-width: .85; opacity: .57; }
+.pc-detail__fan-halo { fill: none; stroke: url(#pc-rgb); stroke-width: 2.2; opacity: .65; }
+.pc-detail__front-glint { fill: none; stroke: var(--platinum); stroke-width: 1.5; opacity: .62; }
+@keyframes pc-fan-spin { to { transform: rotate(360deg); } }
+@keyframes pc-light-breathe { 50% { opacity: .4; } }
+.app-shell[data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation: pc-fan-spin 9s linear infinite; }
+.app-shell[data-profile='lite'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation-duration: 18s; animation-timing-function: steps(72); }
+.app-shell[data-profile='balanced'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation-timing-function: steps(180); }
+.app-shell[data-profile='performance'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation-duration: 5s; }
+.app-shell[data-profile='performance'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-illumination { animation: pc-light-breathe 5s ease-in-out infinite; }
+.app-shell[data-profile='balanced'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-illumination { animation: pc-light-breathe 8s steps(80) infinite; }
+.app-shell[data-profile='lite'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-illumination { animation: pc-light-breathe 12s steps(24) infinite; }
+.component-inspector__facts { margin: 8px 0; display: grid; gap: 4px; max-height: min(220px, 35vh); overflow-y: auto; }
+.component-inspector__facts > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--material-hairline); padding-top: 4px; font-size: 11px; }
+.component-inspector__facts dt { color: var(--text-secondary); }
+.component-inspector__facts dd { color: var(--text-primary); margin: 0; text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  .digital-pc__vector { transform: none !important; transition: none !important; }
+  .digital-pc .pc-fan__rotor, .digital-pc .pc-illumination { animation: none !important; }
+}
+.app-shell[data-user-motion='reduced'] .digital-pc__vector { transform: none; transition: none; }
+.app-shell[data-user-motion='reduced'] .digital-pc .pc-fan__rotor,
+.app-shell[data-user-motion='reduced'] .digital-pc .pc-illumination { animation: none; }
 @container workspace (max-width: 850px) {
   .app-shell .diagnostic-orb__ring,
   .app-shell .performance-gauge__ring { width: min(100%, clamp(225px, 38cqw, 345px)); }

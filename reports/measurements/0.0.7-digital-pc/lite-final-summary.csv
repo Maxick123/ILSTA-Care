@@ -1,0 +1,3 @@
+"Label","StartedUtc","CheckpointSeconds","ActualSeconds","RootPid","Alive","ProcessCount","PrivateMiB","WorkingSetMiB","GpuDedicatedMiB","GpuSharedMiB","GpuCommittedMiB","WindowWidth","WindowHeight","Title","WindowHandle","CpuDeltaSeconds","CpuPercentOneCore"
+"lite-final","2026-12-08T23:05:37.2432783Z","10","10,01","17508","True","7","146,7","315,46","113,45","1,52","73,5","1456","939","ILSTA Care","199140","0",
+"lite-final","2026-12-08T23:05:37.2432783Z","60","60","17508","True","7","185,36","382,59","34,18","1,39","37,22","1456","939","ILSTA Care","199140","1","2"
