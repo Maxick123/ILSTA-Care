@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -6,7 +7,8 @@ use ilsta_core::{
     adaptive::current_battery_power,
     feedback::{self, FeedbackDraft, FeedbackPreview, FeedbackReport},
     storage::{
-        AuditRecord, DurableEvent, EventKind, LocalStore, PerformancePreference, UserPreferences,
+        AuditRecord, DurableEvent, EventKind, LocalStore, PerformancePreference, StorageError,
+        UserPreferences,
     },
     Action, Capabilities, CoreRuntime, RuntimeConfig,
 };
@@ -16,7 +18,32 @@ use tauri::Manager;
 pub mod crash_reporter;
 use crash_reporter::CrashWatchState;
 
-struct PreferencesState(Option<Arc<LocalStore>>);
+struct PreferencesState {
+    root: Option<PathBuf>,
+    store: Mutex<Option<Arc<LocalStore>>>,
+    recovery_pending: AtomicBool,
+}
+impl PreferencesState {
+    fn get(&self) -> Result<Arc<LocalStore>, &'static str> {
+        let mut current = self
+            .store
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(store) = current.as_ref() {
+            return Ok(Arc::clone(store));
+        }
+        let root = self
+            .root
+            .as_ref()
+            .ok_or("Local data directory is unavailable.")?;
+        let store = Arc::new(LocalStore::open(root).map_err(|error| match error {
+            StorageError::Locked => "Local data is in use by another ILSTA Care process.",
+            _ => "Local data could not be opened safely.",
+        })?);
+        *current = Some(Arc::clone(&store));
+        Ok(store)
+    }
+}
 struct FeedbackState(Arc<Mutex<()>>);
 
 #[derive(Serialize)]
@@ -75,7 +102,7 @@ fn read_audit(
         .policy()
         .authorize_read("main", Action::ReadAudit)
         .map_err(|_| "Read permission denied")?;
-    let store = storage.0.as_ref().ok_or("Local journal is unavailable.")?;
+    let store = storage.get()?;
     Ok(AuditResponse {
         contract_version: 1,
         entries: store.snapshot().audit,
@@ -115,7 +142,7 @@ fn read_feedback(
         .policy()
         .authorize_read("main", Action::ReadFeedback)
         .map_err(|_| "Read permission denied")?;
-    let store = storage.0.as_ref().ok_or("Local feedback is unavailable.")?;
+    let store = storage.get()?;
     let reports = feedback::list(store.root()).map_err(|_| "Local feedback is unavailable.")?;
     let queued_ids = store
         .snapshot()
@@ -147,7 +174,7 @@ async fn queue_feedback(
         .policy()
         .authorize_preference_write("main", Action::QueueFeedback)
         .map_err(|_| "Queue permission denied")?;
-    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let store = storage.get()?;
     let lock = Arc::clone(&feedback_state.0);
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
@@ -190,7 +217,7 @@ async fn save_feedback(
         .policy()
         .authorize_preference_write("main", Action::SaveFeedback)
         .map_err(|_| "Write permission denied")?;
-    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let store = storage.get()?;
     let lock = Arc::clone(&feedback_state.0);
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
@@ -222,7 +249,7 @@ async fn export_feedback(
         .policy()
         .authorize_preference_write("main", Action::ExportFeedback)
         .map_err(|_| "Export permission denied")?;
-    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let store = storage.get()?;
     tauri::async_runtime::spawn_blocking(move || {
         let path =
             feedback::export(store.root(), &id).map_err(|_| "Export could not be created.")?;
@@ -253,7 +280,7 @@ async fn delete_feedback(
         .policy()
         .authorize_preference_write("main", Action::DeleteFeedback)
         .map_err(|_| "Delete permission denied")?;
-    let store = Arc::clone(storage.0.as_ref().ok_or("Local feedback is unavailable.")?);
+    let store = storage.get()?;
     let lock = Arc::clone(&feedback_state.0);
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
@@ -283,7 +310,7 @@ fn read_crash_reports(
         .policy()
         .authorize_read("main", Action::ReadCrashReports)
         .map_err(|_| "Read permission denied")?;
-    let store = storage.0.as_ref().ok_or("Local reports are unavailable.")?;
+    let store = storage.get()?;
     Ok(CrashReportsResponse {
         contract_version: 1,
         reports: crash_reporter::list(store.root())
@@ -308,7 +335,7 @@ fn delete_crash_report(
         .policy()
         .authorize_preference_write("main", Action::DeleteCrashReport)
         .map_err(|_| "Delete permission denied")?;
-    let store = storage.0.as_ref().ok_or("Local reports are unavailable.")?;
+    let store = storage.get()?;
     crash_reporter::delete(store.root(), &id).map_err(|_| "Report could not be deleted.")?;
     store
         .record_local_action("delete_crash_report", "allowed")
@@ -329,7 +356,7 @@ fn export_crash_report(
         .policy()
         .authorize_preference_write("main", Action::ExportCrashReport)
         .map_err(|_| "Export permission denied")?;
-    let store = storage.0.as_ref().ok_or("Local reports are unavailable.")?;
+    let store = storage.get()?;
     let path =
         crash_reporter::export(store.root(), &id).map_err(|_| "Export could not be created.")?;
     store
@@ -346,6 +373,7 @@ fn read_preferences(
     window: tauri::WebviewWindow,
     runtime: tauri::State<'_, Arc<CoreRuntime>>,
     storage: tauri::State<'_, PreferencesState>,
+    watcher: tauri::State<'_, Arc<CrashWatchState>>,
 ) -> Result<PreferencesResponse, &'static str> {
     if window.label() != "main" {
         return Err("This window cannot read preferences.");
@@ -354,10 +382,16 @@ fn read_preferences(
         .policy()
         .authorize_read("main", Action::ReadPreferences)
         .map_err(|_| "Read permission denied")?;
-    let store = storage
-        .0
-        .as_ref()
-        .ok_or("Local preferences are unavailable.")?;
+    let store = storage.get()?;
+    if storage.recovery_pending.swap(false, Ordering::AcqRel) {
+        let saved = store.snapshot().preferences;
+        let _ = runtime.apply_profile(saved.performance_profile);
+        if saved.crash_collection && crash_reporter::enable(&watcher, store.root()).is_err() {
+            let mut disabled = saved;
+            disabled.crash_collection = false;
+            let _ = store.set_preferences(disabled);
+        }
+    }
     Ok(PreferencesResponse {
         contract_version: 1,
         preferences: store.snapshot().preferences,
@@ -380,12 +414,7 @@ async fn write_preferences(
         .policy()
         .authorize_preference_write("main", Action::WritePreferences)
         .map_err(|_| "Write permission denied")?;
-    let store = Arc::clone(
-        storage
-            .0
-            .as_ref()
-            .ok_or("Local preferences are unavailable.")?,
-    );
+    let store = storage.get()?;
     let stored = preferences.clone();
     let watcher = Arc::clone(watcher.inner());
     tauri::async_runtime::spawn_blocking(move || {
@@ -435,12 +464,7 @@ async fn set_runtime_profile(
         .policy()
         .consume(confirmation, Action::SetRuntimeProfile)
         .map_err(|_| "Profile authorization expired.")?;
-    let store = Arc::clone(
-        storage
-            .0
-            .as_ref()
-            .ok_or("Local preferences are unavailable.")?,
-    );
+    let store = storage.get()?;
     let watcher = Arc::clone(watcher.inner());
     let runtime = Arc::clone(runtime.inner());
     tauri::async_runtime::spawn_blocking(move || {
@@ -525,10 +549,9 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .manage(crash_watcher)
         .manage(FeedbackState(Arc::new(Mutex::new(()))))
         .setup(move |app| {
-            let storage = app
-                .path()
-                .app_local_data_dir()
-                .ok()
+            let root = app.path().app_local_data_dir().ok();
+            let storage = root
+                .as_ref()
                 .and_then(|path| LocalStore::open(path).ok())
                 .map(Arc::new);
             if let Some(store) = storage.as_ref() {
@@ -542,7 +565,11 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                     let _ = store.set_preferences(preferences);
                 }
             }
-            app.manage(PreferencesState(storage));
+            app.manage(PreferencesState {
+                root,
+                recovery_pending: AtomicBool::new(storage.is_none()),
+                store: Mutex::new(storage),
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -582,4 +609,30 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         })
         .run(tauri::generate_context!())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preferences_reopen_after_another_writer_releases_the_directory() {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("ilsta-preferences-retry-{unique}"));
+        let first = LocalStore::open(&root).unwrap();
+        let state = PreferencesState {
+            root: Some(root.clone()),
+            store: Mutex::new(None),
+            recovery_pending: AtomicBool::new(true),
+        };
+        assert!(state.get().is_err());
+        drop(first);
+        assert!(state.get().is_ok());
+        assert!(state.get().is_ok());
+        drop(state);
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

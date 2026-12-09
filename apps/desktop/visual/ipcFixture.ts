@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 
-export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced' | 'performance' = 'balanced') {
-  await page.addInitScript((selectedProfile) => {
+export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced' | 'performance' = 'balanced', preferenceReadFailures = 0) {
+  await page.addInitScript(({ selectedProfile, preferenceReadFailures }) => {
+    let remainingReadFailures = preferenceReadFailures;
     const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.7', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
     const capabilities = {
       contract_version: 1,
@@ -27,7 +28,10 @@ export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced'
       value: { invoke: async (command: string, args?: Record<string, unknown>) => {
         if (command === 'core_status') return coreStatus;
         if (command === 'runtime_capabilities') return capabilities;
-        if (command === 'read_preferences') return { contract_version: 1, preferences };
+        if (command === 'read_preferences') {
+          if (remainingReadFailures-- > 0) throw new Error('Local data is in use by another ILSTA Care process.');
+          return { contract_version: 1, preferences };
+        }
         if (command === 'write_preferences') {
           preferences = args?.preferences as typeof preferences;
           localStorage.setItem('ilsta.test.preferences', JSON.stringify(preferences));
@@ -46,5 +50,5 @@ export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced'
         throw new Error(`Unknown test command: ${command}`);
       } },
     });
-  }, profile);
+  }, { selectedProfile: profile, preferenceReadFailures });
 }
