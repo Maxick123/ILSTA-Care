@@ -14,6 +14,35 @@ const parts: { part: PcPart; shape: string; fillRule?: 'evenodd' }[] = [
   { part: 'fans', shape: 'M 1115 316 A 88 140 0 1 1 939 316 A 88 140 0 1 1 1115 316 Z M 1117 614 A 89 142 0 1 1 939 614 A 89 142 0 1 1 1117 614 Z M 1118 914 A 90 145 0 1 1 938 914 A 90 145 0 1 1 1118 914 Z' },
 ];
 
+const refinedParts = new Set<PcPart>(['motherboard', 'cpu', 'cooling', 'fans', 'storage']);
+
+// Decorative contours are separate from the transparent hit shapes. Their
+// coordinates follow visible edges in the unmodified source photograph.
+function RefinedHighlight({ part }: { part: PcPart }) {
+  if (part === 'cpu') return <g className="digital-pc__highlight" aria-hidden="true">
+    <path d="M 424 394 Q 418 425 418 463 L 418 522 Q 421 546 436 559 M 604 399 Q 615 428 615 458 L 615 513 Q 612 541 598 556" />
+    <path className="digital-pc__highlight-soft" d="M 427 408 Q 422 454 424 516 M 607 415 Q 612 463 605 519" />
+  </g>;
+  if (part === 'cooling') return <g className="digital-pc__highlight" aria-hidden="true">
+    <path d="M 351 354 L 385 340 L 425 337 L 428 576 L 389 583 L 354 576 Z M 433 357 Q 440 342 458 336 L 566 333 Q 593 339 607 359 L 613 535 Q 602 568 578 580 L 461 584 Q 440 577 430 558 Z" />
+    <path d="M 396 580 Q 394 605 409 615 Q 418 621 428 616 M 412 578 Q 410 604 426 615 Q 437 621 448 615 M 429 579 Q 427 603 441 614 Q 455 622 465 615 M 447 582 Q 448 603 460 612 Q 472 620 482 614" />
+  </g>;
+  if (part === 'motherboard') return <g className="digital-pc__highlight digital-pc__highlight--board" aria-hidden="true">
+    <path d="M 345 334 L 732 301 Q 754 297 758 315 M 770 325 L 770 398 M 775 532 L 779 619 M 782 752 L 781 850 L 721 852 M 695 856 L 388 858 L 355 839 L 353 777 M 352 625 L 351 589 M 349 358 L 348 430" />
+    <path className="digital-pc__highlight-soft" d="M 727 333 L 747 331 L 750 375 M 740 541 L 751 537 L 751 587 M 717 777 L 747 776 L 747 823 M 390 800 L 393 828 L 425 837" />
+  </g>;
+  if (part === 'fans') return <g className="digital-pc__highlight digital-pc__highlight--fans" aria-hidden="true">
+    <ellipse cx="1028" cy="315" rx="80" ry="140" />
+    <ellipse cx="1028" cy="615" rx="81" ry="140" />
+    <ellipse cx="1028" cy="916" rx="82" ry="141" />
+  </g>;
+  if (part === 'storage') return <g className="digital-pc__highlight" aria-hidden="true">
+    <path d="M 440 818 L 479 795 L 547 792 L 564 801 L 545 832 L 497 838 L 442 838 Z" />
+    <path className="digital-pc__highlight-soft" d="M 452 821 L 483 802 L 531 798 M 455 833 L 517 832" />
+  </g>;
+  return null;
+}
+
 export default function DigitalPCImage({ active, selected, onHover, onSelect, onDismiss }: {
   active: PcPart | null;
   selected: PcPart | null;
@@ -45,7 +74,8 @@ export default function DigitalPCImage({ active, selected, onHover, onSelect, on
           if (event.key === 'Escape') { event.preventDefault(); onDismiss(); }
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(part); }
         }}>
-        <path d={shape} fillRule={fillRule} />
+        <path className={`digital-pc__hit${refinedParts.has(part) ? ' digital-pc__hit--refined' : ''}`} d={shape} fillRule={fillRule} />
+        {refinedParts.has(part) && <RefinedHighlight part={part} />}
       </g>)}
     </svg>
     </div>

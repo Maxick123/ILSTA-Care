@@ -30,7 +30,7 @@ for (const profile of ['lite', 'balanced', 'performance'] as const) {
     await expect(page.getByRole('button', { name: 'Посмотреть: Вентиляторы' })).toHaveCount(1);
     if (profile !== 'lite') {
       await expect(page.locator('.digital-pc__parts circle')).toHaveCount(0);
-      expect(await page.locator('.digital-pc__part').first().locator('path').evaluate((node) => getComputedStyle(node).stroke)).toBe('rgba(0, 0, 0, 0)');
+      expect(await page.locator('.digital-pc__part').first().locator('.digital-pc__hit').evaluate((node) => getComputedStyle(node).stroke)).toBe('rgba(0, 0, 0, 0)');
     }
     await page.screenshot({ path: path.join(output, `${profile}-home.png`), animations: 'disabled' });
     if (profile === 'lite') await page.getByRole('button', { name: 'Посмотреть: Видеокарта' }).hover();
@@ -78,6 +78,31 @@ test('all component regions expose their own facts on hover', async ({ page }) =
     await page.screenshot({ path: path.join(output, `balanced-${part}-highlight.png`), animations: 'disabled' });
   }
 });
+
+for (const profile of ['balanced', 'performance'] as const) {
+  test(`${profile}: precise highlights on overview and My Computer`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await installIpcFixture(page, profile);
+    await mkdir(output, { recursive: true });
+    const highlights = [
+      ['cpu', 'Процессор'], ['cooling', 'Охлаждение'], ['motherboard', 'Материнская плата'],
+      ['fans', 'Вентиляторы'], ['storage', 'Накопители'],
+    ] as const;
+    for (const [route, name] of [['dashboard', 'overview'], ['dashboard/computer', 'computer']] as const) {
+      await page.goto(`/#/${route}`);
+      await expect(page.locator('.digital-pc__image')).toBeVisible();
+      for (const [part, label] of highlights) {
+        const hotspot = page.locator(`.digital-pc__part[data-part="${part}"]`);
+        await hotspot.focus();
+        await expect(page.getByRole('region', { name: `Сведения: ${label}` })).toBeVisible();
+        await expect(page.locator(`.digital-pc__connector[data-part="${part}"] path`)).toHaveAttribute('d', /^M /);
+        expect(await hotspot.locator('.digital-pc__hit').evaluate((node) => getComputedStyle(node).fill)).toBe('rgba(0, 0, 0, 0)');
+        expect(await hotspot.locator('.digital-pc__highlight').evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
+        await page.screenshot({ path: path.join(output, `${profile}-${name}-${part}-refined.png`), animations: 'disabled' });
+      }
+    }
+  });
+}
 
 test('image remains legible in light theme and a small window', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 480 });
