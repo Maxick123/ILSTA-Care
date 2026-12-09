@@ -82,7 +82,7 @@ function Computer({ capabilities }: Common) {
     <PageHeader eyebrow="ILSTA Care / Мой компьютер" title="Мой компьютер" description="Интерактивная карта компонентов и их состояния." />
     <DigitalPC capabilities={capabilities} expanded />
     <div className="segmented-bar" role="group" aria-label="Представления компьютера">
-      <span className="segmented-bar__selected"><Monitor size={18} /> Компоненты</span><span><Fan size={18} /> Температуры · позже</span><span><Activity size={18} /> Состояние · позже</span>
+      <button type="button" className="segmented-bar__selected" aria-pressed="true"><Monitor size={18} /> Компоненты</button><button type="button" disabled><Fan size={18} /> Температуры · позже</button><button type="button" disabled><Activity size={18} /> Состояние · позже</button>
     </div>
   </div>;
 }

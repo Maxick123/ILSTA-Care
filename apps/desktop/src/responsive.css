@@ -177,3 +177,71 @@
   .summary-strip__item:last-child { border-bottom: 0; }
   .dashboard-actions .button { width: 100%; }
 }
+
+/* Home refinements: individual metal tiles, while Lite keeps its established strip. */
+.app-shell:not([data-profile='lite']) .dashboard-page .summary-strip {
+  gap: clamp(16px, 1.6cqw, 24px);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell:not([data-profile='lite']) .dashboard-page .summary-strip__item {
+  border: 1px solid var(--material-edge);
+  border-radius: 18px;
+  background: var(--material-raised);
+  box-shadow: inset 0 1px var(--material-highlight);
+  transition: background-color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
+}
+.app-shell[data-profile='performance'] .dashboard-page .summary-strip__item {
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .18), inset 0 1px var(--material-highlight);
+}
+.app-shell[data-profile='balanced'] .dashboard-page .summary-strip__item {
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .13), inset 0 1px var(--material-highlight);
+}
+.app-shell:not([data-profile='lite']) .dashboard-page .summary-strip__item:hover,
+.app-shell:not([data-profile='lite']) .dashboard-page .summary-strip__item:focus-visible {
+  border-color: var(--platinum);
+  background: var(--material-button);
+}
+
+/* The combined view control retains its footprint and internal dividers. */
+.computer-page .segmented-bar { border-radius: 18px; overflow: hidden; flex-wrap: nowrap; }
+.computer-page .segmented-bar button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px clamp(10px, 2cqw, 24px);
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  white-space: normal;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.computer-page .segmented-bar button:first-child { border-radius: 17px 0 0 17px; }
+.computer-page .segmented-bar button:last-child { border-right: 0; border-radius: 0 17px 17px 0; }
+.computer-page .segmented-bar button.segmented-bar__selected {
+  color: var(--text-primary);
+  background: var(--material-button);
+  box-shadow: inset 0 1px var(--material-highlight);
+}
+.computer-page .segmented-bar button:disabled { cursor: not-allowed; }
+.computer-page .segmented-bar button:focus-visible { outline: 2px solid var(--platinum); outline-offset: -3px; }
+@container workspace (max-width: 620px) {
+  .computer-page .segmented-bar button { gap: 5px; padding: 10px 6px; font-size: 11px; }
+  .computer-page .segmented-bar button svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .computer-page .segmented-bar button,
+  .app-shell:not([data-profile='lite']) .dashboard-page .summary-strip__item { transition: none; }
+}

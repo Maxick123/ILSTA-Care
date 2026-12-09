@@ -70,11 +70,13 @@ export default function DigitalPC({ capabilities, expanded = false, onDetails }:
     {useImage
       ? <DigitalPCImage {...modelProps} />
       : <DigitalPCVector {...modelProps} />}
-    {active && <div className="component-inspector" role="region" aria-label={`Сведения: ${pcPartLabels[active]}`}
+    {active && <div className="component-inspector" data-part={active} role="region" aria-label={`Сведения: ${pcPartLabels[active]}`}
       style={{ top: parts[active].tipTop, pointerEvents: selected ? 'auto' : 'none' }} onKeyDown={(event) => { if (event.key === 'Escape') dismiss(); }}>
       <div className="component-inspector__head"><span>{PartIcon && <PartIcon size={18} strokeWidth={1.6} />}<strong>{pcPartLabels[active]}</strong></span>{selected && <button type="button" className="icon-button" aria-label="Закрыть сведения" onClick={dismiss}><X size={16} /></button>}</div>
       <p className="component-inspector__status">Данные не получены</p>
       <dl className="component-inspector__facts">{fields[active].map((field) => <div key={field}><dt>{field}</dt><dd>{active === 'ram' && field === 'Объём' && capabilities?.physical_memory_bytes ? `${(capabilities.physical_memory_bytes / 1_073_741_824).toFixed(1)} ГиБ · данные ОС` : 'Нет данных'}</dd></div>)}</dl>
+      {active === 'cpu' && useImage && <p>Процессор скрыт под кулером; выделено его расположение.</p>}
+      {active === 'psu' && useImage && <p>Блок питания скрыт под кожухом; выделена его область.</p>}
       {active === 'cpu' && capabilities && <p>Логических потоков CPU по данным ОС: {capabilities.logical_cpus}.</p>}
       {selected && onDetails && <Button variant="quiet" onClick={onDetails}>Мой компьютер <ArrowRight size={16} /></Button>}
     </div>}
