@@ -51,3 +51,295 @@
 @media (prefers-reduced-motion: reduce) { .digital-pc__image-stage { transform: none; transition: none !important; } .digital-pc__part path, .digital-pc__highlight { transition: none; } }
 .app-shell[data-user-motion='reduced'] .digital-pc__image-stage { transform: none; transition: none !important; }
 .app-shell[data-user-motion='reduced'] .digital-pc__part path, .app-shell[data-user-motion='reduced'] .digital-pc__highlight { transition: none; }
+
+/* ILSTA Responsive Visual Fix */
+.page:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse at 75% 48%,
+            rgba(82, 124, 185, .14),
+            transparent 58%
+        ),
+        radial-gradient(
+            ellipse at 65% 100%,
+            rgba(28, 72, 134, .20),
+            transparent 65%
+        );
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+.digital-pc[data-renderer='image'] {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+}
+.digital-pc__image-scene {
+    width: 100%;
+    min-height: 0;
+    padding-block: 12px;
+}
+.digital-pc__ambient {
+    mask-image: radial-gradient(
+        ellipse at center,
+        black 35%,
+        transparent 78%
+    );
+}
+.digital-pc__surface {
+    border-top: 0;
+    mask-image: radial-gradient(
+        ellipse at center,
+        black 20%,
+        transparent 76%
+    );
+}
+.digital-pc__image-stage {
+    width: min(100%, 850px,
+        max(180px, calc(109.42dvh - 306px)));
+    margin-bottom: 12px;
+}
+.digital-pc--expanded .digital-pc__image-stage {
+    width: min(100%, 960px,
+        max(180px, calc(109.42dvh - 380px)));
+}
+.digital-pc__image {
+    object-fit: contain;
+}
+.computer-page:has(.digital-pc[data-renderer='image']) .page-header {
+    max-width: 100%;
+    margin-bottom: 12px;
+}
+.computer-page .digital-pc[data-renderer='image'] {
+    margin-top: 0;
+}
+.digital-pc__caption {
+    position: relative;
+    margin-top: 8px;
+    text-align: center;
+}
+@media (max-width: 900px) {
+    .digital-pc__image-stage,
+    .digital-pc--expanded .digital-pc__image-stage {
+        width: min(100%, 540px, 52dvh);
+    }
+}
+.app-shell[data-theme='light']
+.page:has(.digital-pc[data-renderer='image']) {
+    background-image: radial-gradient(
+        ellipse at 75% 55%,
+        rgba(82, 124, 185, .08),
+        transparent 65%
+    );
+}
+/* END ILSTA Responsive Visual Fix */
+
+/* ILSTA Full Workspace Background */
+.content-scroll:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 32% 45% at 76% 48%,
+            rgba(64, 100, 155, .13),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 30% 9% at 76% 82%,
+            rgba(100, 158, 230, .15),
+            transparent 100%
+        );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+.content-scroll:has(.digital-pc--expanded[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 32% 45% at 50% 48%,
+            rgba(64, 100, 155, .15),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 28% 8% at 50% 84%,
+            rgba(100, 158, 230, .18),
+            transparent 100%
+        );
+}
+.page:has(.digital-pc[data-renderer='image']) {
+    background-image: none;
+}
+.digital-pc__ambient {
+    background: none;
+    mask-image: radial-gradient(
+        ellipse 55% 48% at center,
+        black 15%,
+        transparent 100%
+    );
+}
+.digital-pc__ambient-lines {
+    display: block;
+    opacity: .35;
+    stroke-width: .8;
+}
+.digital-pc__ambient-glow {
+    opacity: .2;
+}
+.digital-pc__surface {
+    display: none;
+}
+.digital-pc__contact-shadow {
+    left: 10%;
+    right: 10%;
+    height: 12%;
+    background:
+        radial-gradient(
+            ellipse at 50% 35%,
+            rgba(0, 0, 0, .8),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse at 50% 65%,
+            rgba(100, 155, 225, .18),
+            transparent 75%
+        );
+}
+.digital-pc__image-stage {
+    width: min(100%, 850px,
+        max(180px, calc(109.42dvh - 360px)));
+}
+.digital-pc--expanded .digital-pc__image-stage {
+    width: min(100%, 960px,
+        max(180px, calc(109.42dvh - 435px)));
+}
+@media (max-width: 900px) {
+    .digital-pc__image-stage,
+    .digital-pc--expanded .digital-pc__image-stage {
+        width: min(100%, 540px, 50dvh);
+    }
+}
+.app-shell[data-profile='balanced'] .digital-pc__ambient-lines {
+    opacity: .18;
+}
+.app-shell[data-theme='light']
+.content-scroll:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse at 65% 65%,
+            rgba(65, 113, 177, .08),
+            transparent 65%
+        );
+}
+/* END ILSTA Full Workspace Background */
+/* ILSTA Studio Lighting */
+.app-shell:not([data-theme='light']) {
+    --pc-studio-light: .26;
+    --pc-floor-light: .32;
+    --pc-line-light: .65;
+}
+.app-shell[data-profile='balanced'] {
+    --pc-studio-light: .12;
+    --pc-floor-light: .14;
+    --pc-line-light: .30;
+}
+/* Overview */
+.app-shell:not([data-theme='light'])
+.content-scroll:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 32% 43% at 76% 44%,
+            rgba(35, 91, 165, var(--pc-studio-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 27% 7% at 76% 81%,
+            rgba(83, 163, 255, var(--pc-floor-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 42% 19% at 76% 85%,
+            rgba(22, 56, 100, .19),
+            transparent 100%
+        );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+/* My computer */
+.app-shell:not([data-theme='light'])
+.content-scroll:has(.digital-pc--expanded[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 30% 43% at 50% 48%,
+            rgba(35, 91, 165, var(--pc-studio-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 26% 7% at 50% 82%,
+            rgba(83, 163, 255, var(--pc-floor-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 40% 18% at 50% 85%,
+            rgba(22, 56, 100, .19),
+            transparent 100%
+        );
+}
+/* Smooth ambient lighting */
+.app-shell:not([data-theme='light'])
+.digital-pc__ambient {
+    mask-image: radial-gradient(
+        ellipse closest-side at 50% 55%,
+        #000 0%,
+        #000 62%,
+        rgba(0, 0, 0, .6) 80%,
+        transparent 100%
+    );
+}
+/* Soft blue light curves */
+.app-shell:not([data-theme='light'])
+.digital-pc__ambient-lines {
+    opacity: var(--pc-line-light);
+    stroke: rgba(82, 166, 255, .85);
+    stroke-width: 1.6;
+}
+.app-shell[data-profile='performance']:not([data-theme='light'])
+.digital-pc__ambient-glow {
+    opacity: .55;
+    stroke-width: 12;
+}
+/* Illuminated surface beneath PC */
+.app-shell:not([data-theme='light'])
+.digital-pc__contact-shadow {
+    left: 3%;
+    right: 3%;
+    bottom: 1%;
+    height: 14%;
+    background:
+        radial-gradient(
+            ellipse 32% 28% at 50% 27%,
+            rgba(0, 0, 0, .95),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 44% 25% at 50% 53%,
+            rgba(100, 177, 255, var(--pc-floor-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 50% 40% at 50% 65%,
+            rgba(45, 99, 175, .18),
+            transparent 100%
+        );
+}
+/* PC edge lighting */
+.app-shell[data-profile='performance']:not([data-theme='light'])
+.digital-pc__image {
+    filter:
+        brightness(1.06)
+        contrast(1.025)
+        drop-shadow(0 0 8px rgba(90, 163, 255, .22))
+        drop-shadow(0 0 24px rgba(50, 121, 215, .20));
+}
+.app-shell[data-profile='balanced']:not([data-theme='light'])
+.digital-pc__image {
+    filter: drop-shadow(
+        0 0 8px rgba(90, 163, 255, .10)
+    );
+}
+/* END ILSTA Studio Lighting */

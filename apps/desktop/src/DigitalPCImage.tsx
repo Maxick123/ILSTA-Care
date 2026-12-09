@@ -5,7 +5,7 @@ import './design/digital-pc-image.css';
 // component silhouettes receive pointer events; the original PNG is unchanged.
 const parts: { part: PcPart; shape: string; fillRule?: 'evenodd' }[] = [
   { part: 'motherboard', fillRule: 'evenodd', shape: 'M 346 310 L 755 296 L 787 319 L 788 858 L 376 864 L 349 843 Z M 350 338 L 621 328 L 624 615 L 351 621 Z M 626 318 L 716 314 L 721 608 L 626 611 Z M 350 617 L 789 611 L 790 769 L 350 774 Z M 385 775 L 693 770 L 695 858 L 385 859 Z' },
-  { part: 'psu', shape: 'M 210 890 L 491 889 L 495 1027 L 211 1034 Z' },
+  { part: 'psu', shape: 'M 200 878 L 775 907 L 775 1068 L 200 1030 Z' },
   { part: 'storage', shape: 'M 410 818 L 525 782 L 645 782 L 669 813 L 650 848 L 408 851 Z' },
   { part: 'gpu', shape: 'M 271 644 L 354 631 L 705 623 L 756 625 L 788 643 L 787 715 L 750 746 L 666 753 L 645 766 L 324 765 L 278 745 Z' },
   { part: 'cooling', fillRule: 'evenodd', shape: 'M 358 349 L 428 335 L 451 350 L 585 332 L 613 360 L 614 565 L 585 596 L 445 599 L 425 586 L 354 586 Z M 471 416 L 548 408 L 563 422 L 562 505 L 475 516 L 458 499 Z' },
