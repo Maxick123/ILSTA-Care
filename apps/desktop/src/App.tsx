@@ -8,6 +8,7 @@ import './design/tokens.css';
 import './styles.css';
 import './responsive.css';
 import './design/materials.css';
+import './design/recovery-network.css';
 
 type AppProps = {
   readStatus?: () => Promise<CoreStatus>;

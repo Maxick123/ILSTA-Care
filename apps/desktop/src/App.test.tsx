@@ -84,7 +84,7 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Посмотреть: Видеокарта' }));
     expect(screen.getByRole('region', { name: 'Сведения: Видеокарта' })).toHaveTextContent('Данные не получены');
     expect(screen.queryByText('56 °C')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Схема типового ПК')).toBeInTheDocument();
+    expect(screen.getByAltText('Концептуальное изображение системного блока. Реальный состав компьютера ещё не определён.')).toBeInTheDocument();
   });
 
   it('uses the lightweight schematic for a Lite device', async () => {

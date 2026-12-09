@@ -12,9 +12,16 @@ for (const profile of ['lite', 'balanced', 'performance'] as const) {
     await page.goto('/#/dashboard');
     await expect(page.locator('.app-shell')).toHaveAttribute('data-profile', profile);
     await expect(page.locator('.digital-pc')).toHaveAttribute('data-visible', 'true');
-    await expect(page.getByRole('button', { name: 'Посмотреть: Материнская плата' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Посмотреть: Вентиляторы' })).toBeVisible();
-    expect(await page.locator('.pc-fan__rotor').first().evaluate((node) => getComputedStyle(node).animationName)).toBe('pc-fan-spin');
+    if (profile === 'lite') {
+      await expect(page.locator('.digital-pc__image')).toHaveCount(0);
+      expect(await page.locator('.pc-fan__rotor').first().evaluate((node) => getComputedStyle(node).animationName)).toBe('pc-fan-spin');
+    } else {
+      await expect(page.locator('.digital-pc')).toHaveAttribute('data-renderer', 'image');
+      await expect(page.locator('.digital-pc__image')).toBeVisible();
+      expect(await page.locator('.digital-pc__image').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 1312)).toBe(true);
+    }
+    await expect(page.getByRole('button', { name: 'Посмотреть: Материнская плата' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Посмотреть: Вентиляторы' })).toHaveCount(1);
     await page.screenshot({ path: path.join(output, `${profile}-home.png`), animations: 'disabled' });
     await page.getByRole('button', { name: 'Посмотреть: Видеокарта' }).hover();
     const card = page.getByRole('region', { name: 'Сведения: Видеокарта' });
@@ -29,20 +36,52 @@ for (const profile of ['lite', 'balanced', 'performance'] as const) {
   });
 }
 
-test('system reduced motion stops decorative fan and light animations', async ({ page }) => {
+test('system reduced motion disables image tilt', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await installIpcFixture(page, 'performance');
   await page.goto('/#/dashboard');
+  await expect(page.locator('.digital-pc__image')).toBeVisible();
   await expect(page.locator('.digital-pc')).toHaveAttribute('data-visible', 'true');
-  expect(await page.locator('.pc-fan__rotor').first().evaluate((node) => getComputedStyle(node).animationName)).toBe('none');
-  expect(await page.locator('.pc-illumination').evaluate((node) => getComputedStyle(node).animationName)).toBe('none');
+  expect(await page.locator('.digital-pc__image-stage').evaluate((node) => getComputedStyle(node).transform)).toBe('none');
 });
 
 test('all component regions expose their own facts on hover', async ({ page }) => {
   await installIpcFixture(page, 'balanced');
   await page.goto('/#/dashboard');
+  await expect(page.locator('.digital-pc__image')).toBeVisible();
   for (const label of ['Материнская плата', 'Процессор', 'Охлаждение', 'Вентиляторы', 'Оперативная память', 'Видеокарта', 'Накопители', 'Блок питания']) {
-    await page.getByRole('button', { name: `Посмотреть: ${label}` }).hover(label === 'Материнская плата' ? { position: { x: 20, y: 20 } } : undefined);
+    const marker = await page.getByRole('button', { name: `Посмотреть: ${label}` }).locator('span').boundingBox();
+    if (!marker) throw new Error(`Marker not visible: ${label}`);
+    await page.mouse.move(marker.x + marker.width / 2, marker.y + marker.height / 2);
     await expect(page.getByRole('region', { name: `Сведения: ${label}` })).toBeVisible();
   }
+});
+
+test('image remains legible in light theme and a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 480 });
+  await installIpcFixture(page, 'balanced');
+  await page.goto('/#/dashboard');
+  await page.locator('.app-shell').evaluate((node) => { node.setAttribute('data-theme', 'light'); });
+  const image = page.locator('.digital-pc__image');
+  await expect(image).toBeVisible();
+  expect(await image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth === 1312)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+  expect(await page.getByRole('button', { name: 'Посмотреть: Видеокарта' }).evaluate((node) => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+});
+
+test('visual profile switches immediately and survives reload', async ({ page }) => {
+  await installIpcFixture(page, 'balanced');
+  await page.goto('/#/settings/performance');
+  await page.getByRole('button', { name: /Performance.*Более детальная графика/ }).click();
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-profile', 'performance');
+  await page.goto('/#/dashboard');
+  await expect(page.locator('.digital-pc')).toHaveAttribute('data-renderer', 'image');
+  await page.reload();
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-profile', 'performance');
+  await expect(page.locator('.digital-pc__image')).toBeVisible();
+  await page.goto('/#/settings/performance');
+  await page.getByRole('button', { name: /Lite.*Меньше эффектов/ }).click();
+  await page.goto('/#/dashboard');
+  await expect(page.locator('.digital-pc')).toHaveAttribute('data-renderer', 'lite');
+  await expect(page.locator('.digital-pc__image')).toHaveCount(0);
 });
