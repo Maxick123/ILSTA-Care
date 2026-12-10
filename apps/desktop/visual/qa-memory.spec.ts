@@ -34,7 +34,14 @@ test('profile comparison: image mounting, DOM size and heap', async ({ page }) =
     await installIpcFixture(page, profile);
     await page.goto('/#/dashboard');
     await page.waitForSelector('.app-shell');
-    await page.waitForTimeout(1200);
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-profile', profile);
+    await expect(page.locator('.digital-pc')).toHaveAttribute('data-renderer', profile === 'lite' ? 'lite' : 'image');
+    await expect(page.locator('.digital-pc [role="button"]')).toHaveCount(8);
+    if (profile === 'lite') {
+      await expect(page.locator('.digital-pc img')).toHaveCount(0);
+    } else {
+      await expect.poll(() => page.locator('.digital-pc__image').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 1312)).toBe(true);
+    }
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Performance.enable');
     const entry = {
@@ -68,8 +75,9 @@ test('repeated route transitions do not accumulate DOM or listeners', async ({ p
   await mkdir(outputDir, { recursive: true });
   await installIpcFixture(page, 'performance');
   const externalRequests: string[] = [];
+  const baseOrigin = new URL(test.info().project.use.baseURL ?? 'http://127.0.0.1:5173').origin;
   page.on('request', (request) => {
-    if (/^https?:/.test(request.url()) && !request.url().startsWith('http://127.0.0.1:5173/')) externalRequests.push(request.url());
+    if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== baseOrigin) externalRequests.push(request.url());
   });
   await page.goto('/#/dashboard');
   await page.waitForSelector('.app-shell');
@@ -103,6 +111,8 @@ test('repeated route transitions do not accumulate DOM or listeners', async ({ p
 test('unlicensed raster assets are absent from the shipped interface', async ({ page }) => {
   await installIpcFixture(page, 'performance');
   await page.goto('/#/dashboard');
-  await expect(page.getByLabel('Схема типового ПК')).toBeVisible();
+  await expect(page.locator('.digital-pc')).toHaveAttribute('data-renderer', 'image');
+  await expect(page.locator('.digital-pc__image')).toHaveAttribute('src', '/images/digital-pc-reference.png');
+  await expect(page.locator('.digital-pc__vector')).toHaveCount(0);
   expect(await page.evaluate(() => Array.from(document.images).some((image) => image.currentSrc.includes('obsidian-pc-lit')))).toBe(false);
 });

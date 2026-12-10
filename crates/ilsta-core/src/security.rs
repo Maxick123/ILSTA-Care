@@ -175,6 +175,7 @@ impl PolicyEngine {
                     | Action::DeleteCrashReport
                     | Action::ExportCrashReport
                     | Action::SaveFeedback
+                    | Action::DeleteFeedback
                     | Action::ExportFeedback
                     | Action::QueueFeedback
             )
@@ -325,6 +326,27 @@ mod tests {
             let _ = policy.authorize_read("main", Action::ReadStatus);
         }
         assert_eq!(policy.audit_snapshot().len(), 128);
+    }
+
+    #[test]
+    fn feedback_deletion_is_allowed_only_for_the_main_caller() {
+        let policy = PolicyEngine::default();
+        assert_eq!(
+            policy.authorize_preference_write("main", Action::DeleteFeedback),
+            Ok(())
+        );
+        assert_eq!(
+            policy.authorize_preference_write("guest", Action::DeleteFeedback),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_read("main", Action::DeleteFeedback),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_preference_write("main", Action::ModifySystem),
+            Err(PolicyError::Unauthorized)
+        );
     }
 
     #[test]

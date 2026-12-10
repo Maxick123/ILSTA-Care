@@ -127,15 +127,21 @@ test('structured visual audit of all routes', async ({ page }) => {
 
 test('interactive states: hover, focus and popover keyboard behaviour', async ({ page }) => {
   await mkdir(outputDir, { recursive: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await installIpcFixture(page, 'performance');
   await page.goto('/#/dashboard');
   await page.waitForSelector('.digital-pc');
   const results: Record<string, unknown> = {};
-  await page.locator('.pc-part').first().hover();
-  await page.waitForTimeout(200);
+  const image = page.locator('.digital-pc__image');
+  await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth === 1312)).toBe(true);
+  const stage = await page.locator('.digital-pc__image-stage').boundingBox();
+  if (!stage) throw new Error('Digital PC image stage is unavailable');
+  await page.mouse.move(stage.x + stage.width * 450 / 1312, stage.y + stage.height * 700 / 1199);
+  await expect(page.getByRole('region', { name: 'Сведения: Видеокарта' })).toBeVisible();
   results.hoverInspector = await page.evaluate(() => Boolean(document.querySelector('.component-inspector')));
-  await page.locator('.pc-part').first().click();
-  await page.waitForTimeout(150);
+  await page.mouse.click(stage.x + stage.width * 450 / 1312, stage.y + stage.height * 700 / 1199);
+  await expect(page.locator('.digital-pc__part[data-part="gpu"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'Сведения: Видеокарта' })).toContainText('Нет данных');
   results.clickInspector = await page.evaluate(() => document.querySelector('.component-inspector')?.getAttribute('aria-label') ?? null);
   await page.getByRole('button', { name: 'Профиль', exact: true }).click();
   await page.waitForTimeout(150);
@@ -158,6 +164,8 @@ test('interactive states: hover, focus and popover keyboard behaviour', async ({
     return element ? { tag: element.tagName, label: element.getAttribute('aria-label') ?? element.textContent?.trim().slice(0, 24) ?? null, outline: getComputedStyle(element).outlineStyle, width: getComputedStyle(element).outlineWidth } : null;
   });
   await writeFile(path.join(outputDir, 'interactive-states.json'), JSON.stringify(results, null, 2));
+  expect(results.hoverInspector).toBe(true);
+  expect(results.clickInspector).toBe('Сведения: Видеокарта');
   expect(results.popoverOpen).toBe(true);
   expect(results.popoverClosedByEscape).toBe(true);
 });

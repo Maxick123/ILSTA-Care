@@ -59,8 +59,15 @@ impl CoreRuntime {
         config: RuntimeConfig,
         modules: Vec<Arc<dyn CoreModule>>,
     ) -> Result<Arc<Self>, CoreError> {
+        Self::start_with_capabilities(config, modules, Capabilities::detect()).await
+    }
+
+    async fn start_with_capabilities(
+        config: RuntimeConfig,
+        modules: Vec<Arc<dyn CoreModule>>,
+        capabilities: Capabilities,
+    ) -> Result<Arc<Self>, CoreError> {
         let config = ConfigurationManager::new(config)?;
-        let capabilities = Capabilities::detect();
         let profile = capabilities.recommended();
         let state = Arc::new(StateManager::default());
         state.set_phase(RuntimePhase::Starting);
@@ -397,7 +404,20 @@ mod tests {
             max_concurrent_tasks: 4,
             ..RuntimeConfig::default()
         };
-        let runtime = CoreRuntime::start(config, vec![]).await.unwrap();
+        // Exercise all profiles on fixed capable hardware. A two-core hosted
+        // runner must still enforce the Lite hardware floor in production.
+        let runtime = CoreRuntime::start_with_capabilities(
+            config,
+            vec![],
+            Capabilities {
+                logical_cpus: 16,
+                physical_memory_bytes: Some(32 * 1024 * 1024 * 1024),
+                gpu_memory_bytes: None,
+                on_battery: Some(false),
+            },
+        )
+        .await
+        .unwrap();
         runtime
             .apply_profile(PerformancePreference::Performance)
             .unwrap();
@@ -428,6 +448,42 @@ mod tests {
             200 * 1024 * 1024
         );
         runtime.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn manual_performance_cannot_override_weak_hardware_floor() {
+        for (logical_cpus, physical_memory_bytes) in
+            [(2, 32 * 1024 * 1024 * 1024), (16, 4 * 1024 * 1024 * 1024)]
+        {
+            let runtime = CoreRuntime::start_with_capabilities(
+                RuntimeConfig {
+                    max_reserved_task_bytes: 200 * 1024 * 1024,
+                    max_declared_cpu_milli_percent: 2000,
+                    max_concurrent_tasks: 4,
+                    ..RuntimeConfig::default()
+                },
+                vec![],
+                Capabilities {
+                    logical_cpus,
+                    physical_memory_bytes: Some(physical_memory_bytes),
+                    gpu_memory_bytes: None,
+                    on_battery: Some(false),
+                },
+            )
+            .await
+            .unwrap();
+            runtime
+                .apply_profile(PerformancePreference::Performance)
+                .unwrap();
+            assert_eq!(runtime.capabilities().profile, "lite");
+            assert_eq!(
+                runtime.capabilities().task_memory_budget_bytes,
+                60 * 1024 * 1024
+            );
+            assert_eq!(runtime.capabilities().background_poll_seconds, 60);
+            assert!(runtime.resources().reserve(80 * 1024 * 1024).is_err());
+            runtime.shutdown().await.unwrap();
+        }
     }
 
     #[tokio::test]

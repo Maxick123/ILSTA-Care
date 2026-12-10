@@ -1,9 +1,12 @@
 import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+export const applicationVersion = readFileSync(new URL('../../../VERSION', import.meta.url), 'utf8').trim();
 
 export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced' | 'performance' = 'balanced', preferenceReadFailures = 0) {
-  await page.addInitScript(({ selectedProfile, preferenceReadFailures }) => {
+  await page.addInitScript(({ selectedProfile, preferenceReadFailures, applicationVersion }) => {
     let remainingReadFailures = preferenceReadFailures;
-    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.7', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
+    const coreStatus = { contract_version: 1, state: 'ready', version: applicationVersion, modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
     const capabilities = {
       contract_version: 1,
       logical_cpus: selectedProfile === 'lite' ? 2 : selectedProfile === 'performance' ? 16 : 8,
@@ -50,5 +53,5 @@ export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced'
         throw new Error(`Unknown test command: ${command}`);
       } },
     });
-  }, { selectedProfile: profile, preferenceReadFailures });
+  }, { selectedProfile: profile, preferenceReadFailures, applicationVersion });
 }

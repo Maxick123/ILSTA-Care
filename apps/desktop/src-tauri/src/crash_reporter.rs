@@ -7,6 +7,8 @@ use std::process::{Child, Command};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[cfg(any(windows, test))]
+use ilsta_core::storage::crash_collection_consent;
 use ilsta_core::storage::crash_collection_enabled;
 use serde::{Deserialize, Serialize};
 
@@ -288,7 +290,7 @@ fn watch(pid: u32, start_id: u128, root: &Path) {
         return;
     }
     loop {
-        if !crash_collection_enabled(root) {
+        if consent_withdrawn(root) {
             break;
         }
         match unsafe { WaitForSingleObject(handle, 1000) } {
@@ -308,12 +310,47 @@ fn watch(pid: u32, start_id: u128, root: &Path) {
     }
 }
 
+// Atomic snapshot replacement briefly leaves the primary absent. Keep the
+// watcher alive in that case, but record() still requires readable opt-in.
+#[cfg(any(windows, test))]
+fn consent_withdrawn(root: &Path) -> bool {
+    matches!(crash_collection_consent(root), Ok(false))
+}
+
 #[cfg(not(windows))]
 fn watch(_pid: u32, _start_id: u128, _root: &Path) {}
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn transient_snapshot_gap_keeps_watcher_alive_without_collecting() {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("ilsta-crash-gap-{unique}"));
+        let store = ilsta_core::storage::LocalStore::open(&root).unwrap();
+        let mut prefs = store.snapshot().preferences;
+        prefs.crash_collection = true;
+        store.set_preferences(prefs.clone()).unwrap();
+        assert!(!consent_withdrawn(&root));
+        // Reproduce the interval between main -> backup and pending -> main.
+        fs::rename(root.join("state.json"), root.join("state.backup.json")).unwrap();
+        assert!(!consent_withdrawn(&root));
+        record(&root, 10, 1, 0xC0000005).unwrap();
+        assert!(!root.join("crash-reports").exists());
+        fs::rename(root.join("state.backup.json"), root.join("state.json")).unwrap();
+        record(&root, 10, 2, 0xC0000005).unwrap();
+        assert_eq!(list(&root).unwrap().len(), 1);
+        prefs.crash_collection = false;
+        store.set_preferences(prefs).unwrap();
+        assert!(consent_withdrawn(&root));
+        record(&root, 10, 3, 0xC0000005).unwrap();
+        assert_eq!(list(&root).unwrap().len(), 1);
+        drop(store);
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn records_only_with_consent_and_rotates_minimal_reports() {
         let root = std::env::temp_dir().join(format!("ilsta-crash-test-{}", std::process::id()));

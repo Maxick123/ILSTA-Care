@@ -20,14 +20,14 @@ test('layout at 100/125/150/200% display scaling', async ({ browser }) => {
     const context = await browser.newContext({ viewport: testCase.cssViewport, deviceScaleFactor: testCase.deviceScaleFactor, channel: 'msedge' });
     const page = await context.newPage();
     await installIpcFixture(page, 'performance');
-    await page.goto('http://127.0.0.1:5173/#/dashboard');
-    await page.waitForSelector('.digital-pc');
-    await page.waitForTimeout(600);
+    await page.goto(new URL('/#/dashboard', test.info().project.use.baseURL).href);
+    await expect(page.locator('.digital-pc')).toHaveAttribute('data-renderer', 'image');
+    await expect.poll(() => page.locator('.digital-pc__image').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 1312)).toBe(true);
     const geometry = await page.evaluate(() => {
       const root = document.documentElement;
-      const image = document.querySelector('.digital-pc__vector') as SVGElement | null;
+      const image = document.querySelector('.digital-pc__image') as HTMLImageElement | null;
       const copy = document.querySelector('.dashboard-copy') as HTMLElement | null;
-      const hotspots = Array.from(document.querySelectorAll('.pc-part')).map((node) => {
+      const hotspots = Array.from(document.querySelectorAll('.digital-pc__part')).map((node) => {
         const box = node.getBoundingClientRect();
         return { left: Math.round(box.left), top: Math.round(box.top), width: Math.round(box.width), height: Math.round(box.height) };
       });
@@ -46,6 +46,13 @@ test('layout at 100/125/150/200% display scaling', async ({ browser }) => {
         }).length : null,
       };
     });
+    expect(geometry.horizontalOverflow).toBeLessThanOrEqual(1);
+    expect(geometry.hotspots).toHaveLength(8);
+    expect(geometry.hotspots.every((box) => box.width > 0 && box.height > 0)).toBe(true);
+    expect(geometry.imageBox).not.toBeNull();
+    expect(geometry.imageBox!.width / geometry.imageBox!.height).toBeCloseTo(1312 / 1199, 2);
+    expect(geometry.imageBox!.width).toBeLessThanOrEqual(geometry.viewport.width);
+    expect(geometry.overlapsCopy).toBe(0);
     results.push({ ...testCase, geometry });
     await page.screenshot({ path: path.join(outputDir, `scaling-${Math.round(testCase.scale * 100)}-dashboard.png`) });
     await page.evaluate(() => { window.location.hash = '#/settings'; });

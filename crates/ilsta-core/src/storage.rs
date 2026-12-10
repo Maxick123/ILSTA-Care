@@ -613,7 +613,13 @@ impl LocalStore {
 /// A separate crash watcher reads the consent bit without acquiring the
 /// writer lock. A partial write or unreadable snapshot fails closed.
 pub fn crash_collection_enabled(root: &Path) -> bool {
-    decode(&root.join(MAIN)).is_ok_and(|(state, _)| state.preferences.crash_collection)
+    crash_collection_consent(root).unwrap_or(false)
+}
+
+/// Distinguishes an explicit consent withdrawal from a temporarily unavailable
+/// snapshot. Callers must not collect data when the snapshot cannot be read.
+pub fn crash_collection_consent(root: &Path) -> Result<bool, StorageError> {
+    decode(&root.join(MAIN)).map(|(state, _)| state.preferences.crash_collection)
 }
 
 #[cfg(test)]
