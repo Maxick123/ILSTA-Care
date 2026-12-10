@@ -24,7 +24,24 @@ if (-not (Test-Path -LiteralPath $releaseExe -PathType Leaf)) { throw 'Release E
 $installedHash = (Get-FileHash -LiteralPath $app[0].FullName -Algorithm SHA256).Hash
 $releaseHash = (Get-FileHash -LiteralPath $releaseExe -Algorithm SHA256).Hash
 Write-Output "NSIS_INSTALLED_EXE_SHA256=$installedHash"
-if ($installedHash -ne $releaseHash) { throw 'Installed EXE differs from the checked release EXE.' }
+if ($installedHash -ne $releaseHash) {
+  # Tauri packages a copy patched from the standalone UNK bundle marker to NSS.
+  # Compare the complete binary against that exact three-byte transformation;
+  # never ignore arbitrary differences or PE sections.
+  $expectedBytes = [IO.File]::ReadAllBytes($releaseExe)
+  $marker = '__TAURI_BUNDLE_TYPE_VAR_UNK'
+  $binaryText = [Text.Encoding]::ASCII.GetString($expectedBytes)
+  $markerIndex = $binaryText.IndexOf($marker, [StringComparison]::Ordinal)
+  if ($markerIndex -lt 0 -or $binaryText.IndexOf($marker, $markerIndex + 1, [StringComparison]::Ordinal) -ge 0) {
+    throw 'Release EXE has no unique standalone bundle marker; inspect package contents.'
+  }
+  [Array]::Copy([Text.Encoding]::ASCII.GetBytes('NSS'), 0, $expectedBytes, $markerIndex + $marker.Length - 3, 3)
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try { $expectedHash = ([BitConverter]::ToString($sha.ComputeHash($expectedBytes))).Replace('-', '') }
+  finally { $sha.Dispose() }
+  if ($installedHash -ne $expectedHash) { throw 'Installed EXE differs beyond the exact Tauri NSIS bundle marker.' }
+  Write-Output "NSIS_EXACT_PATCHED_EXE_SHA256=$expectedHash"
+}
 $installedProcess = Start-Process -FilePath $app[0].FullName -PassThru
 $windowReady = $false
 for ($attempt = 0; $attempt -lt 30; $attempt++) {
