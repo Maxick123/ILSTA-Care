@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::Arc;
 
 use ilsta_contracts::{CoreState, CoreStatus, RuntimeCapabilities, IPC_CONTRACT_VERSION};
@@ -15,6 +15,22 @@ use crate::resource::{ComputeBudget, ResourceManager};
 use crate::scheduler::TaskScheduler;
 use crate::security::{Action, Confirmation, PolicyEngine, PolicyError};
 use crate::state::{RuntimePhase, StateManager};
+use crate::storage::PerformancePreference;
+
+fn profile_code(profile: Profile) -> u8 {
+    match profile {
+        Profile::Lite => 0,
+        Profile::Balanced => 1,
+        Profile::Performance => 2,
+    }
+}
+fn profile_from_code(value: u8) -> Profile {
+    match value {
+        0 => Profile::Lite,
+        2 => Profile::Performance,
+        _ => Profile::Balanced,
+    }
+}
 
 pub struct CoreRuntime {
     config: ConfigurationManager,
@@ -30,7 +46,9 @@ pub struct CoreRuntime {
     health_task: Mutex<Option<JoinHandle<()>>>,
     shutdown_lock: Mutex<()>,
     capabilities: Capabilities,
-    profile: Profile,
+    profile: AtomicU8,
+    preference: AtomicU8,
+    profile_lock: std::sync::Mutex<()>,
     gaming_priority: AtomicBool,
     power_saving: AtomicBool,
     policy: Arc<PolicyEngine>,
@@ -41,8 +59,15 @@ impl CoreRuntime {
         config: RuntimeConfig,
         modules: Vec<Arc<dyn CoreModule>>,
     ) -> Result<Arc<Self>, CoreError> {
+        Self::start_with_capabilities(config, modules, Capabilities::detect()).await
+    }
+
+    async fn start_with_capabilities(
+        config: RuntimeConfig,
+        modules: Vec<Arc<dyn CoreModule>>,
+        capabilities: Capabilities,
+    ) -> Result<Arc<Self>, CoreError> {
         let config = ConfigurationManager::new(config)?;
-        let capabilities = Capabilities::detect();
         let profile = capabilities.recommended();
         let state = Arc::new(StateManager::default());
         state.set_phase(RuntimePhase::Starting);
@@ -113,7 +138,7 @@ impl CoreRuntime {
             RuntimePhase::Ready
         });
         events.publish("runtime", CoreEvent::RuntimeStarted);
-        Ok(Arc::new(Self {
+        let runtime = Arc::new(Self {
             config,
             state,
             modules,
@@ -127,11 +152,16 @@ impl CoreRuntime {
             health_task: Mutex::new(health_task),
             shutdown_lock: Mutex::new(()),
             capabilities,
-            profile,
+            profile: AtomicU8::new(profile_code(profile)),
+            preference: AtomicU8::new(0),
+            profile_lock: std::sync::Mutex::new(()),
             gaming_priority: AtomicBool::new(false),
             power_saving: AtomicBool::new(false),
             policy: Arc::new(PolicyEngine::default()),
-        }))
+        });
+        // The host may reserve a higher ceiling than the recommended active profile.
+        runtime.apply_profile(PerformancePreference::Auto)?;
+        Ok(runtime)
     }
 
     pub fn status(&self) -> CoreStatus {
@@ -173,13 +203,14 @@ impl CoreRuntime {
     pub fn capabilities(&self) -> RuntimeCapabilities {
         let gaming_priority = self.gaming_priority.load(Ordering::Acquire);
         let power_saving = self.power_saving.load(Ordering::Acquire);
-        let targets = self.profile.targets(gaming_priority);
+        let profile = profile_from_code(self.profile.load(Ordering::Acquire));
+        let targets = profile.targets(gaming_priority);
         RuntimeCapabilities {
             contract_version: IPC_CONTRACT_VERSION,
             logical_cpus: self.capabilities.logical_cpus,
             physical_memory_bytes: self.capabilities.physical_memory_bytes,
             gpu_memory_bytes: self.capabilities.gpu_memory_bytes,
-            profile: match self.profile {
+            profile: match profile {
                 Profile::Lite => "lite",
                 Profile::Balanced => "balanced",
                 Profile::Performance => "performance",
@@ -192,7 +223,7 @@ impl CoreRuntime {
             } else {
                 targets.background_cpu_percent
             },
-            task_memory_budget_bytes: self.config.max_reserved_task_bytes,
+            task_memory_budget_bytes: self.resources.snapshot().max_reserved_task_bytes,
         }
     }
 
@@ -215,19 +246,74 @@ impl CoreRuntime {
 
     /// Invoked by the host when Windows reports a transition to or from AC power.
     pub fn set_power_saving(&self, enabled: bool) {
-        self.power_saving.store(enabled, Ordering::Release);
+        if self.power_saving.swap(enabled, Ordering::AcqRel) != enabled {
+            let _ = self.apply_profile(self.preference());
+        }
+    }
+
+    fn preference(&self) -> PerformancePreference {
+        match self.preference.load(Ordering::Acquire) {
+            1 => PerformancePreference::Lite,
+            2 => PerformancePreference::Balanced,
+            3 => PerformancePreference::Performance,
+            _ => PerformancePreference::Auto,
+        }
+    }
+
+    /// App-owned scheduling limits only. Existing reservations finish; new work obeys the new limits.
+    pub fn apply_profile(&self, preference: PerformancePreference) -> Result<(), CoreError> {
+        let _guard = self.profile_lock.lock().unwrap_or_else(|e| e.into_inner());
+        let requested = match preference {
+            PerformancePreference::Auto => self.capabilities.recommended(),
+            PerformancePreference::Lite => Profile::Lite,
+            PerformancePreference::Balanced => Profile::Balanced,
+            PerformancePreference::Performance => Profile::Performance,
+        };
+        let profile = if self.power_saving.load(Ordering::Acquire)
+            || self.capabilities.logical_cpus <= 2
+            || self
+                .capabilities
+                .physical_memory_bytes
+                .is_some_and(|bytes| bytes <= 4 * 1024 * 1024 * 1024)
+        {
+            Profile::Lite
+        } else {
+            requested
+        };
+        let targets = profile.targets(false);
+        self.resources.set_budget(
+            targets
+                .task_memory_bytes
+                .min(self.config.max_reserved_task_bytes),
+        )?;
+        self.scheduler.set_limits(
+            targets
+                .background_concurrency
+                .min(self.config.max_concurrent_tasks),
+            ((targets.background_cpu_percent * 1000.0) as usize)
+                .min(self.config.max_declared_cpu_milli_percent),
+        )?;
+        self.profile.store(profile_code(profile), Ordering::Release);
+        self.preference.store(
+            match preference {
+                PerformancePreference::Auto => 0,
+                PerformancePreference::Lite => 1,
+                PerformancePreference::Balanced => 2,
+                PerformancePreference::Performance => 3,
+            },
+            Ordering::Release,
+        );
         self.update_background_mode();
+        Ok(())
     }
 
     fn update_background_mode(&self) {
         let paused = self.gaming_priority.load(Ordering::Acquire)
             || self.power_saving.load(Ordering::Acquire);
         self.scheduler.set_background_paused(paused);
-        self.health_period.send_replace(if paused {
-            self.profile.targets(true).sensor_interval
-        } else {
-            self.config.health_interval
-        });
+        let profile = profile_from_code(self.profile.load(Ordering::Acquire));
+        self.health_period
+            .send_replace(profile.targets(paused).sensor_interval);
     }
 
     pub fn scheduler(&self) -> Arc<TaskScheduler> {
@@ -307,7 +393,98 @@ impl CoreRuntime {
 mod tests {
     use super::*;
     use crate::scheduler::{TaskPriority, TaskSpec};
+    use crate::storage::PerformancePreference;
     use std::time::Duration;
+
+    #[tokio::test]
+    async fn manual_profile_updates_admission_and_battery_restores_selection() {
+        let config = RuntimeConfig {
+            max_reserved_task_bytes: 200 * 1024 * 1024,
+            max_declared_cpu_milli_percent: 2000,
+            max_concurrent_tasks: 4,
+            ..RuntimeConfig::default()
+        };
+        // Exercise all profiles on fixed capable hardware. A two-core hosted
+        // runner must still enforce the Lite hardware floor in production.
+        let runtime = CoreRuntime::start_with_capabilities(
+            config,
+            vec![],
+            Capabilities {
+                logical_cpus: 16,
+                physical_memory_bytes: Some(32 * 1024 * 1024 * 1024),
+                gpu_memory_bytes: None,
+                on_battery: Some(false),
+            },
+        )
+        .await
+        .unwrap();
+        runtime
+            .apply_profile(PerformancePreference::Performance)
+            .unwrap();
+        assert_eq!(
+            runtime.capabilities().task_memory_budget_bytes,
+            200 * 1024 * 1024
+        );
+        assert_eq!(runtime.capabilities().background_poll_seconds, 5);
+        runtime.apply_profile(PerformancePreference::Lite).unwrap();
+        assert_eq!(
+            runtime.capabilities().task_memory_budget_bytes,
+            60 * 1024 * 1024
+        );
+        assert_eq!(runtime.capabilities().background_cpu_percent_target, 0.5);
+        assert!(runtime.resources().reserve(80 * 1024 * 1024).is_err());
+        runtime
+            .apply_profile(PerformancePreference::Performance)
+            .unwrap();
+        assert!(runtime.resources().reserve(80 * 1024 * 1024).is_ok());
+        runtime.set_power_saving(true);
+        assert_eq!(
+            runtime.capabilities().task_memory_budget_bytes,
+            60 * 1024 * 1024
+        );
+        runtime.set_power_saving(false);
+        assert_eq!(
+            runtime.capabilities().task_memory_budget_bytes,
+            200 * 1024 * 1024
+        );
+        runtime.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn manual_performance_cannot_override_weak_hardware_floor() {
+        for (logical_cpus, physical_memory_bytes) in
+            [(2, 32 * 1024 * 1024 * 1024), (16, 4 * 1024 * 1024 * 1024)]
+        {
+            let runtime = CoreRuntime::start_with_capabilities(
+                RuntimeConfig {
+                    max_reserved_task_bytes: 200 * 1024 * 1024,
+                    max_declared_cpu_milli_percent: 2000,
+                    max_concurrent_tasks: 4,
+                    ..RuntimeConfig::default()
+                },
+                vec![],
+                Capabilities {
+                    logical_cpus,
+                    physical_memory_bytes: Some(physical_memory_bytes),
+                    gpu_memory_bytes: None,
+                    on_battery: Some(false),
+                },
+            )
+            .await
+            .unwrap();
+            runtime
+                .apply_profile(PerformancePreference::Performance)
+                .unwrap();
+            assert_eq!(runtime.capabilities().profile, "lite");
+            assert_eq!(
+                runtime.capabilities().task_memory_budget_bytes,
+                60 * 1024 * 1024
+            );
+            assert_eq!(runtime.capabilities().background_poll_seconds, 60);
+            assert!(runtime.resources().reserve(80 * 1024 * 1024).is_err());
+            runtime.shutdown().await.unwrap();
+        }
+    }
 
     #[tokio::test]
     async fn repeated_tasks_leave_no_queued_state_or_resource_reservation() {
@@ -388,7 +565,10 @@ mod tests {
         assert!(!runtime.scheduler().background_paused());
         assert_eq!(
             runtime.capabilities().background_poll_seconds,
-            runtime.config().health_interval.as_secs()
+            profile_from_code(runtime.profile.load(Ordering::Acquire))
+                .targets(false)
+                .sensor_interval
+                .as_secs()
         );
         runtime.shutdown().await.unwrap();
     }

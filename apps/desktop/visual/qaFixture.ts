@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
+import { applicationVersion } from './ipcFixture';
 
 export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced' | 'performance' = 'balanced') {
-  await page.addInitScript((selectedProfile) => {
-    const coreStatus = { contract_version: 1, state: 'ready', version: '0.0.6', modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
+  await page.addInitScript(({ selectedProfile, applicationVersion }) => {
+    const coreStatus = { contract_version: 1, state: 'ready', version: applicationVersion, modules_running: 0, modules_unavailable: 0, tasks_running: 0, tasks_queued: 0, tasks_completed: 0, events_dropped: 0, errors_total: 0 };
     const capabilities = {
       contract_version: 1,
       logical_cpus: selectedProfile === 'lite' ? 2 : selectedProfile === 'performance' ? 16 : 8,
@@ -21,5 +22,5 @@ export async function installIpcFixture(page: Page, profile: 'lite' | 'balanced'
         throw new Error(`Unknown test command: ${command}`);
       } },
     });
-  }, profile);
+  }, { selectedProfile: profile, applicationVersion });
 }

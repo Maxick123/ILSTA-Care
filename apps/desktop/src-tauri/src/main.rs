@@ -26,6 +26,9 @@ fn report_startup_error(message: &str) {
 }
 
 fn main() {
+    if ilsta_desktop_lib::crash_reporter::maybe_watch_from_args() {
+        return;
+    }
     if let Err(error) = ilsta_desktop_lib::run() {
         let code = error
             .downcast_ref::<ilsta_core::CoreError>()

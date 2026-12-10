@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { installIpcFixture } from './ipcFixture';
+import { applicationVersion, installIpcFixture } from './ipcFixture';
 
 const screenshotDir = path.resolve(process.cwd(), '../../docs/design/screenshots/0.0.6/scaling');
 
@@ -13,7 +13,7 @@ test('keeps eight directions reachable at simulated 100–200% scaling', async (
       const page = await context.newPage();
       await installIpcFixture(page);
       await page.goto('/#/dashboard');
-      await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
+      await expect(page.locator('.app-topbar__version')).toHaveText(`Версия приложения ${applicationVersion} · ядро ${applicationVersion}`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await expect(page.locator('.sidebar__nav button')).toHaveCount(7);
       await page.screenshot({ path: path.join(screenshotDir, `dashboard-${Math.round(scale * 100)}.png`), animations: 'disabled' });

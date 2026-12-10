@@ -1,0 +1,206 @@
+/* Static materials: one SVG, no blur; profile motion is scoped to visibility below. */
+.app-shell[data-theme='dark'] {
+  --text-secondary: #bac2ce;
+  --text-muted: #9da8b8;
+  --material-raised: linear-gradient(146deg, #303741 0%, #232932 18%, #1a1f27 62%, #272e38 100%);
+  --material-button: linear-gradient(132deg, #606b7c 0%, #424b59 14%, #303844 55%, #222932 100%);
+  --material-recess: linear-gradient(145deg, #0d1117, #202834 88%);
+  --material-edge: rgba(228, 237, 250, .4);
+  --material-hairline: rgba(242, 246, 255, .16);
+  --material-highlight: rgba(245, 249, 255, .18);
+  --pc-glass-light: #2b3643;
+  --pc-glass-dark: #090e15;
+  --pc-board-light: #364454;
+  --pc-reflection: rgba(237, 246, 255, .14);
+}
+.app-shell[data-theme='light'] {
+  --material-raised: linear-gradient(146deg, #fff 0%, #f0f3f7 38%, #dce2e9 100%);
+  --material-button: linear-gradient(130deg, #fff 0%, #e0e7f0 62%, #cbd4df 100%);
+  --material-recess: linear-gradient(145deg, #d6dde6, #f8fafc 88%);
+  --material-edge: rgba(44, 58, 76, .42);
+  --material-hairline: rgba(47, 62, 81, .2);
+  --material-highlight: rgba(255, 255, 255, .78);
+  --pc-glass-light: #f0f3f6;
+  --pc-glass-dark: #bcc7d3;
+  --pc-board-light: #e2e8ee;
+  --pc-reflection: rgba(255, 255, 255, .44);
+}
+
+.app-shell .surface,
+.app-shell .summary-strip,
+.app-shell .profile-option,
+.app-shell .choice-grid button,
+.app-shell .feature-row {
+  background: var(--material-raised);
+  border-color: var(--material-hairline);
+  box-shadow: inset 0 1px var(--material-highlight);
+}
+.app-shell .surface:hover,
+.app-shell .summary-strip__item:hover,
+.app-shell .profile-option:hover:not(:disabled),
+.app-shell .choice-grid button:hover,
+.app-shell .feature-row:hover:not(:disabled) {
+  border-color: var(--material-edge);
+}
+.app-shell .button--primary {
+  background: var(--material-button);
+  border-color: var(--material-edge);
+  box-shadow: inset 0 1px var(--material-highlight);
+}
+.app-shell .nav-item--active,
+.app-shell .setting-actions button[aria-pressed='true'],
+.app-shell .profile-option[aria-pressed='true'] {
+  background: var(--material-button);
+  border-color: var(--material-edge);
+}
+.app-shell .component-inspector,
+.app-shell .topbar-popover {
+  background: var(--material-raised);
+  border-color: var(--material-edge);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .2), inset 0 1px var(--material-highlight);
+}
+.app-shell[data-theme='light'] .component-inspector,
+.app-shell[data-theme='light'] .topbar-popover { box-shadow: 0 12px 26px rgba(29, 42, 59, .12), inset 0 1px var(--material-highlight); }
+.app-shell[data-profile='lite'] .surface,
+.app-shell[data-profile='lite'] .summary-strip,
+.app-shell[data-profile='lite'] .profile-option,
+.app-shell[data-profile='lite'] .choice-grid button,
+.app-shell[data-profile='lite'] .feature-row,
+.app-shell[data-profile='lite'] .button--primary,
+.app-shell[data-profile='lite'] .component-inspector { box-shadow: inset 0 1px var(--material-highlight); }
+.app-shell[data-profile='lite'] .surface,
+.app-shell[data-profile='lite'] .summary-strip,
+.app-shell[data-profile='lite'] .nav-item--active,
+.app-shell[data-profile='lite'] .button--primary,
+.app-shell[data-profile='lite'] .profile-option,
+.app-shell[data-profile='lite'] .choice-grid button,
+.app-shell[data-profile='lite'] .feature-row { background-image: var(--material-raised); }
+.app-shell[data-profile='lite'] .button--primary,
+.app-shell[data-profile='lite'] .nav-item--active { background-image: var(--material-button); }
+.app-shell[data-profile='balanced'] .surface,
+.app-shell[data-profile='balanced'] .summary-strip { box-shadow: 0 8px 18px rgba(0, 0, 0, .13), inset 0 1px var(--material-highlight); }
+.app-shell[data-profile='performance'] .surface,
+.app-shell[data-profile='performance'] .summary-strip { box-shadow: 0 12px 26px rgba(0, 0, 0, .18), inset 0 1px var(--material-highlight); }
+
+/* SVG gradients share theme tokens and keep the interactive paths intact. */
+.pc-stop--silver { stop-color: var(--platinum); }
+.pc-stop--edge { stop-color: var(--pc-edge); }
+.pc-stop--shell { stop-color: var(--pc-shell); }
+.pc-stop--front { stop-color: var(--pc-front); }
+.pc-stop--top { stop-color: var(--pc-top); }
+.pc-stop--window { stop-color: var(--pc-window); }
+.pc-stop--window-highlight { stop-color: var(--pc-glass-light); }
+.pc-stop--window-deep { stop-color: var(--pc-glass-dark); }
+.pc-stop--board { stop-color: var(--pc-board); }
+.pc-stop--board-highlight { stop-color: var(--pc-board-light); }
+.pc-stop--detail { stop-color: var(--pc-detail); }
+.pc-stop--metal { stop-color: var(--pc-metal); }
+.pc-stop--chip { stop-color: var(--pc-chip); }
+.pc-stop--reflection { stop-color: var(--pc-reflection); }
+.pc-stop--reflection-clear { stop-color: transparent; }
+.pc-case__ground { fill: rgba(0, 0, 0, .2); }
+.app-shell[data-theme='light'] .pc-case__ground { fill: rgba(45, 59, 78, .12); }
+.pc-case__outer { fill: url(#pc-shell-material); }
+.pc-case__front { fill: url(#pc-front-material); }
+.pc-case__top { fill: url(#pc-top-material); }
+.pc-case__window { fill: url(#pc-window-material); }
+.pc-case__inner-rail { fill: none; stroke: var(--pc-glass-light); stroke-width: 7; opacity: .43; }
+.pc-case__inner-bevel { fill: none; stroke: var(--platinum); stroke-width: 1.15; opacity: .65; }
+.pc-case__edge-detail { fill: none; stroke: var(--pc-edge); stroke-width: 1; opacity: .6; }
+.pc-case__reflection { fill: url(#pc-glass-reflection); pointer-events: none; }
+.pc-case__glass-edge { fill: none; stroke: var(--platinum); stroke-width: 1; opacity: .55; pointer-events: none; }
+.pc-board { fill: url(#pc-board-material); }
+.pc-board__bevel { fill: none; stroke: var(--pc-edge); stroke-width: 1.2; opacity: .65; }
+.pc-cpu__socket, .pc-ram__stick, .pc-gpu__shroud,
+.pc-storage__case, .pc-cooling__heatsink, .pc-cooling__rail { fill: url(#pc-metal-material); }
+.pc-cpu__plate, .pc-fan__rim, .pc-psu__case { fill: url(#pc-fan-material); }
+.pc-component__light { fill: var(--platinum); opacity: .12; pointer-events: none; }
+.pc-fan__inner { fill: url(#pc-window-material); }
+.pc-fan__blade { fill: url(#pc-metal-material); }
+.pc-fan__hub { fill: url(#pc-fan-material); }
+.app-shell[data-profile='lite'] .pc-orbit { opacity: .35; }
+.app-shell[data-profile='lite'] .pc-case__reflection { opacity: .55; }
+.app-shell[data-profile='balanced'] .pc-case__reflection { opacity: .85; }
+.app-shell[data-profile='performance'] .pc-case__reflection { opacity: 1; }
+.app-shell[data-profile='performance'] .pc-board__trace { stroke: var(--pc-edge); opacity: .7; }
+.app-shell .summary-strip__item strong { font-size: clamp(13px, 1vw, 16px); }
+.app-shell .summary-strip__item small { font-size: clamp(12px, .9vw, 14px); }
+@container workspace (min-width: 1051px) {
+  .app-shell .dashboard-hero .digital-pc__vector { max-height: clamp(390px, 58vh, 545px); }
+}
+
+/* Unknown diagnostic values remain neutral; the ring is not a health score. */
+.app-shell .diagnostic-orb__ring,
+.app-shell .performance-gauge__ring {
+  width: min(100%, clamp(230px, 30vw, 390px));
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  border-width: clamp(13px, 1.45vw, 21px);
+  border-color: var(--material-hairline);
+  border-top-color: var(--platinum);
+  border-left-color: var(--silver);
+  background: var(--material-recess);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .12), 0 0 0 1px var(--material-hairline);
+}
+.app-shell .diagnostic-orb__ring strong { font-size: clamp(19px, 2vw, 27px); }
+.app-shell .diagnostic-orb__ring small,
+.app-shell .performance-gauge__ring small { font-size: clamp(12px, 1vw, 15px); }
+.app-shell .performance-gauge__ring span { font-size: clamp(62px, 6vw, 88px); }
+
+/* Profile-specific motion runs only while the model and the app are visible. */
+.digital-pc__vector { transform: perspective(1050px) rotateX(var(--pc-tilt-x, 0deg)) rotateY(var(--pc-tilt-y, 0deg)); }
+.app-shell[data-user-motion='normal'] .digital-pc__vector { transition: transform 300ms ease-out; }
+.pc-marker__ring, .pc-marker__cross { display: none; }
+.pc-illumination { fill: none; stroke: var(--pc-edge); stroke-width: 2; opacity: .22; pointer-events: none; }
+.app-shell[data-profile='lite'] .pc-illumination { stroke-width: 1; opacity: .15; }
+.app-shell[data-profile='balanced'] .pc-illumination { opacity: .42; }
+.app-shell[data-profile='performance'] .pc-illumination { stroke: url(#pc-rgb); stroke-width: 3; opacity: .8; }
+.app-shell[data-profile='lite'] .pc-board__trace, .app-shell[data-profile='lite'] .pc-case__glass-edge { opacity: .35; }
+.app-shell[data-profile='balanced'] .pc-board__trace { opacity: .56; }
+.app-shell[data-profile='performance'] .pc-case__glass-edge { stroke-width: 1.5; opacity: .9; }
+.app-shell[data-profile='performance'] .pc-case__ground { fill: rgba(0, 0, 0, .34); }
+.app-shell[data-profile='performance'] .pc-fan__rim { stroke-width: 1.8; }
+.pc-balanced-detail, .pc-premium-detail { display: none; pointer-events: none; }
+.app-shell[data-profile='balanced'] .pc-balanced-detail,
+.app-shell[data-profile='performance'] .pc-balanced-detail,
+.app-shell[data-profile='performance'] .pc-premium-detail { display: inline; }
+.pc-detail__frame { fill: rgba(194, 207, 225, .08); stroke: var(--pc-edge); stroke-width: .8; }
+.pc-detail__etch { fill: none; stroke: var(--pc-edge); stroke-width: .75; opacity: .48; }
+.pc-detail__reflection { fill: none; stroke: var(--platinum); stroke-width: 1.2; opacity: .34; }
+.pc-detail__machined, .pc-detail__circuit { fill: none; stroke: var(--pc-edge); stroke-width: .85; opacity: .57; }
+.pc-detail__fan-halo { fill: none; stroke: url(#pc-rgb); stroke-width: 2.2; opacity: .65; }
+.pc-detail__front-glint { fill: none; stroke: var(--platinum); stroke-width: 1.5; opacity: .62; }
+@keyframes pc-fan-spin { to { transform: rotate(360deg); } }
+@keyframes pc-light-breathe { 50% { opacity: .4; } }
+.app-shell[data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation: pc-fan-spin 9s linear infinite; }
+.app-shell[data-profile='lite'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation-duration: 18s; animation-timing-function: steps(72); }
+.app-shell[data-profile='balanced'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation-timing-function: steps(180); }
+.app-shell[data-profile='performance'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-fan__rotor { animation-duration: 5s; }
+.app-shell[data-profile='performance'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-illumination { animation: pc-light-breathe 5s ease-in-out infinite; }
+.app-shell[data-profile='balanced'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-illumination { animation: pc-light-breathe 8s steps(80) infinite; }
+.app-shell[data-profile='lite'][data-user-motion='normal'] .digital-pc[data-visible='true'] .pc-illumination { animation: pc-light-breathe 12s steps(24) infinite; }
+.component-inspector__facts { margin: 8px 0; display: grid; gap: 4px; max-height: min(220px, 35vh); overflow-y: auto; }
+.component-inspector__facts > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--material-hairline); padding-top: 4px; font-size: 11px; }
+.component-inspector__facts dt { color: var(--text-secondary); }
+.component-inspector__facts dd { color: var(--text-primary); margin: 0; text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  .digital-pc__vector { transform: none !important; transition: none !important; }
+  .digital-pc .pc-fan__rotor, .digital-pc .pc-illumination { animation: none !important; }
+}
+.app-shell[data-user-motion='reduced'] .digital-pc__vector { transform: none; transition: none; }
+.app-shell[data-user-motion='reduced'] .digital-pc .pc-fan__rotor,
+.app-shell[data-user-motion='reduced'] .digital-pc .pc-illumination { animation: none; }
+@container workspace (max-width: 850px) {
+  .app-shell .diagnostic-orb__ring,
+  .app-shell .performance-gauge__ring { width: min(100%, clamp(225px, 38cqw, 345px)); }
+}
+@container workspace (max-width: 380px) {
+  .app-shell .diagnostic-orb__ring,
+  .app-shell .performance-gauge__ring { width: min(100%, 235px); }
+}
+@media (max-height: 600px) {
+  .app-shell .diagnostic-orb__ring,
+  .app-shell .performance-gauge__ring { width: min(100%, clamp(195px, 34vh, 260px)); }
+}

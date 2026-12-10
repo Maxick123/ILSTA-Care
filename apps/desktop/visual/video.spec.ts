@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { copyFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { installIpcFixture } from './ipcFixture';
+import { applicationVersion, installIpcFixture } from './ipcFixture';
 
 test.use({ video: { mode: 'on', size: { width: 1440, height: 900 }, fps: 30 } });
 
@@ -9,9 +9,11 @@ test('record the eight desktop directions', async ({ page }) => {
   test.setTimeout(60_000);
   await installIpcFixture(page);
   await page.goto('/#/dashboard');
-  await expect(page.getByText('Ядро 0.0.6')).toBeVisible();
+  await expect(page.locator('.app-topbar__version')).toHaveText(`Версия приложения ${applicationVersion} · ядро ${applicationVersion}`);
   await page.waitForTimeout(900);
-  await page.getByRole('button', { name: 'Посмотреть: Видеокарта' }).click();
+  await page.getByRole('button', { name: 'Посмотреть: Видеокарта' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Сведения: Видеокарта' })).toContainText('Нет данных');
   await page.waitForTimeout(750);
   await page.getByRole('button', { name: 'Закрыть сведения' }).click();
 
@@ -22,6 +24,7 @@ test('record the eight desktop directions', async ({ page }) => {
   }
   await page.locator('.sidebar__bottom').getByRole('button', { name: 'Настройки' }).click();
   await page.waitForTimeout(850);
+  await page.getByRole('button', { name: 'Внешний вид' }).click();
   await page.getByRole('button', { name: 'Светлая' }).click();
   await page.waitForTimeout(900);
 

@@ -1,0 +1,345 @@
+.digital-pc__image-scene { position: relative; isolation: isolate; width: 100%; min-height: clamp(520px, 72vh, 660px); display: grid; place-items: center; }
+.digital-pc__ambient { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse 49% 62% at 66% 38%, rgba(82, 124, 185, .23), transparent 77%), radial-gradient(ellipse 64% 30% at 55% 86%, rgba(28, 72, 134, .2), transparent 83%); }
+.digital-pc__ambient-lines { position: absolute; width: 165%; height: 95%; left: -42%; top: 3%; overflow: visible; fill: none; stroke: rgba(83, 158, 255, .75); stroke-width: 1.3; }
+.digital-pc__ambient-lines .digital-pc__ambient-glow { stroke: rgba(49, 136, 255, .2); stroke-width: 9; }
+.digital-pc__surface { position: absolute; left: -42%; bottom: 0; width: 180%; height: 29%; border-top: 1px solid rgba(160, 193, 236, .22); background: radial-gradient(ellipse 20% 25% at 66% 36%, rgba(111, 164, 234, .33), transparent 86%), radial-gradient(ellipse 17% 23% at 83% 36%, rgba(159, 194, 242, .23), transparent 88%), linear-gradient(180deg, rgba(24, 40, 65, .18), rgba(22, 36, 56, .66) 40%, rgba(5, 10, 18, .94)); clip-path: polygon(0 22%, 100% 15%, 100% 100%, 0 100%); mask-image: linear-gradient(to right, transparent, #000 24%, #000 98%); }
+.digital-pc__surface::after { content: ''; position: absolute; inset: 0; background: linear-gradient(178deg, transparent 22%, rgba(191, 216, 250, .07) 24%, transparent 27%), radial-gradient(ellipse 21% 12% at 70% 57%, rgba(193, 219, 255, .22), transparent 90%); }
+.digital-pc__contact-shadow { position: absolute; left: 7%; right: -8%; bottom: 0; height: 10%; background: radial-gradient(ellipse 37% 49% at 41% 24%, rgba(0, 0, 0, .95), transparent 86%), radial-gradient(ellipse 34% 47% at 70% 23%, rgba(0, 0, 0, .93), transparent 85%), radial-gradient(ellipse 31% 27% at 67% 88%, rgba(150, 197, 255, .31), transparent 88%); }
+.digital-pc__image-stage { position: relative; z-index: 1; width: min(100%, 750px, 77vh); aspect-ratio: 1312 / 1199; margin-bottom: 22px; transform: perspective(1100px) rotateX(var(--pc-tilt-x, 0deg)) rotateY(var(--pc-tilt-y, 0deg)); transform-origin: center; }
+.digital-pc__image { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.digital-pc__parts { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.digital-pc__part { cursor: pointer; outline: none; }
+.digital-pc__part .digital-pc__hit { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: visibleFill; transition: fill 200ms ease, stroke 200ms ease; }
+.digital-pc__part[data-active='true'] .digital-pc__hit:not(.digital-pc__hit--refined), .digital-pc__part:focus-visible .digital-pc__hit:not(.digital-pc__hit--refined) { fill: rgba(25, 117, 235, .22); stroke: #69b8ff; }
+.digital-pc__highlight { opacity: 0; fill: none; stroke: #58b4ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; transition: opacity 200ms ease; }
+.digital-pc__highlight .digital-pc__highlight-soft { stroke-width: 8; opacity: .38; }
+.digital-pc__part[data-active='true'] .digital-pc__highlight, .digital-pc__part:focus-visible .digital-pc__highlight { opacity: 1; }
+.digital-pc__highlight--board { stroke-width: 2.8; }
+.digital-pc__highlight--fans { stroke: #73c3ff; stroke-width: 3.8; }
+.app-shell[data-profile='balanced'] .digital-pc__highlight { stroke: #71baf3; stroke-width: 2.3; }
+.app-shell[data-profile='balanced'] .digital-pc__highlight--fans { stroke-width: 2.8; }
+.app-shell[data-profile='performance'] .digital-pc__part[data-active='true'] .digital-pc__highlight, .app-shell[data-profile='performance'] .digital-pc__part:focus-visible .digital-pc__highlight { filter: drop-shadow(0 0 7px rgba(45, 151, 255, .95)) drop-shadow(0 0 2px rgba(165, 221, 255, .8)); }
+.app-shell[data-profile='balanced'] .digital-pc__part[data-active='true'] .digital-pc__highlight, .app-shell[data-profile='balanced'] .digital-pc__part:focus-visible .digital-pc__highlight { filter: drop-shadow(0 0 4px rgba(62, 153, 255, .65)); }
+.digital-pc__connector { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 2; pointer-events: none; }
+.digital-pc__connector path { fill: none; stroke: #89c9ff; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.app-shell[data-profile='balanced'] .digital-pc__connector path { stroke: #78bdf2; stroke-width: 1.2; }
+.app-shell[data-profile='performance'] .digital-pc__connector path { filter: drop-shadow(0 0 5px rgba(87, 172, 255, .7)); }
+.digital-pc__connector[data-part='fans'] path { opacity: .48; stroke-width: .9; filter: none !important; }
+.app-shell[data-profile='balanced'] .digital-pc__image-stage { transition: transform 240ms ease-out; }
+.app-shell[data-profile='performance'] .digital-pc__image-stage { transition: transform 360ms cubic-bezier(.2,.7,.2,1); }
+.app-shell[data-profile='balanced'] .digital-pc__ambient { opacity: .52; }
+.app-shell[data-profile='balanced'] .digital-pc__ambient-lines { stroke: rgba(75, 137, 221, .4); stroke-width: 1; }
+.app-shell[data-profile='balanced'] .digital-pc__ambient-glow { display: none; }
+.app-shell[data-profile='balanced'] .digital-pc__surface { background: radial-gradient(ellipse 25% 22% at 70% 39%, rgba(119, 158, 209, .14), transparent), linear-gradient(180deg, rgba(42, 57, 77, .18), rgba(12, 19, 29, .74) 75%); }
+.app-shell[data-profile='performance'] .digital-pc__ambient { opacity: 1; }
+.app-shell[data-profile='performance'] .digital-pc__image { -webkit-box-reflect: below -10px linear-gradient(to bottom, rgba(255, 255, 255, .13), transparent 12%); }
+.app-shell[data-theme='light'] .digital-pc__ambient { background: radial-gradient(ellipse at 65% 40%, rgba(65, 113, 177, .16), transparent 70%); }
+.app-shell[data-theme='light'] .digital-pc__surface { background: radial-gradient(ellipse 27% 18% at 70% 44%, rgba(96, 140, 198, .19), transparent), linear-gradient(180deg, rgba(140, 155, 176, .08), rgba(65, 80, 103, .24)); }
+.app-shell[data-profile='performance'] .digital-pc__part[data-active='true'] .digital-pc__hit:not(.digital-pc__hit--refined), .app-shell[data-profile='performance'] .digital-pc__part:focus-visible .digital-pc__hit:not(.digital-pc__hit--refined) { fill: rgba(28, 121, 250, .26); stroke: #82c6ff; stroke-width: 2.5; }
+@media (min-width: 1101px) { .digital-pc[data-renderer='image'] .component-inspector[data-part='fans'] { left: -145px; } }
+.digital-pc--expanded .digital-pc__image-stage { width: min(100%, 860px, 85vh); }
+.digital-pc--expanded[data-renderer='image'] .component-inspector,
+.digital-pc--expanded[data-renderer='image'] .component-inspector[data-part='fans'] { left: min(74%, calc(100% - 244px)); }
+.computer-page:has(.digital-pc[data-renderer='image']) { padding-top: 8px; }
+.computer-page:has(.digital-pc[data-renderer='image']) .page-header { margin-bottom: 0; }
+@media (min-width: 1101px) and (min-height: 820px) {
+  .computer-page:has(.digital-pc[data-renderer='image']) .page-header { max-width: 340px; }
+  .computer-page .digital-pc[data-renderer='image'] { margin-top: -95px; }
+}
+@media (max-width: 900px) { .digital-pc__image-scene { min-height: 370px; } .digital-pc__image-stage { width: min(100%, 540px, 50vh); margin-bottom: 24px; } .digital-pc--expanded .digital-pc__image-stage { width: min(100%, 570px, 58vh); } }
+@media (max-width: 600px) { .digital-pc__image-scene { min-height: 265px; } .digital-pc__image-stage { width: min(100%, 440px, 46vh); margin-bottom: 18px; } .digital-pc__ambient-lines { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .digital-pc__image-stage { transform: none; transition: none !important; } .digital-pc__part path, .digital-pc__highlight { transition: none; } }
+.app-shell[data-user-motion='reduced'] .digital-pc__image-stage { transform: none; transition: none !important; }
+.app-shell[data-user-motion='reduced'] .digital-pc__part path, .app-shell[data-user-motion='reduced'] .digital-pc__highlight { transition: none; }
+
+/* ILSTA Responsive Visual Fix */
+.page:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse at 75% 48%,
+            rgba(82, 124, 185, .14),
+            transparent 58%
+        ),
+        radial-gradient(
+            ellipse at 65% 100%,
+            rgba(28, 72, 134, .20),
+            transparent 65%
+        );
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+.digital-pc[data-renderer='image'] {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+}
+.digital-pc__image-scene {
+    width: 100%;
+    min-height: 0;
+    padding-block: 12px;
+}
+.digital-pc__ambient {
+    mask-image: radial-gradient(
+        ellipse at center,
+        black 35%,
+        transparent 78%
+    );
+}
+.digital-pc__surface {
+    border-top: 0;
+    mask-image: radial-gradient(
+        ellipse at center,
+        black 20%,
+        transparent 76%
+    );
+}
+.digital-pc__image-stage {
+    width: min(100%, 850px,
+        max(180px, calc(109.42dvh - 306px)));
+    margin-bottom: 12px;
+}
+.digital-pc--expanded .digital-pc__image-stage {
+    width: min(100%, 960px,
+        max(180px, calc(109.42dvh - 380px)));
+}
+.digital-pc__image {
+    object-fit: contain;
+}
+.computer-page:has(.digital-pc[data-renderer='image']) .page-header {
+    max-width: 100%;
+    margin-bottom: 12px;
+}
+.computer-page .digital-pc[data-renderer='image'] {
+    margin-top: 0;
+}
+.digital-pc__caption {
+    position: relative;
+    margin-top: 8px;
+    text-align: center;
+}
+@media (max-width: 900px) {
+    .digital-pc__image-stage,
+    .digital-pc--expanded .digital-pc__image-stage {
+        width: min(100%, 540px, 52dvh);
+    }
+}
+.app-shell[data-theme='light']
+.page:has(.digital-pc[data-renderer='image']) {
+    background-image: radial-gradient(
+        ellipse at 75% 55%,
+        rgba(82, 124, 185, .08),
+        transparent 65%
+    );
+}
+/* END ILSTA Responsive Visual Fix */
+
+/* ILSTA Full Workspace Background */
+.content-scroll:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 32% 45% at 76% 48%,
+            rgba(64, 100, 155, .13),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 30% 9% at 76% 82%,
+            rgba(100, 158, 230, .15),
+            transparent 100%
+        );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+.content-scroll:has(.digital-pc--expanded[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 32% 45% at 50% 48%,
+            rgba(64, 100, 155, .15),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 28% 8% at 50% 84%,
+            rgba(100, 158, 230, .18),
+            transparent 100%
+        );
+}
+.page:has(.digital-pc[data-renderer='image']) {
+    background-image: none;
+}
+.digital-pc__ambient {
+    background: none;
+    mask-image: radial-gradient(
+        ellipse 55% 48% at center,
+        black 15%,
+        transparent 100%
+    );
+}
+.digital-pc__ambient-lines {
+    display: block;
+    opacity: .35;
+    stroke-width: .8;
+}
+.digital-pc__ambient-glow {
+    opacity: .2;
+}
+.digital-pc__surface {
+    display: none;
+}
+.digital-pc__contact-shadow {
+    left: 10%;
+    right: 10%;
+    height: 12%;
+    background:
+        radial-gradient(
+            ellipse at 50% 35%,
+            rgba(0, 0, 0, .8),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse at 50% 65%,
+            rgba(100, 155, 225, .18),
+            transparent 75%
+        );
+}
+.digital-pc__image-stage {
+    width: min(100%, 850px,
+        max(180px, calc(109.42dvh - 360px)));
+}
+.digital-pc--expanded .digital-pc__image-stage {
+    width: min(100%, 960px,
+        max(180px, calc(109.42dvh - 435px)));
+}
+@media (max-width: 900px) {
+    .digital-pc__image-stage,
+    .digital-pc--expanded .digital-pc__image-stage {
+        width: min(100%, 540px, 50dvh);
+    }
+}
+.app-shell[data-profile='balanced'] .digital-pc__ambient-lines {
+    opacity: .18;
+}
+.app-shell[data-theme='light']
+.content-scroll:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse at 65% 65%,
+            rgba(65, 113, 177, .08),
+            transparent 65%
+        );
+}
+/* END ILSTA Full Workspace Background */
+/* ILSTA Studio Lighting */
+.app-shell:not([data-theme='light']) {
+    --pc-studio-light: .26;
+    --pc-floor-light: .32;
+    --pc-line-light: .65;
+}
+.app-shell[data-profile='balanced'] {
+    --pc-studio-light: .12;
+    --pc-floor-light: .14;
+    --pc-line-light: .30;
+}
+/* Overview */
+.app-shell:not([data-theme='light'])
+.content-scroll:has(.digital-pc[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 32% 43% at 76% 44%,
+            rgba(35, 91, 165, var(--pc-studio-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 27% 7% at 76% 81%,
+            rgba(83, 163, 255, var(--pc-floor-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 42% 19% at 76% 85%,
+            rgba(22, 56, 100, .19),
+            transparent 100%
+        );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+/* My computer */
+.app-shell:not([data-theme='light'])
+.content-scroll:has(.digital-pc--expanded[data-renderer='image']) {
+    background-image:
+        radial-gradient(
+            ellipse 30% 43% at 50% 48%,
+            rgba(35, 91, 165, var(--pc-studio-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 26% 7% at 50% 82%,
+            rgba(83, 163, 255, var(--pc-floor-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 40% 18% at 50% 85%,
+            rgba(22, 56, 100, .19),
+            transparent 100%
+        );
+}
+/* Smooth ambient lighting */
+.app-shell:not([data-theme='light'])
+.digital-pc__ambient {
+    mask-image: radial-gradient(
+        ellipse closest-side at 50% 55%,
+        #000 0%,
+        #000 62%,
+        rgba(0, 0, 0, .6) 80%,
+        transparent 100%
+    );
+}
+/* Soft blue light curves */
+.app-shell:not([data-theme='light'])
+.digital-pc__ambient-lines {
+    opacity: var(--pc-line-light);
+    stroke: rgba(82, 166, 255, .85);
+    stroke-width: 1.6;
+}
+.app-shell[data-profile='performance']:not([data-theme='light'])
+.digital-pc__ambient-glow {
+    opacity: .55;
+    stroke-width: 12;
+}
+/* Illuminated surface beneath PC */
+.app-shell:not([data-theme='light'])
+.digital-pc__contact-shadow {
+    left: 3%;
+    right: 3%;
+    bottom: 1%;
+    height: 14%;
+    background:
+        radial-gradient(
+            ellipse 32% 28% at 50% 27%,
+            rgba(0, 0, 0, .95),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 44% 25% at 50% 53%,
+            rgba(100, 177, 255, var(--pc-floor-light)),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 50% 40% at 50% 65%,
+            rgba(45, 99, 175, .18),
+            transparent 100%
+        );
+}
+/* PC edge lighting */
+.app-shell[data-profile='performance']:not([data-theme='light'])
+.digital-pc__image {
+    filter:
+        brightness(1.06)
+        contrast(1.025)
+        drop-shadow(0 0 8px rgba(90, 163, 255, .22))
+        drop-shadow(0 0 24px rgba(50, 121, 215, .20));
+}
+.app-shell[data-profile='balanced']:not([data-theme='light'])
+.digital-pc__image {
+    filter: drop-shadow(
+        0 0 8px rgba(90, 163, 255, .10)
+    );
+}
+/* END ILSTA Studio Lighting */

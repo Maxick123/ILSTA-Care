@@ -9,6 +9,7 @@ static NEXT_ENGINE_ID: AtomicU64 = AtomicU64::new(1);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Permission {
     ReadRuntime,
+    ChangePreferences,
     ChangeScheduling,
     ModifySystem,
 }
@@ -17,15 +18,41 @@ pub enum Permission {
 pub enum Action {
     ReadStatus,
     ReadCapabilities,
+    ReadPreferences,
+    ReadCrashReports,
+    ReadFeedback,
+    ReadAudit,
+    PreviewFeedback,
+    WritePreferences,
+    DeleteCrashReport,
+    ExportCrashReport,
+    SaveFeedback,
+    DeleteFeedback,
+    ExportFeedback,
+    QueueFeedback,
     SetGamingPriority,
+    SetRuntimeProfile,
     ModifySystem,
 }
 
 impl Action {
     pub const fn permission(self) -> Permission {
         match self {
-            Self::ReadStatus | Self::ReadCapabilities => Permission::ReadRuntime,
-            Self::SetGamingPriority => Permission::ChangeScheduling,
+            Self::ReadStatus
+            | Self::ReadCapabilities
+            | Self::ReadPreferences
+            | Self::ReadCrashReports
+            | Self::ReadFeedback
+            | Self::ReadAudit
+            | Self::PreviewFeedback => Permission::ReadRuntime,
+            Self::WritePreferences
+            | Self::DeleteCrashReport
+            | Self::ExportCrashReport
+            | Self::SaveFeedback
+            | Self::DeleteFeedback
+            | Self::ExportFeedback => Permission::ChangePreferences,
+            Self::QueueFeedback => Permission::ChangePreferences,
+            Self::SetGamingPriority | Self::SetRuntimeProfile => Permission::ChangeScheduling,
             Self::ModifySystem => Permission::ModifySystem,
         }
     }
@@ -34,7 +61,20 @@ impl Action {
         match self {
             Self::ReadStatus => "read_status",
             Self::ReadCapabilities => "read_capabilities",
+            Self::ReadPreferences => "read_preferences",
+            Self::ReadCrashReports => "read_crash_reports",
+            Self::ReadFeedback => "read_feedback",
+            Self::ReadAudit => "read_audit",
+            Self::PreviewFeedback => "preview_feedback",
+            Self::WritePreferences => "write_preferences",
+            Self::DeleteCrashReport => "delete_crash_report",
+            Self::ExportCrashReport => "export_crash_report",
+            Self::SaveFeedback => "save_feedback",
+            Self::DeleteFeedback => "delete_feedback",
+            Self::ExportFeedback => "export_feedback",
+            Self::QueueFeedback => "queue_feedback",
             Self::SetGamingPriority => "set_gaming_priority",
+            Self::SetRuntimeProfile => "set_runtime_profile",
             Self::ModifySystem => "modify_system",
         }
     }
@@ -121,6 +161,32 @@ impl PolicyEngine {
         Ok(())
     }
 
+    /// Only changes app-owned preferences or deletes a local crash report.
+    /// No system configuration, scheduling, or privileged operation is granted.
+    pub fn authorize_preference_write(
+        &self,
+        caller: &'static str,
+        action: Action,
+    ) -> Result<(), PolicyError> {
+        if caller != "main"
+            || !matches!(
+                action,
+                Action::WritePreferences
+                    | Action::DeleteCrashReport
+                    | Action::ExportCrashReport
+                    | Action::SaveFeedback
+                    | Action::DeleteFeedback
+                    | Action::ExportFeedback
+                    | Action::QueueFeedback
+            )
+        {
+            self.record(action, "denied");
+            return Err(PolicyError::Unauthorized);
+        }
+        self.record(action, "allowed");
+        Ok(())
+    }
+
     /// The host must display an operation description and request an explicit click first.
     /// Generating a confirmation never performs the operation.
     pub fn prepare(
@@ -191,6 +257,33 @@ mod tests {
     use super::*;
 
     #[test]
+    fn preference_write_never_grants_system_or_scheduling_rights() {
+        let policy = PolicyEngine::default();
+        assert!(policy
+            .authorize_read("main", Action::ReadPreferences)
+            .is_ok());
+        assert!(policy
+            .authorize_preference_write("main", Action::WritePreferences)
+            .is_ok());
+        assert_eq!(
+            policy.authorize_preference_write("other", Action::WritePreferences),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_preference_write("main", Action::ModifySystem),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_preference_write("main", Action::SetGamingPriority),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_read("main", Action::WritePreferences),
+            Err(PolicyError::Unauthorized)
+        );
+    }
+
+    #[test]
     fn privileged_actions_are_never_authorized() {
         let policy = PolicyEngine::default();
         assert_eq!(
@@ -233,6 +326,27 @@ mod tests {
             let _ = policy.authorize_read("main", Action::ReadStatus);
         }
         assert_eq!(policy.audit_snapshot().len(), 128);
+    }
+
+    #[test]
+    fn feedback_deletion_is_allowed_only_for_the_main_caller() {
+        let policy = PolicyEngine::default();
+        assert_eq!(
+            policy.authorize_preference_write("main", Action::DeleteFeedback),
+            Ok(())
+        );
+        assert_eq!(
+            policy.authorize_preference_write("guest", Action::DeleteFeedback),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_read("main", Action::DeleteFeedback),
+            Err(PolicyError::Unauthorized)
+        );
+        assert_eq!(
+            policy.authorize_preference_write("main", Action::ModifySystem),
+            Err(PolicyError::Unauthorized)
+        );
     }
 
     #[test]

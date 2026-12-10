@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isCoreStatus, isRuntimeCapabilities, type CoreStatus } from '@ilsta/contracts';
+import { isCoreStatus, isRuntimeCapabilities, isPreferencesResponse, isCrashReportsResponse, isFeedbackPreviewResponse, isFeedbackResponse, isAuditResponse, type CoreStatus } from '@ilsta/contracts';
 import App from './App';
 
 const ready: CoreStatus = {
@@ -17,6 +17,35 @@ const readCapabilities = async () => ({
 beforeEach(() => { window.location.hash = ''; window.localStorage.clear(); });
 
 describe('desktop design shell and core boundary', () => {
+  it('rejects forged feedback and audit IPC records', () => {
+    const report = { id: '00000000-0000-0000-0000-000000000001', created_at_unix_ms: 10, summary: 'Ошибка', description: 'Подробности', attachment: null };
+    expect(isFeedbackResponse({ contract_version: 1, reports: [report], queued_ids: [] })).toBe(true);
+    expect(isFeedbackResponse({ contract_version: 2, reports: [report], queued_ids: [] })).toBe(false);
+    expect(isFeedbackResponse({ contract_version: 1, reports: [{ ...report, id: '../state.json' }], queued_ids: [] })).toBe(false);
+    expect(isFeedbackPreviewResponse({ contract_version: 1, preview: { draft: report, redacted: true } })).toBe(true);
+    expect(isAuditResponse({ contract_version: 1, entries: [{ sequence: 1, action: 'save_feedback', outcome: 'allowed', occurred_at_unix_ms: 10 }] })).toBe(true);
+    expect(isAuditResponse({ contract_version: 1, entries: [{ sequence: 1, action: 123, outcome: 'allowed', occurred_at_unix_ms: 10 }] })).toBe(false);
+  });
+  it('rejects forged crash report IDs and future report contracts', () => {
+    const report = { id: 'report-12345-12.json', application_version: '0.0.6', exit_code_hex: 'C0000005', observed_at_unix_ms: 100 };
+    expect(isCrashReportsResponse({ contract_version: 1, reports: [report] })).toBe(true);
+    expect(isCrashReportsResponse({ contract_version: 2, reports: [report] })).toBe(false);
+    expect(isCrashReportsResponse({ contract_version: 1, reports: [{ ...report, id: '../state.json' }] })).toBe(false);
+    expect(isCrashReportsResponse({ contract_version: 1, reports: [{ ...report, exit_code_hex: 'SECRET' }] })).toBe(false);
+  });
+  it('rejects malformed or incompatible persisted preferences', () => {
+    const saved = { contract_version: 1, preferences: {
+      theme: 'dark', detail: 'simple', transparency: true, animations: false,
+      scale_percent: 100, language: 'ru', crash_collection: false,
+    } };
+    expect(isPreferencesResponse(saved)).toBe(true);
+    expect(isPreferencesResponse({ ...saved, contract_version: 2 })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, scale_percent: 0 } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, language: 'custom<script>' } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, crash_collection: 'yes' } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, performance_profile: 'turbo' } })).toBe(false);
+    expect(isPreferencesResponse({ ...saved, preferences: { ...saved.preferences, performance_profile: 'lite' } })).toBe(true);
+  });
   it('rejects forged or incomplete IPC responses', () => {
     expect(isCoreStatus(ready)).toBe(true);
     expect(isCoreStatus({ ...ready, contract_version: 2 })).toBe(false);
@@ -55,7 +84,7 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Посмотреть: Видеокарта' }));
     expect(screen.getByRole('region', { name: 'Сведения: Видеокарта' })).toHaveTextContent('Данные не получены');
     expect(screen.queryByText('56 °C')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Схема типового ПК')).toBeInTheDocument();
+    expect(screen.getByAltText('Концептуальное изображение системного блока. Реальный состав компьютера ещё не определён.')).toBeInTheDocument();
   });
 
   it('uses the lightweight schematic for a Lite device', async () => {
@@ -73,13 +102,14 @@ describe('desktop design shell and core boundary', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Нет соединения');
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
-    expect(screen.getByRole('heading', { name: 'Общие настройки' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Общие', level: 1 })).toBeInTheDocument();
   });
 
   it('reports unavailable capabilities and supports the light theme', async () => {
     render(<App readStatus={async () => ready} readCapabilities={async () => { throw new Error('Недоступно'); }} />);
     expect(await screen.findByText('Данные о профиле компьютера недоступны.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Внешний вид' }));
     fireEvent.click(screen.getByRole('button', { name: 'Светлая' }));
     expect(window.localStorage.getItem('ilsta.theme')).toBe('light');
     expect(screen.getByRole('button', { name: 'Светлая' })).toHaveAttribute('aria-pressed', 'true');
@@ -95,5 +125,48 @@ describe('desktop design shell and core boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'О программе' }));
     expect(screen.getByRole('heading', { name: 'Уведомления о сторонних компонентах' })).toBeInTheDocument();
     expect(screen.getByText(/Copyright \(c\) 2026 Lucide Icons and Contributors/)).toBeInTheDocument();
+  });
+
+  it('keeps section title in the topbar and only subsections in the horizontal navigation', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    const subnav = screen.getByRole('navigation', { name: 'Подразделы: Главная' });
+    expect(within(subnav).queryByText('Главная')).not.toBeInTheDocument();
+    expect(within(subnav).getByRole('button', { name: 'Обзор' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('button', { name: 'Восстановление и облако' }));
+    const recoveryNav = screen.getByRole('navigation', { name: 'Подразделы: Восстановление и облако' });
+    expect(within(recoveryNav).queryByText('Восстановление и облако')).not.toBeInTheDocument();
+    fireEvent.click(within(recoveryNav).getByRole('button', { name: 'Переустановка Windows' }));
+    expect(within(recoveryNav).getByRole('button', { name: 'Переустановка Windows' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('heading', { name: 'Переустановка Windows', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText(/Подготовка безопасной переустановки Windows/).length).toBeGreaterThan(0);
+  });
+
+  it('opens the four matching destinations from the dashboard summary', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    const cases = [
+      ['Производительность', '#/repair'],
+      ['Накопители', '#/diagnostics/storage'],
+      ['Температуры', '#/diagnostics/temperatures'],
+      ['Защита', '#/settings/security'],
+    ];
+    for (const [label, hash] of cases) {
+      fireEvent.click(within(screen.getByLabelText('Сводка по компьютеру')).getByRole('button', { name: new RegExp(label) }));
+      expect(window.location.hash).toBe(hash);
+      fireEvent.click(screen.getByRole('button', { name: 'Главная' }));
+    }
+  });
+
+  it('separates General from Appearance settings', async () => {
+    render(<App readStatus={async () => ready} readCapabilities={readCapabilities} />);
+    await screen.findByText('Профиль Balanced');
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    expect(screen.getByText('Запуск приложения')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Светлая' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Внешний вид' }));
+    expect(screen.getByRole('heading', { name: 'Внешний вид', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Светлая' })).toBeEnabled();
+    expect(screen.queryByText('Запуск приложения')).not.toBeInTheDocument();
   });
 });

@@ -6,4 +6,9 @@ publish = false
 
 [dependencies]
 ilsta-contracts = { path = "../ilsta-contracts" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+regex.workspace = true
+uuid.workspace = true
 tokio.workspace = true

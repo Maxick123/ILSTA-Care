@@ -31,7 +31,7 @@ System_Boundary(care, "ILSTA Care") {
   Container(core, "Core Runtime", "Rust", "Модульный монолит и локальные правила")
   Container(priv, "Privileged Executor", "Windows service", "Разрешённые изменения")
   Container(crash, "Crash Reporter", "Independent process", "Локальный spool")
-  ContainerDb(local, "Local Store", "SQLite + files", "Журнал, кэш, очередь")
+  ContainerDb(local, "Local Store", "Versioned local files", "Журнал, кэш, очередь")
   Container(api, "Cloud API", "NestJS", "Account, backup, AI, feedback, payments")
   ContainerDb(pg, "Metadata", "PostgreSQL", "Аккаунты, квоты, аудит")
   ContainerDb(obj, "Encrypted objects", "S3-compatible", "Блоки копий")
@@ -61,7 +61,7 @@ Container_Boundary(core, "ilsta-core") {
   Component(policy, "Safety Policy", "Rust", "Права и согласия")
   Component(diag, "Diagnostic Intelligence", "Rust", "Evidence и правила")
   Component(repair, "Repair Workflow", "Rust", "План и проверка")
-  Component(data, "Repository/Outbox", "SQLite", "Истина и replay")
+  Component(data, "Repository/Outbox", "Bounded snapshot", "Истина и replay")
 }
 Rel(router, policy, "Проверяет")
 Rel(router, tasks, "Ставит задачу")
@@ -119,7 +119,7 @@ flowchart LR
     UI[WebView UI]
     CORE[Core + Policy]
     AI[AI and untrusted RAG]
-    STORE[(User SQLite / spool)]
+    STORE[(User files / spool)]
   end
   subgraph B2[Elevated boundary]
     CONSENT[Native consent]
@@ -146,7 +146,7 @@ flowchart LR
 flowchart TB
   subgraph PC[Windows 10/11 PC]
     CLIENT[Desktop + Core + optional helpers]
-    DB[(SQLite / local backup)]
+    DB[(Versioned local snapshot / backup)]
     PRIV[Demand-start privileged service]
     CLIENT --> DB
     CLIENT --> PRIV

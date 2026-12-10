@@ -1,5 +1,28 @@
 # Frontend architecture 0.0.6
 
+## 0.0.7 responsive layout and profile selection
+
+The App Shell owns one vertical content scroll region. `src/responsive.css` uses
+the available workspace width as a CSS container and lets page grids shrink
+with `minmax(0, 1fr)` and `min-width: 0`. Headings and padding scale with the
+workspace, while the Digital PC vector and decorative objects retain intrinsic
+proportions. The fixed `app-shell::after` line was removed: it painted over
+scrolling content. Navigation and section borders remain in their normal flow.
+
+The performance settings route exposes Auto, Lite, Balanced and Performance.
+`coreBridge.ts` validates the typed `set_runtime_profile` response. The backend
+authorizes this command separately from ordinary preference writes, applies
+runtime scheduling and resource admission limits immediately, then persists
+the selected mode in the local file store. The response carries the *active*
+profile, which can remain Lite on battery power or constrained hardware. Old
+version 3 preference files default to Auto. Theme, motion and profile apply
+without reloading the window; Lite uses reduced animation and simpler surfaces.
+
+The visual test matrix is in `visual/responsive-layout.spec.ts`. It exercises
+all registered routes at seven screen resolutions and five simulated DPI
+scales, plus sidebar expansion, live resize, theme and profile switching. A
+browser viewport/device scale simulation is not a physical Windows DPI test.
+
 **Статус:** условно принятая для внутренней разработки версия 0.0.6. Источники: [ARCHITECTURE.md](ARCHITECTURE.md) `C-01`, [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), `FR-004/005`, `UX-001`–`UX-006`. Core Runtime и Security Layer 0.0.5 не изменялись.
 
 | Слой | Файлы | Ответственность |

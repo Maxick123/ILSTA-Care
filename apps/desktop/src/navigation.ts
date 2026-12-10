@@ -19,6 +19,7 @@ export const sections: SectionDefinition[] = [
     { id: 'diagnostics', label: 'Обзор' }, { id: 'diagnostics/quick', label: 'Быстрая проверка' },
     { id: 'diagnostics/full', label: 'Полная диагностика' }, { id: 'diagnostics/deep', label: 'Глубокая диагностика' },
     { id: 'diagnostics/custom', label: 'Выборочная проверка' }, { id: 'diagnostics/hardware', label: 'Оборудование' },
+    { id: 'diagnostics/storage', label: 'Накопители' }, { id: 'diagnostics/temperatures', label: 'Температуры' },
     { id: 'diagnostics/windows', label: 'Windows' }, { id: 'diagnostics/results', label: 'Результаты' },
   ] },
   { id: 'repair', title: 'Ремонт и оптимизация', icon: Wrench, routes: [
@@ -55,6 +56,7 @@ export const sections: SectionDefinition[] = [
     { id: 'settings/performance', label: 'Производительность' }, { id: 'settings/notifications', label: 'Уведомления' },
     { id: 'settings/privacy', label: 'Конфиденциальность' }, { id: 'settings/security', label: 'Безопасность' },
     { id: 'settings/ai', label: 'ИИ-помощник' }, { id: 'settings/connectivity', label: 'Подключение' },
+    { id: 'settings/history', label: 'История действий' }, { id: 'settings/feedback', label: 'Обратная связь' },
     { id: 'settings/about', label: 'О программе' },
   ] },
 ];

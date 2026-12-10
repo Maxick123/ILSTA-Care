@@ -1,0 +1,22 @@
+/* Shared workspace sizing: every route uses the same content and scroll frame. */
+.workspace {
+  --layout-card-gap: clamp(16px, 2cqw, 24px);
+  --layout-section-gap: clamp(24px, 3cqw, 40px);
+  --layout-card-padding: clamp(16px, 2cqw, 24px);
+}
+.content-scroll { min-inline-size: 0; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.content-inner, .content-inner > *, .page, .page > * { min-inline-size: 0; max-inline-size: 100%; }
+.page img { max-inline-size: 100%; }
+.page :is(.feature-grid, .choice-grid, .recovery-bottom) { gap: var(--layout-card-gap); }
+.page :is(.feature-grid, .choice-grid, .recovery-bottom, .diagnostics-layout, .performance-layout, .network-hero, .recovery-hero) > * { min-inline-size: 0; }
+.page :is(.surface, .apps-panel, .settings-panel) { max-inline-size: 100%; }
+
+/* Subsection buttons remain reachable without a visible horizontal scrollbar. */
+.subnav-layout { display: flex; align-items: stretch; min-inline-size: 0; max-inline-size: 100%; border-bottom: 1px solid var(--border); }
+.subnav-layout .subnav { flex: 1 1 auto; min-inline-size: 0; max-inline-size: none; border-bottom: 0; scrollbar-width: none; -ms-overflow-style: none; }
+.subnav-layout__arrow { display: grid; place-items: center; flex: 0 0 34px; min-inline-size: 34px; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.subnav-layout__arrow:hover:not(:disabled), .subnav-layout__arrow:focus-visible { color: var(--text-primary); background: var(--glass); }
+.subnav-layout__arrow:disabled { opacity: .3; cursor: default; }
+
+.app-shell :is(.sidebar__nav, .apps-sidebar, .license-text, .component-inspector__facts) { scrollbar-width: none; -ms-overflow-style: none; }
+.app-shell :is(.content-scroll, .subnav, .sidebar__nav, .apps-sidebar, .license-text, .component-inspector__facts)::-webkit-scrollbar { display: none; width: 0; height: 0; }
