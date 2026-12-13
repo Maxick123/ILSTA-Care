@@ -51,6 +51,8 @@ pub struct CoreRuntime {
     profile_lock: std::sync::Mutex<()>,
     gaming_priority: AtomicBool,
     power_saving: AtomicBool,
+    resource_pressure: AtomicBool,
+    resource_pressure_known: AtomicBool,
     policy: Arc<PolicyEngine>,
 }
 
@@ -157,6 +159,8 @@ impl CoreRuntime {
             profile_lock: std::sync::Mutex::new(()),
             gaming_priority: AtomicBool::new(false),
             power_saving: AtomicBool::new(false),
+            resource_pressure: AtomicBool::new(false),
+            resource_pressure_known: AtomicBool::new(false),
             policy: Arc::new(PolicyEngine::default()),
         });
         // The host may reserve a higher ceiling than the recommended active profile.
@@ -203,6 +207,7 @@ impl CoreRuntime {
     pub fn capabilities(&self) -> RuntimeCapabilities {
         let gaming_priority = self.gaming_priority.load(Ordering::Acquire);
         let power_saving = self.power_saving.load(Ordering::Acquire);
+        let resource_pressure = self.resource_pressure.load(Ordering::Acquire);
         let profile = profile_from_code(self.profile.load(Ordering::Acquire));
         let targets = profile.targets(gaming_priority);
         RuntimeCapabilities {
@@ -217,8 +222,12 @@ impl CoreRuntime {
             },
             gaming_priority,
             power_saving,
+            resource_pressure: self
+                .resource_pressure_known
+                .load(Ordering::Acquire)
+                .then_some(resource_pressure),
             background_poll_seconds: self.health_period.borrow().as_secs(),
-            background_cpu_percent_target: if power_saving {
+            background_cpu_percent_target: if power_saving || resource_pressure {
                 0.0
             } else {
                 targets.background_cpu_percent
@@ -247,7 +256,25 @@ impl CoreRuntime {
     /// Invoked by the host when Windows reports a transition to or from AC power.
     pub fn set_power_saving(&self, enabled: bool) {
         if self.power_saving.swap(enabled, Ordering::AcqRel) != enabled {
-            let _ = self.apply_profile(self.preference());
+            let _guard = self.profile_lock.lock().unwrap_or_else(|e| e.into_inner());
+            let _ = self.apply_profile_locked(self.preference());
+        }
+    }
+
+    pub fn set_resource_pressure(&self, enabled: bool) {
+        self.observe_resource_pressure(Some(enabled));
+    }
+
+    /// A missing OS signal is reported as unknown. Do not clear an existing
+    /// protective restriction until Windows positively reports recovery.
+    pub fn observe_resource_pressure(&self, signal: Option<bool>) {
+        self.resource_pressure_known
+            .store(signal.is_some(), Ordering::Release);
+        if let Some(enabled) = signal {
+            if self.resource_pressure.swap(enabled, Ordering::AcqRel) != enabled {
+                let _guard = self.profile_lock.lock().unwrap_or_else(|e| e.into_inner());
+                let _ = self.apply_profile_locked(self.preference());
+            }
         }
     }
 
@@ -263,6 +290,10 @@ impl CoreRuntime {
     /// App-owned scheduling limits only. Existing reservations finish; new work obeys the new limits.
     pub fn apply_profile(&self, preference: PerformancePreference) -> Result<(), CoreError> {
         let _guard = self.profile_lock.lock().unwrap_or_else(|e| e.into_inner());
+        self.apply_profile_locked(preference)
+    }
+
+    fn apply_profile_locked(&self, preference: PerformancePreference) -> Result<(), CoreError> {
         let requested = match preference {
             PerformancePreference::Auto => self.capabilities.recommended(),
             PerformancePreference::Lite => Profile::Lite,
@@ -270,6 +301,7 @@ impl CoreRuntime {
             PerformancePreference::Performance => Profile::Performance,
         };
         let profile = if self.power_saving.load(Ordering::Acquire)
+            || self.resource_pressure.load(Ordering::Acquire)
             || self.capabilities.logical_cpus <= 2
             || self
                 .capabilities
@@ -309,7 +341,8 @@ impl CoreRuntime {
 
     fn update_background_mode(&self) {
         let paused = self.gaming_priority.load(Ordering::Acquire)
-            || self.power_saving.load(Ordering::Acquire);
+            || self.power_saving.load(Ordering::Acquire)
+            || self.resource_pressure.load(Ordering::Acquire);
         self.scheduler.set_background_paused(paused);
         let profile = profile_from_code(self.profile.load(Ordering::Acquire));
         self.health_period

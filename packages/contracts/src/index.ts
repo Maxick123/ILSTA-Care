@@ -36,6 +36,8 @@ export interface RuntimeCapabilities {
   profile: 'lite' | 'balanced' | 'performance';
   gaming_priority: boolean;
   power_saving: boolean;
+  /** Additive field; null/absent means the Windows low-memory signal is unavailable. */
+  resource_pressure?: boolean | null;
   background_poll_seconds: number;
   background_cpu_percent_target: number;
   task_memory_budget_bytes: number;
@@ -53,6 +55,7 @@ export function isRuntimeCapabilities(value: unknown): value is RuntimeCapabilit
     && ['lite', 'balanced', 'performance'].includes(record.profile as string)
     && typeof record.gaming_priority === 'boolean'
     && typeof record.power_saving === 'boolean'
+    && (record.resource_pressure === undefined || record.resource_pressure === null || typeof record.resource_pressure === 'boolean')
     && safePositive(record.background_poll_seconds)
     && Number.isFinite(record.background_cpu_percent_target)
     && (record.background_cpu_percent_target as number) >= 0

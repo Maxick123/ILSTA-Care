@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use ilsta_contracts::{CoreStatus, RuntimeCapabilities};
 use ilsta_core::{
-    adaptive::current_battery_power,
+    adaptive::{current_battery_power, MemoryPressureProbe},
     feedback::{self, FeedbackDraft, FeedbackPreview, FeedbackReport},
     storage::{
         AuditRecord, DurableEvent, EventKind, LocalStore, PerformancePreference, StorageError,
@@ -527,6 +527,8 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     let runtime = tauri::async_runtime::block_on(CoreRuntime::start(config, vec![]))?;
     runtime.set_power_saving(detected.on_battery == Some(true));
+    let memory_pressure = MemoryPressureProbe::new();
+    runtime.observe_resource_pressure(memory_pressure.query());
     let power_runtime = Arc::clone(&runtime);
     tauri::async_runtime::spawn(async move {
         loop {
@@ -537,6 +539,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(on_battery) = current_battery_power() {
                 power_runtime.set_power_saving(on_battery);
             }
+            power_runtime.observe_resource_pressure(memory_pressure.query());
         }
     });
     let shutdown_runtime = Arc::clone(&runtime);

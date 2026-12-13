@@ -99,6 +99,8 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   const [route, setRoute] = useState(initialRoute);
   const [status, setStatus] = useState<CoreStatus | null>(null);
   const [capabilities, setCapabilities] = useState<RuntimeCapabilities | null>(null);
+  const capabilitiesRevision = useRef(0);
+  const profileMutation = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [capabilityError, setCapabilityError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -157,6 +159,33 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   }, [readStatus, readCapabilities]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    let active = true;
+    let inFlight = false;
+    const synchronize = async () => {
+      if (!active || inFlight || profileMutation.current || document.visibilityState !== 'visible') return;
+      inFlight = true;
+      const revision = capabilitiesRevision.current;
+      try {
+        const updated = await readCapabilities();
+        if (active && !profileMutation.current && revision === capabilitiesRevision.current && document.visibilityState === 'visible') {
+          setCapabilities(updated);
+          setCapabilityError(false);
+        }
+      } catch { /* Keep the last response; ordinary refresh exposes connection failures. */ }
+      finally { inFlight = false; }
+    };
+    const resume = () => { void synchronize(); };
+    const timer = window.setInterval(resume, 15_000);
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', resume);
+      document.removeEventListener('visibilitychange', resume);
+    };
+  }, [readCapabilities]);
   const loadPreferences = useCallback(() => {
     if (!('__TAURI_INTERNALS__' in window) || preferencesRead.current) return;
     const task = readPreferences().then(async (saved) => {
@@ -252,6 +281,8 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
   };
   const changeProfile = (next: NonNullable<UserPreferences['performance_profile']>) => {
     if (!preferencesAvailable || profilePending) return;
+    profileMutation.current = true;
+    capabilitiesRevision.current += 1;
     setProfilePending(true);
     setProfileError(false);
     writeQueue.current = writeQueue.current.then(async () => {
@@ -259,7 +290,11 @@ export default function App({ readStatus = readCoreStatus, readCapabilities = re
       preferencesRef.current = { ...preferencesRef.current, performance_profile: next };
       setProfileSelection(next);
       setCapabilities(applied);
-    }).catch(() => { setProfileError(true); }).finally(() => { setProfilePending(false); });
+    }).catch(() => { setProfileError(true); }).finally(() => {
+      capabilitiesRevision.current += 1;
+      profileMutation.current = false;
+      setProfilePending(false);
+    });
   };
   const removeCrashReport = async (id: string) => {
     if (deletingCrashReport) return;

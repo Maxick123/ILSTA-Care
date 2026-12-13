@@ -1,0 +1,15 @@
+# Security Audit 0.0.8
+
+Предыдущий статический аудит 0.7 (`baf32fff-7a5f-49f0-a4f8-e82518ce002e`) не выявил подтверждённого attacker-impact дефекта. В 0.0.8 повторно проверены изменённые области.
+
+## Dependency advisories
+
+- `pnpm audit --json`: 0 advisories после exact overrides `cross-spawn@7.1.1` и `minimatch@11.0.12`.
+- `cargo audit --json`: 0 vulnerabilities после `serde_json` 1.0.157. Остались informational warnings: unmaintained `chrono` и yanked registry packages; они не скрыты и требуют отдельного решения обновления.
+- Raw evidence: `reports/measurements/0.0.8/npm-audit-final.json`, `cargo-audit-final.json`.
+
+## Runtime/security controls
+
+PASS: typed nullable resource-pressure field, read-only Windows memory notification with RAII handle, cache file lock and atomic same-directory rename, input validation and existing consent/CSP/capability boundaries. NOT VERIFIED: physical power-loss/disk-full/ACL fault injection, real desktop crash, and public distribution signing/license gate.
+
+Advisory sources: [cross-spawn GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f), [minimatch GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), [RustSec RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html), [RustSec RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html).

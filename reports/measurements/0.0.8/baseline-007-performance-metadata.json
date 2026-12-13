@@ -1,0 +1,15 @@
+﻿{
+    "Label":  "baseline-007-performance",
+    "StartedUtc":  "2026-12-10T19:39:40.5879232Z",
+    "ExeSha256":  "C18F3E12C21925466858A8721C3169EC9B9AC65595FA40E4B9077CB8855B1E2F",
+    "RootPid":  34148,
+    "Attached":  false,
+    "DurationSeconds":  60,
+    "SampleSeconds":  5,
+    "Os":  "Microsoft Windows NT 10.0.26300.0",
+    "LogicalCpus":  12,
+    "Note":  "Non-isolated desktop. Working Set sum may double-count shared pages. LaunchReadyMs means first HWND, not first content paint. GPU maximum engine percent is not total GPU load. Null means unavailable, never zero by assumption.",
+    "ElapsedSeconds":  60.181598799999996,
+    "LaunchReadyMs":  366,
+    "RootExited":  true
+}
