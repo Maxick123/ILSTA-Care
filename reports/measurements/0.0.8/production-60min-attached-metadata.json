@@ -1,0 +1,15 @@
+﻿{
+    "Label":  "production-60min-attached",
+    "StartedUtc":  "2026-12-13T17:54:39.3239743Z",
+    "ExeSha256":  "8F82B538BD9E5B4D74504DCEBD797B3FDB7A27BBA72DD8A18E17F00802E6F6A0",
+    "RootPid":  29264,
+    "Attached":  true,
+    "DurationSeconds":  3600,
+    "SampleSeconds":  60,
+    "Os":  "Microsoft Windows NT 10.0.26300.0",
+    "LogicalCpus":  12,
+    "Note":  "Non-isolated desktop. Working Set sum may double-count shared pages. LaunchReadyMs means first HWND, not first content paint. GPU maximum engine percent is not total GPU load. Null means unavailable, never zero by assumption.",
+    "ElapsedSeconds":  3600.5409556,
+    "LaunchReadyMs":  160,
+    "RootExited":  false
+}
