@@ -39,6 +39,7 @@ pub enum DownloadError {
     Network(NetworkError),
     Http(u16),
     Proxy,
+    Busy,
     Protocol,
     Io(std::io::Error),
     Integrity,
@@ -137,6 +138,17 @@ impl DownloadTransport {
         let target = directory.join(&request.name);
         let part = directory.join(format!("{}.part", request.name));
         let state = directory.join(format!("{}.part.json", request.name));
+        // One writer per target, including across processes. The OS releases
+        // this lock after a crash while leaving the checkpoint available.
+        let lock_path = directory.join(format!("{}.part.lock", request.name));
+        let lock = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(lock_path)?;
+        lock.try_lock().map_err(|_| DownloadError::Busy)?;
+        let _lock = lock;
         let engine = ConnectivityEngine::new(self.policy).map_err(DownloadError::Network)?;
         let request = Arc::new(request);
         let result = engine
@@ -496,6 +508,36 @@ mod tests {
         assert!(!root.join("test.bin").exists());
         drop(sender);
         server.join().unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[tokio::test]
+    async fn same_target_writer_is_rejected_before_network_request() {
+        let root = fixture();
+        tokio::fs::create_dir_all(&root).await.unwrap();
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(root.join("test.bin.part.lock"))
+            .unwrap();
+        held.try_lock().unwrap();
+        let (sender, cancel) = watch::channel(false);
+        let (progress, _) = watch::channel(Progress {
+            received: 0,
+            total: None,
+        });
+        let transport =
+            DownloadTransport::new(ProxyMode::Direct, RetryPolicy::default(), 2).unwrap();
+        assert!(matches!(
+            transport
+                .download(&root, request(18999), cancel, progress)
+                .await,
+            Err(DownloadError::Busy)
+        ));
+        drop(sender);
+        drop(held);
         std::fs::remove_dir_all(root).unwrap();
     }
 }
