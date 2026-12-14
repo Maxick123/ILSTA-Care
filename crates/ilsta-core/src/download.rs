@@ -446,4 +446,56 @@ mod tests {
         server.join().unwrap();
         std::fs::remove_dir_all(root).unwrap();
     }
+
+    #[tokio::test]
+    async fn ignored_range_restarts_from_zero_and_bad_checksum_blocks_promotion() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let mut req = request(port);
+        let root = fixture();
+        tokio::fs::create_dir_all(&root).await.unwrap();
+        tokio::fs::write(root.join("test.bin.part"), b"obsolete")
+            .await
+            .unwrap();
+        tokio::fs::write(
+            root.join("test.bin.part.json"),
+            serde_json::to_vec(&Checkpoint {
+                url: req.url.clone(),
+                etag: Some("\"old\"".into()),
+                modified: None,
+            })
+            .unwrap(),
+        )
+        .await
+        .unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            let mut buffer = [0; 4096];
+            let n = socket.read(&mut buffer).unwrap();
+            assert!(String::from_utf8_lossy(&buffer[..n])
+                .to_ascii_lowercase()
+                .contains("range: bytes=8-"));
+            socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nETag: \"new\"\r\nConnection: close\r\n\r\nnewer").unwrap();
+        });
+        req.expected_sha256 = Some("0".repeat(64));
+        let (sender, cancel) = watch::channel(false);
+        let (progress, _) = watch::channel(Progress {
+            received: 0,
+            total: None,
+        });
+        let transport =
+            DownloadTransport::new(ProxyMode::Direct, RetryPolicy::default(), 1).unwrap();
+        assert!(matches!(
+            transport.download(&root, req, cancel, progress).await,
+            Err(DownloadError::Integrity)
+        ));
+        assert_eq!(
+            tokio::fs::read(root.join("test.bin.part")).await.unwrap(),
+            b"newer"
+        );
+        assert!(!root.join("test.bin").exists());
+        drop(sender);
+        server.join().unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

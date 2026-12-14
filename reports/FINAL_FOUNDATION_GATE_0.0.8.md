@@ -17,7 +17,7 @@
 
 ## Open gates
 
-Дополнительные ручные процедуры QA-001–QA-004: `MANUAL_FOUNDATION_CHECKS_0.0.8.md`. Внутренний `download.rs` теперь проходит три loopback integration tests для streaming, сохранённого Range и обрыва через прокси. Полная матрица отказов и интеграция Runtime/IPC ещё не подтверждены, поэтому FR-086 остаётся FAIL.
+Дополнительные ручные процедуры QA-001–QA-004: `MANUAL_FOUNDATION_CHECKS_0.0.8.md`. Внутренний `download.rs` теперь проходит четыре loopback integration tests для streaming, сохранённого Range, обрыва через прокси и игнорирования Range с несовпадением SHA-256. Полная матрица отказов и интеграция Runtime/IPC ещё не подтверждены, поэтому FR-086 остаётся FAIL.
 
 QA-001 weak hardware: **NOT VERIFIED**. QA-002 physical DPI 125/150/200%: **NOT VERIFIED**; текущий desktop показывает 96 DPI (100%). QA-003 physical offline: **NOT VERIFIED**, отключение активного Ethernet/Tailscale/tun0 затронет рабочие соединения. QA-004 isolated 60-minute production run: **BLOCKED** из-за занятого рабочего стола; не изолированный часовой прогон завершился и задокументирован отдельно. FR-086 real proxy/resumable transport: **FAIL**. Public asset rights/signing and yanked/unmaintained dependency decisions remain release risks.
 
