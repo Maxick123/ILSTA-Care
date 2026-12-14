@@ -1,6 +1,6 @@
 # Performance Benchmark 0.0.8
 
-Новый внутренний transport пишет чанки в файл без накопления полного тела в RAM; отдельный замер большой загрузки и WebView2 UI при сетевой активности пока NOT VERIFIED.
+Новый внутренний transport пишет чанки в файл без накопления полного тела в RAM. Отдельный 64 MiB Rust-прогон проведён ниже; WebView2 UI при сетевой активности остаётся NOT VERIFIED, поскольку production IPC закрыт до утверждения адресатов.
 
 Измерительный скрипт: `scripts/qa/measure-foundation.ps1`. Он измеряет дерево дочерних процессов, Private Bytes, Working Set, CPU и доступные GPU counters; Working Set может учитывать shared pages повторно, GPU `null` означает отсутствие счётчика.
 
@@ -27,3 +27,7 @@ Production 0.0.8, 60 секунд, обычный не изолированны�
 На 60-й минуте дерево включало host, crash watcher, GPU и renderer WebView2 и четыре дополнительных `msedgewebview2.exe`; подробные значения по PID находятся в `production-60min-attached-processes.csv`. Падение Private Bytes в последние минуты и сохранение восьми процессов не показывают неконтролируемого роста за этот час. Это idle-наблюдение на одном ПК: активное переключение разделов, холодный старт и изолированное QA-004 не доказаны им. `GpuMaxEnginePercent` — максимальный отдельный engine counter, а не суммарная нагрузка GPU.
 
 Сырые файлы: `production-60min-attached-metadata.json`, `production-60min-attached-summary.csv`, `production-60min-attached-processes.csv` в `reports/measurements/0.0.8/`.
+
+## Потоковая загрузка 64 MiB, 14.12.2026
+
+Отдельный игнорируемый по умолчанию тест `download::tests::streams_large_file_without_buffering_entire_body` запущен вручную с реальным loopback HTTP-сервером. Сервер передал 1024 блока по 64 KiB; скачанный файл имеет 67 108 864 байт и прошёл SHA-256. Тест завершился PASS за 27,15 с. Во время восьмисекундной выборки PID 15556: Working Set 12,11 MiB и Private Bytes 3,88 MiB без наблюдаемого роста; накопленный CPU 1,56 → 1,72 с. Начальная выборка до серии: Working Set 11,23 MiB, Private Bytes 2,89 MiB, CPU 1,33 с. Это измерение тестового Rust-процесса на одном ПК, не production EXE и не WebView2; полного профиля ресурсов активной UI-загрузки нет.

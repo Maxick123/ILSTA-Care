@@ -46,6 +46,7 @@ impl RetryPolicy {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Failure {
     Retryable,
+    TimedOut,
     Permanent,
 }
 
@@ -143,17 +144,36 @@ impl ConnectivityEngine {
     /// cancels the transport future; no detached work is spawned here.
     pub async fn run<T, F, Fut>(
         &self,
-        mut cancel: watch::Receiver<bool>,
+        cancel: watch::Receiver<bool>,
         mut operation: F,
     ) -> Result<T, NetworkError>
     where
         F: FnMut() -> Fut,
         Fut: Future<Output = Result<T, Failure>>,
     {
+        self.run_detailed(cancel, || {
+            let future = operation();
+            async move { future.await.map_err(|kind| (kind, ())) }
+        })
+        .await
+        .map_err(|(error, _)| error)
+    }
+
+    /// Carries the last transport error to the caller while retaining the
+    /// same cancellation, retry and breaker behavior as `run`.
+    pub async fn run_detailed<T, E, F, Fut>(
+        &self,
+        mut cancel: watch::Receiver<bool>,
+        mut operation: F,
+    ) -> Result<T, (NetworkError, Option<E>)>
+    where
+        F: FnMut() -> Fut,
+        Fut: Future<Output = Result<T, (Failure, E)>>,
+    {
         if *cancel.borrow() {
-            return Err(NetworkError::Cancelled);
+            return Err((NetworkError::Cancelled, None));
         }
-        self.begin()?;
+        self.begin().map_err(|error| (error, None))?;
         let mut permit = Permit {
             engine: self,
             active: true,
@@ -163,7 +183,7 @@ impl ConnectivityEngine {
             let request = tokio::time::timeout(self.policy.timeout, operation());
             let result = tokio::select! {
                 biased;
-                _ = wait_for_cancel(&mut cancel) => return Err(NetworkError::Cancelled),
+                _ = wait_for_cancel(&mut cancel) => return Err((NetworkError::Cancelled, None)),
                 result = request => result,
             };
             match result {
@@ -171,25 +191,28 @@ impl ConnectivityEngine {
                     permit.complete(true, false);
                     return Ok(value);
                 }
-                Ok(Err(Failure::Permanent)) => {
+                Ok(Err((Failure::Permanent, detail))) => {
                     permit.complete(false, false);
-                    return Err(NetworkError::Failed(Failure::Permanent));
+                    return Err((NetworkError::Failed(Failure::Permanent), Some(detail)));
                 }
                 other => {
-                    let error = if other.is_err() {
+                    let timed_out =
+                        other.is_err() || matches!(&other, Ok(Err((Failure::TimedOut, _))));
+                    let detail = other.ok().and_then(Result::err).map(|(_, detail)| detail);
+                    let error = if timed_out {
                         NetworkError::TimedOut
                     } else {
                         NetworkError::Failed(Failure::Retryable)
                     };
                     if attempt + 1 == self.policy.attempts {
                         permit.complete(false, true);
-                        return Err(error);
+                        return Err((error, detail));
                     }
                 }
             }
             tokio::select! {
                 biased;
-                _ = wait_for_cancel(&mut cancel) => return Err(NetworkError::Cancelled),
+                _ = wait_for_cancel(&mut cancel) => return Err((NetworkError::Cancelled, None)),
                 _ = tokio::time::sleep(delay) => {}
             }
             delay = delay.saturating_mul(2).min(self.policy.max_delay);
