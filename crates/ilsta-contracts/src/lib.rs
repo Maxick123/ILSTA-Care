@@ -37,6 +37,8 @@ pub struct RuntimeCapabilities {
     pub profile: &'static str,
     pub gaming_priority: bool,
     pub power_saving: bool,
+    /// None means the Windows low-memory signal is unavailable, not false.
+    pub resource_pressure: Option<bool>,
     pub background_poll_seconds: u64,
     pub background_cpu_percent_target: f32,
     pub task_memory_budget_bytes: usize,

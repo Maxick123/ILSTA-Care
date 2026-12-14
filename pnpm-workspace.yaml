@@ -1,6 +1,9 @@
 packages:
   - apps/*
   - packages/*
+overrides:
+  'cross-spawn@7.0.6': 7.1.1
+  'minimatch@11.0.9': 11.0.12
 minimumReleaseAgeExclude:
   - '@tauri-apps/api@2.13.0'
   - '@tauri-apps/cli-darwin-arm64@2.13.0'

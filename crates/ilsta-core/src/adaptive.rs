@@ -75,6 +75,68 @@ pub fn current_battery_power() -> Option<bool> {
     None
 }
 
+/// Read-only OS low-memory event. OwnedHandle closes the notification with
+/// CloseHandle on drop; no memory load or application-defined threshold is used.
+pub struct MemoryPressureProbe {
+    #[cfg(windows)]
+    handle: Option<std::os::windows::io::OwnedHandle>,
+}
+
+impl Default for MemoryPressureProbe {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl MemoryPressureProbe {
+    pub fn new() -> Self {
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::FromRawHandle;
+            #[link(name = "kernel32")]
+            unsafe extern "system" {
+                fn CreateMemoryResourceNotification(
+                    notification_type: i32,
+                ) -> *mut std::ffi::c_void;
+            }
+            // LowMemoryResourceNotification = 0. NULL signals unsupported/failure.
+            let raw = unsafe { CreateMemoryResourceNotification(0) };
+            Self {
+                handle: (!raw.is_null())
+                    .then(|| unsafe { std::os::windows::io::OwnedHandle::from_raw_handle(raw) }),
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            Self {}
+        }
+    }
+
+    pub fn query(&self) -> Option<bool> {
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::AsRawHandle;
+            #[link(name = "kernel32")]
+            unsafe extern "system" {
+                fn QueryMemoryResourceNotification(
+                    handle: *mut std::ffi::c_void,
+                    state: *mut i32,
+                ) -> i32;
+            }
+            let handle = self.handle.as_ref()?;
+            let mut low_memory = 0;
+            // SAFETY: live owned notification and an exclusive initialized BOOL output.
+            (unsafe { QueryMemoryResourceNotification(handle.as_raw_handle(), &mut low_memory) }
+                != 0)
+                .then_some(low_memory != 0)
+        }
+        #[cfg(not(windows))]
+        {
+            None
+        }
+    }
+}
+
 #[cfg(windows)]
 fn physical_memory() -> Option<u64> {
     #[repr(C)]
