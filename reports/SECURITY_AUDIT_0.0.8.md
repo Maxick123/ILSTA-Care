@@ -10,6 +10,8 @@
 
 ## Runtime/security controls
 
+Новая зависимость `reqwest 0.13.5` использует TLS с проверкой сертификатов, запрещает redirect в transport; manual proxy URL с userinfo отвергается, секреты прокси не сохраняются и не логируются. `cargo audit` после добавления показал 0 известных vulnerabilities. Перед подключением к IPC требуется доверенный allowlist адресатов и безопасная модель хранения credentials; произвольный URL/путь в IPC не открыт.
+
 PASS: typed nullable resource-pressure field, read-only Windows memory notification with RAII handle, cache file lock and atomic same-directory rename, input validation and existing consent/CSP/capability boundaries. NOT VERIFIED: physical power-loss/disk-full/ACL fault injection, real desktop crash, and public distribution signing/license gate.
 
 Advisory sources: [cross-spawn GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f), [minimatch GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), [RustSec RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html), [RustSec RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html).

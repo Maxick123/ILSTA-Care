@@ -1,5 +1,7 @@
 # Performance Benchmark 0.0.8
 
+Новый внутренний transport пишет чанки в файл без накопления полного тела в RAM; отдельный замер большой загрузки и WebView2 UI при сетевой активности пока NOT VERIFIED.
+
 Измерительный скрипт: `scripts/qa/measure-foundation.ps1`. Он измеряет дерево дочерних процессов, Private Bytes, Working Set, CPU и доступные GPU counters; Working Set может учитывать shared pages повторно, GPU `null` означает отсутствие счётчика.
 
 Production 0.0.8, 60 секунд, обычный не изолированный рабочий стол:

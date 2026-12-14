@@ -4,6 +4,7 @@ pub mod adaptive;
 pub mod cache;
 pub mod config;
 pub mod connectivity;
+pub mod download;
 pub mod error;
 pub mod event_bus;
 pub mod feedback;

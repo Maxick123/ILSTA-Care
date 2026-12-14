@@ -17,6 +17,8 @@
 
 ## Open gates
 
+Дополнительные ручные процедуры QA-001–QA-004: `MANUAL_FOUNDATION_CHECKS_0.0.8.md`. Внутренний `download.rs` теперь проходит три loopback integration tests для streaming, сохранённого Range и обрыва через прокси. Полная матрица отказов и интеграция Runtime/IPC ещё не подтверждены, поэтому FR-086 остаётся FAIL.
+
 QA-001 weak hardware: **NOT VERIFIED**. QA-002 physical DPI 125/150/200%: **NOT VERIFIED**; текущий desktop показывает 96 DPI (100%). QA-003 physical offline: **NOT VERIFIED**, отключение активного Ethernet/Tailscale/tun0 затронет рабочие соединения. QA-004 isolated 60-minute production run: **BLOCKED** из-за занятого рабочего стола; не изолированный часовой прогон завершился и задокументирован отдельно. FR-086 real proxy/resumable transport: **FAIL**. Public asset rights/signing and yanked/unmaintained dependency decisions remain release risks.
 
 FR-086: `crates/ilsta-core/src/connectivity.rs` содержит абстрактный исполнитель `run(operation)`, который ограничивает повторы, тайм-ауты и отмену, но не открывает сокет, не настраивает proxy, не хранит checkpoint/range и не возобновляет загрузку после обрыва. Существующие unit tests проверяют только искусственную операцию. Поэтому UI freeze/отмена частично доказаны, а criterion «задача отменяется или продолжает загрузку» для реальной сети не доказан. Добавление HTTP-клиента и безопасного протокола resumable download требует утверждённого endpoint trust, consent и хранения частичных файлов; в рамках узкой Foundation QA оно было бы новой сетевой функцией без её требований безопасности. Дефект оставлен FAIL, а не скрыт за тестовой имитацией.

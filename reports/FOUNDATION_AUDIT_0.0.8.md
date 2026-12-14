@@ -14,4 +14,6 @@
 | Weak hardware/iGPU/laptop matrix | NOT VERIFIED | current host is Windows 11, 12 logical CPUs, 16 GiB, RTX 3060 Ti |
 | Physical DPI/offline/isolated long run | BLOCKED | requires separate controlled hardware/network/desktop |
 
+Дополнение по FR-086: внутренний streaming transport добавлен в `download.rs`, но Runtime/IPC/LocalStore интеграция и полный отказный набор тестов не завершены. Статус остаётся FAIL. Три loopback-теста прошли; это не полная приёмка требования.
+
 Источник требований: Master Development Plan, edition 28.11.2026, SHA-256 `1F2B044EA657306B4F820D2A8D73BE42EC1943E4D08F9CD6FB04F8D9EB97DB1A`.
