@@ -1,0 +1,27 @@
+{
+  "routes": [
+    "dashboard",
+    "dashboard/computer",
+    "diagnostics",
+    "repair",
+    "apps",
+    "network",
+    "assistant",
+    "recovery",
+    "settings"
+  ],
+  "transitions": 225,
+  "before": {
+    "documents": 1,
+    "nodes": 238,
+    "listeners": 178,
+    "heapMiB": 7.55
+  },
+  "after": {
+    "documents": 1,
+    "nodes": 238,
+    "listeners": 178,
+    "heapMiB": 7.85
+  },
+  "externalRequests": []
+}

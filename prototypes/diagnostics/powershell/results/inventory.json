@@ -1,0 +1,541 @@
+{
+    "schema":  "ild.diagnostic-run/1",
+    "run_id":  "26801d94-781b-4596-afd9-cee1352d6b60",
+    "mode":  "inventory",
+    "started_at":  "2026-11-29T20:04:41.375Z",
+    "finished_at":  "2026-11-29T20:05:03.950Z",
+    "host":  {
+                 "product_name":  "Windows 10 Home Single Language",
+                 "display_version":  "26H2",
+                 "build":  "26300",
+                 "revision":  9974,
+                 "edition":  "CoreSingleLanguage"
+             },
+    "admin":  false,
+    "powershell":  "5.1.26100.9818",
+    "culture":  "ru-RU",
+    "items":  [
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "operating_system",
+                      "subject":  "host",
+                      "value":  {
+                                    "caption":  "Майкрософт Windows 11 Домашняя для одного языка",
+                                    "version":  "10.0.26300",
+                                    "build":  "26300",
+                                    "revision":  9974,
+                                    "display_version":  "26H2",
+                                    "product_name":  "Windows 10 Home Single Language",
+                                    "architecture":  "64-разрядная",
+                                    "install_date":  "\/Date(1751388288000)\/",
+                                    "last_boot":  "\/Date(1795969122500)\/",
+                                    "locale":  "0419",
+                                    "registered_user":  null
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:43.069Z",
+                      "limitation":  "Win32_OperatingSystem.Caption keeps the legacy product name on Windows 11; build and DisplayVersion are authoritative",
+                      "error":  "",
+                      "elapsed_ms":  1584
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "computer_system",
+                      "subject":  "host",
+                      "value":  {
+                                    "manufacturer":  "HUAWEI",
+                                    "model":  "BOD-WXX9",
+                                    "system_family":  "MateBook D",
+                                    "system_sku":  "\u003credacted\u003e",
+                                    "total_memory_gb":  15.8,
+                                    "domain_or_workgroup":  "WORKGROUP",
+                                    "part_of_domain":  false,
+                                    "pc_system_type":  2
+                                },
+                      "unit":  "GB",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:44.859Z",
+                      "limitation":  "Model strings are vendor-controlled and often identical across configurations",
+                      "error":  "",
+                      "elapsed_ms":  107
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "chassis_type",
+                      "subject":  "host",
+                      "value":  {
+                                    "codes":  [
+                                                  10
+                                              ],
+                                    "labels":  [
+                                                   "Notebook"
+                                               ],
+                                    "is_portable":  true
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:45.191Z",
+                      "limitation":  "Firmware may report several chassis types; a VM often reports code 3 (Desktop)",
+                      "error":  "",
+                      "elapsed_ms":  143
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "bios",
+                      "subject":  "host",
+                      "value":  {
+                                    "manufacturer":  "HUAWEI",
+                                    "name":  "2.31",
+                                    "version":  "2.31",
+                                    "release_date":  "\/Date(1667347200000)\/",
+                                    "smbios_major":  3,
+                                    "smbios_minor":  3,
+                                    "embedded_controller_version":  "2.31"
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:45.340Z",
+                      "limitation":  "Embedded controller version is the only firmware-level hint available for EC/thermal behaviour",
+                      "error":  "",
+                      "elapsed_ms":  71
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "baseboard",
+                      "subject":  "host",
+                      "value":  {
+                                    "manufacturer":  "HUAWEI",
+                                    "product":  "BOD-WXX9-PCB-B3",
+                                    "version":  "M1010",
+                                    "serial":  "\u003credacted\u003e"
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:45.455Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  43
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "processor",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "name":  "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+                                        "manufacturer":  "GenuineIntel",
+                                        "socket":  "CPU0",
+                                        "cores":  4,
+                                        "logical_processors":  8,
+                                        "max_clock_mhz":  2419,
+                                        "current_clock_mhz":  2419,
+                                        "load_percentage":  100,
+                                        "l2_cache_kb":  5120,
+                                        "l3_cache_kb":  8192,
+                                        "virtualization_fw":  false,
+                                        "second_level_address_translation":  false,
+                                        "status":  "OK",
+                                        "processor_id":  "BFEBFBFF000806C1"
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:48.348Z",
+                      "limitation":  "CurrentClockSpeed is polled and quantised; use PDH % Processor Performance for frequency evidence",
+                      "error":  "",
+                      "elapsed_ms":  2819
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "memory_modules",
+                      "subject":  "host",
+                      "value":  {
+                                    "modules":  [
+                                                    {
+                                                        "bank":  "BANK 0",
+                                                        "device_locator":  "Controller0-ChannelA",
+                                                        "capacity_bytes":  8589934592,
+                                                        "speed_mts":  3200,
+                                                        "configured_speed_mts":  3200,
+                                                        "manufacturer":  "Micron Technology",
+                                                        "part_number":  "8ATF2G64HZ-3G2E1",
+                                                        "serial":  "\u003credacted\u003e",
+                                                        "memory_type":  26,
+                                                        "form_factor":  0,
+                                                        "configured_voltage_mv":  1200
+                                                    },
+                                                    {
+                                                        "bank":  "BANK 0",
+                                                        "device_locator":  "Controller1-ChannelA",
+                                                        "capacity_bytes":  8589934592,
+                                                        "speed_mts":  3200,
+                                                        "configured_speed_mts":  3200,
+                                                        "manufacturer":  "Micron Technology",
+                                                        "part_number":  "8ATF2G64HZ-3G2E1",
+                                                        "serial":  "\u003credacted\u003e",
+                                                        "memory_type":  26,
+                                                        "form_factor":  0,
+                                                        "configured_voltage_mv":  1200
+                                                    }
+                                                ],
+                                    "slot_count_total":  2,
+                                    "max_capacity_kb":  16777216
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:48.801Z",
+                      "limitation":  "Reported speed is SMBIOS, not a measurement; mixed kits can report the slower rating",
+                      "error":  "",
+                      "elapsed_ms":  244
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "gpu_adapters",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "name":  "Intel(R) Iris(R) Xe Graphics",
+                                        "video_processor":  "Intel(R) Iris(R) Xe Graphics Family",
+                                        "driver_version":  "32.0.101.7092",
+                                        "driver_date":  "\/Date(1788393600000)\/",
+                                        "adapter_ram_bytes":  2147479552,
+                                        "video_mode":  "Цвета: 1920 x 1080 x 4294967296",
+                                        "current_resolution":  "1920x1080",
+                                        "refresh_rate_hz":  60,
+                                        "status":  "OK",
+                                        "pnp_device_id":  "PCI\\VEN_8086\u0026DEV_9A49\u0026SUBSYS_127D152D\u0026REV_01\\3\u002611583659\u00260\u002610",
+                                        "inf_name":  "oem92.inf"
+                                    },
+                                    {
+                                        "name":  "Virtual Display Device",
+                                        "video_processor":  null,
+                                        "driver_version":  "1.0.0.9",
+                                        "driver_date":  "\/Date(1668729600000)\/",
+                                        "adapter_ram_bytes":  null,
+                                        "video_mode":  null,
+                                        "current_resolution":  null,
+                                        "refresh_rate_hz":  null,
+                                        "status":  "OK",
+                                        "pnp_device_id":  "INDIRECTDSP\\VIRTUALDISPLAYDRIVER\\1\u002679F5D87\u00265\u002601",
+                                        "inf_name":  "oem82.inf"
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:48.995Z",
+                      "limitation":  "AdapterRAM is a 32-bit field and is wrong for GPUs above 4 GB; DXGI reports correct values",
+                      "error":  "",
+                      "elapsed_ms":  150
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "displays",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "instance_name":  "\u003credacted\u003e",
+                                        "manufacturer":  "BOE",
+                                        "product_code":  "0872",
+                                        "serial":  "0",
+                                        "friendly_name":  null,
+                                        "year_of_manufacture":  2019
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "root\\wmi WmiMonitorID",
+                      "observed_at":  "2026-11-29T20:04:49.196Z",
+                      "limitation":  "Physical panel identity; refresh rate and HDR state come from the display stack, not this class",
+                      "error":  "",
+                      "elapsed_ms":  108
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "storage_devices",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "index":  0,
+                                        "model":  "511BS0512HB",
+                                        "serial":  "\u003credacted\u003e",
+                                        "interface_type":  "SCSI",
+                                        "media_type":  "Fixed hard disk media",
+                                        "size_bytes":  512105932800,
+                                        "partitions":  5,
+                                        "firmware":  "ECFO15.5",
+                                        "status":  "OK",
+                                        "operational_status":  [
+                                                                   2
+                                                               ],
+                                        "health_status":  0,
+                                        "storage_bus_type":  17,
+                                        "spindle_speed_rpm":  0
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:49.814Z",
+                      "limitation":  "HealthStatus Healthy means \"no failure predicted by the OS\", not \"wearing well\"; SMART counters are separate evidence",
+                      "error":  "",
+                      "elapsed_ms":  530
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "volumes",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "drive":  "C:",
+                                        "file_system":  "NTFS",
+                                        "size_bytes":  494044966912,
+                                        "free_bytes":  35065331712,
+                                        "free_percent":  7.1
+                                    }
+                                ],
+                      "unit":  "bytes",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:50.867Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  82
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "network_adapters",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "name":  "Intel(R) Wi-Fi 6 AX201 160MHz",
+                                        "net_connection_id":  "Беспроводная сеть",
+                                        "mac":  "\u003credacted\u003e",
+                                        "speed_bps":  137200000,
+                                        "adapter_type":  "Ethernet 802.3",
+                                        "net_enabled":  true,
+                                        "pnp_device_id":  "PCI\\VEN_8086\u0026DEV_A0F0\u0026SUBSYS_00748086\u0026REV_20\\3\u002611583659\u00260\u0026A3"
+                                    },
+                                    {
+                                        "name":  "Famatech Radmin VPN Ethernet Adapter",
+                                        "net_connection_id":  "Radmin VPN",
+                                        "mac":  "\u003credacted\u003e",
+                                        "speed_bps":  100000000,
+                                        "adapter_type":  "Ethernet 802.3",
+                                        "net_enabled":  true,
+                                        "pnp_device_id":  "ROOT\\NET\\0000"
+                                    },
+                                    {
+                                        "name":  "Tailscale Tunnel",
+                                        "net_connection_id":  "Tailscale",
+                                        "mac":  null,
+                                        "speed_bps":  100000000000,
+                                        "adapter_type":  null,
+                                        "net_enabled":  true,
+                                        "pnp_device_id":  "SWD\\WINTUN\\{37217669-42DA-4657-A55B-0D995D328250}"
+                                    },
+                                    {
+                                        "name":  "sing-tun Tunnel",
+                                        "net_connection_id":  "tun0",
+                                        "mac":  null,
+                                        "speed_bps":  100000000000,
+                                        "adapter_type":  null,
+                                        "net_enabled":  true,
+                                        "pnp_device_id":  "SWD\\WINTUN\\{0DCCC63E-5622-3880-1E09-7CC9C46AD7B4}"
+                                    },
+                                    {
+                                        "name":  "Bluetooth Device (Personal Area Network)",
+                                        "net_connection_id":  "Сетевое подключение Bluetooth",
+                                        "mac":  "\u003credacted\u003e",
+                                        "speed_bps":  3000000,
+                                        "adapter_type":  "Ethernet 802.3",
+                                        "net_enabled":  false,
+                                        "pnp_device_id":  "BTH\\MS_BTHPAN\\6\u0026350C4103\u00260\u00262"
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:04:51.513Z",
+                      "limitation":  "Speed is the current link rate and reads null when the adapter is disconnected",
+                      "error":  "",
+                      "elapsed_ms":  588
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "battery",
+                      "subject":  "host",
+                      "value":  {
+                                    "name":  "HB4692J5ECW-31",
+                                    "status":  2,
+                                    "charge_percent":  100,
+                                    "design_capacity":  "41 428 mWh",
+                                    "full_charge_capacity":  "31 584 mWh",
+                                    "cycle_count":  "730"
+                                },
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2) + powercfg /batteryreport",
+                      "observed_at":  "2026-11-29T20:04:54.408Z",
+                      "limitation":  "Win32_Battery exposes no capacities on most systems; design/full capacity come from the powercfg report and are strings with units",
+                      "error":  "",
+                      "elapsed_ms":  2642
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "tpm",
+                      "subject":  "host",
+                      "value":  null,
+                      "unit":  "",
+                      "status":  "denied",
+                      "confidence":  "none",
+                      "source":  "Win32_Tpm",
+                      "observed_at":  "2026-11-29T20:04:59.643Z",
+                      "limitation":  "The TPM namespace is a security namespace: reading it needs elevation, and Get-Tpm returns an object with every field empty for a standard user",
+                      "error":  "Отказано в доступе ",
+                      "elapsed_ms":  5108
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "printers",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "printer":  "\u003credacted\u003e",
+                                        "driver_name":  "Kingsoft Virtual Printer Driver",
+                                        "port_name":  "Kingsoft Virtual Printer Port",
+                                        "default":  false,
+                                        "work_offline":  false
+                                    },
+                                    {
+                                        "printer":  "\u003credacted\u003e",
+                                        "driver_name":  "HP LaserJet M1530 MFP Series PCL 6",
+                                        "port_name":  "WSD-8502699c-5042-4c8c-a2b3-3142234e6df4",
+                                        "default":  false,
+                                        "work_offline":  false
+                                    },
+                                    {
+                                        "printer":  "Microsoft XPS Document Writer",
+                                        "driver_name":  "Microsoft XPS Document Writer v4",
+                                        "port_name":  "PORTPROMPT:",
+                                        "default":  false,
+                                        "work_offline":  false
+                                    },
+                                    {
+                                        "printer":  "Microsoft Print to PDF",
+                                        "driver_name":  "Microsoft Print To PDF",
+                                        "port_name":  "PORTPROMPT:",
+                                        "default":  false,
+                                        "work_offline":  false
+                                    },
+                                    {
+                                        "printer":  "Fax",
+                                        "driver_name":  "Microsoft Shared Fax Driver",
+                                        "port_name":  "SHRFAX:",
+                                        "default":  false,
+                                        "work_offline":  false
+                                    },
+                                    {
+                                        "printer":  "\u003credacted\u003e",
+                                        "driver_name":  "EPSON L210 Series",
+                                        "port_name":  "USB001",
+                                        "default":  true,
+                                        "work_offline":  true
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:05:01.146Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  1442
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "secure_boot",
+                      "subject":  "host",
+                      "value":  null,
+                      "unit":  "",
+                      "status":  "denied",
+                      "confidence":  "none",
+                      "source":  "Confirm-SecureBootUEFI",
+                      "observed_at":  "2026-11-29T20:05:02.096Z",
+                      "limitation":  "Querying Secure Boot state requires elevation on this build",
+                      "error":  "Не удалось задать подходящие привилегии. В доступе отказано.",
+                      "elapsed_ms":  849
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "usb_controllers",
+                      "subject":  "host",
+                      "value":  [
+                                    "Расширяемый хост-контроллер Intel(R) USB 3.10 — 1.20 (Майкрософт)"
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:05:02.340Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  82
+                  },
+                  {
+                      "schema":  "ild.evidence/1",
+                      "metric":  "audio_endpoints",
+                      "subject":  "host",
+                      "value":  [
+                                    {
+                                        "name":  "Nahimic mirroring device",
+                                        "status":  "OK",
+                                        "manufacturer":  "Nahimic"
+                                    },
+                                    {
+                                        "name":  "Технология Intel® Smart Sound для цифровых микрофонов",
+                                        "status":  "OK",
+                                        "manufacturer":  "Intel(R) Corporation"
+                                    },
+                                    {
+                                        "name":  "Технология Intel® Smart Sound для аудио I2S",
+                                        "status":  "OK",
+                                        "manufacturer":  "Intel(R) Corporation"
+                                    }
+                                ],
+                      "unit":  "",
+                      "status":  "ok",
+                      "confidence":  "measured",
+                      "source":  "CIM Win32_* (root\\cimv2)",
+                      "observed_at":  "2026-11-29T20:05:02.754Z",
+                      "limitation":  "",
+                      "error":  "",
+                      "elapsed_ms":  94
+                  }
+              ],
+    "redacted":  true,
+    "extra":  {
+                  "scope":  "hardware and OS inventory, read-only, standard user"
+              }
+}

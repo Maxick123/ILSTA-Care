@@ -1,0 +1,2 @@
+﻿"Label","StartedUtc","CheckpointSeconds","ActualSeconds","RootPid","ProcessCount","PrivateMiB","WorkingSetMiB","CpuDeltaSeconds","CpuPercentOneCore"
+"v003-debug","2026-11-30T18:55:21.2818512Z","23","23","34836","7","175,93","364,2","0",
